@@ -117,8 +117,9 @@ fork’s assumption that the last-stage drafter could share the target embedding
 gives `Qwen4ExpMTP` its own on-GPU embeddings under `PP>1` and stops copying a
 ~1.2 GiB CPU `lm_head` placeholder onto the last stage.
 
-**What to do:** pull HEAD **after `#225`** (git tip after `#227` is `53f15741`),
-or wait for GHCR `nightly` / `:nightly-0.34.0-rocm7.14.0` past that merge.
+**What to do:** pull HEAD **after `#225`** (current tip after `#238` is
+`d295dd7e14`), or wait for GHCR `nightly` / `:nightly-0.34.0-rocm7.14.0` past
+that merge.
 `flashnext-pp3` (MTP=0) was not the reported failure. Do not stay on `#217`
 for 3-card MTP. Hub **`v0.31.0-extras`** never had these recipes.
 
@@ -141,10 +142,11 @@ The writer’s stride gate did not accept QSA’s per-slot interleaved (`BLNHC` 
 (**297,756 → 864,517** tokens), PPL **+0.396%**. `#vllm-rdna` (27 Nov) community 3×
 PP3 boot before the merge: ~**399k → 1.25M**, PPL **+0.2%**, decode **~−8%**.
 
-**What to do:** pull HEAD **after `#226`** (git tip after `#227` is `53f15741`).
-For concurrent INT4 KV, set **`MAXBAT≥2560`** so a 2048-token block still fits
-next to active decoders. Default FP16 does not need that bump. This dtype remains
-opt-in ([INT4 KV](../vllm/flash-next-serve.md#flash-next-int4-kv)).
+**What to do:** pull HEAD **after `#226`**. For concurrent INT4 KV on HEAD
+**after `#238`** (29 Nov, tip `d295dd7e14`), set **`MAXBAT=4096`** (`block_size`
+2048; the earlier ≥2560 floor still serializes). Default FP16 does not need that
+bump. This dtype remains opt-in
+([INT4 KV](../vllm/flash-next-serve.md#flash-next-int4-kv)).
 
 ## Flash-Next PP3 graph KeyError on small prefill (`b33f9b6`) {#flash-next-pp3-graph-keyerror}
 

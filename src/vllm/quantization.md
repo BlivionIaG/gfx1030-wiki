@@ -248,8 +248,21 @@ is the HIP W8A8 dense/HC **prefill** path (flags default **off**). Recipe
 turns them on. Author-host 4× Flash-Next **2552 → 3627** tok/s cold PP at 16k —
 **Fork-source** on that host, taken **before** merged [`#222`](https://github.com/opengfx1030/vllm-rdna/pull/222)
 was in the same tree; post-rebase receipt **+27–35%** agg prefill — **Needs verify**.
-Lossy (token-exact is the wrong gate). `#vllm-rdna` (27 Nov): community said W8A8 vs
+Lossy (token-exact is the wrong gate). `#vllm-rdna` (27–28 Nov): community said W8A8 vs
 W4A16 **felt similar** with some loss — no paired bench. Day-to-day stays `flashnext-mtp2`.
+
+**Merged** [`#231`](https://github.com/opengfx1030/vllm-rdna/pull/231) (28 Nov):
+opt-in AWQ→W8A8 prefill on **27B** (`VLLM_RDNA2_AWQ_W8A8=prefill` or `1`; default
+**0**). Recipe `27b-awq-tp2-w8a8` sources the TP=2 W4A16 file and turns that on
+(`MAXLEN=131072` so both weight tables fit with FP16 KV). `27b-awq-tp2-rust`
+adds MTP=2, INT4 KV, and `RUST_FRONTEND=1`. Author-host **2×** 1k c=1 PP
+**748.7 → 1444.6** tok/s with `prefill`. **Not** a native W8A8 checkpoint —
+`#vllm-rdna` (28 Nov): no useful public pack.
+
+**Merged** [`#237`](https://github.com/opengfx1030/vllm-rdna/pull/237) (29 Nov):
+asymmetric per-token INT8 activation scale (`VLLM_RDNA_W8A8_ASYM=1`, now on
+`flashnext-w8a8-mtp2`; `#230` closed into this). vs exact FP16 on author-host
+4×: KL **0.089 → 0.061**, top-1 **0.902 → 0.922**. Still lossy vs W4A16.
 
 ## INT4 KV cache (`int4_fp16_block`, HEAD)
 
@@ -270,9 +283,20 @@ Before that, warmup raised `cache records must not overlap` on Flash-Next QSA (r
 **3× V620** `flashnext-pp3-mtp2`). Author-host **4×** `flashnext-mtp0`: KV **297,756 → 864,517**
 tokens (**2.90×**), long-prose PPL **+0.396%**, passkey **3/3** at 32k/64k/128k. Default FP16
 is unchanged. INT4 KV doubles QSA `block_size` to **2048**; with recipe `MAXBAT=2048` concurrent
-prefills serialize — set **`MAXBAT≥2560`**. `#vllm-rdna` (27 Nov) community 3× PP3 boot before
+prefills serialize. `#vllm-rdna` (27 Nov) community 3× PP3 boot before
 the merge: ~**399k → 1.25M**, PPL **+0.2%**, decode **~−8%** — **Needs verify** vs the 4×
-receipt. Still **not** Hub. Snapshot: [Fork progress](fork-progress.md).
+receipt.
+
+**Merged** [`#238`](https://github.com/opengfx1030/vllm-rdna/pull/238) (29 Nov):
+`int4_fp16_block` **v2** stores per-32-channel `half2(scale, min)` and applies a
+Wave32 Randomized Hadamard Transform on Keys (`VLLM_RDNA_INT4_KV_RHT=1` default).
+Author-host 4× `flashnext-w8a8-mtp2` vs exact FP16: doc PPL drift **+0.315% →
++0.105%**. Same PR adds `--kv-cache-dtype int8_fp16_block` (W8A8 `sdot4`):
+**1.60×** KV vs FP16 on that receipt (**426,661** vs **266,945** tokens), 64k/1k
+c=1 **~2921** PP / **~146** TG. Concurrent INT4 overlap on the v2 receipt used
+**`MAXBAT=4096`** (the `#226` ≥2560 floor is no longer enough once `block_size`
+is 2048). Default `auto` / FP16 unchanged. Still **not** Hub. Snapshot:
+[Fork progress](fork-progress.md).
 
 ## LeapQuant (GDN recurrent state, HEAD `#168`) {#leapquant}
 

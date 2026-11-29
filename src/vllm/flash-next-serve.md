@@ -350,15 +350,18 @@ longer KV on the **non-MonoKernel QSA** path:
 
 Packed INT4 + FP16 per-32-channel block scales; native QSA dequant in registers.
 Other attention backends refuse the dtype. Default FP16 KV unchanged. **Not** Hub.
-MonoKernel + this dtype **Needs verify**. `#vllm-rdna` (21 Oct): INT8 KV restore
-([draft `#71`](https://github.com/opengfx1030/vllm-rdna/pull/71)) remains the stated
-day-to-day priority.
+MonoKernel + this dtype **Needs verify**. Draft [`#71`](https://github.com/opengfx1030/vllm-rdna/pull/71)
+is a separate INT8-KV restore track — not the `#238` dtype below.
 
 **Merged** [`#226`](https://github.com/opengfx1030/vllm-rdna/pull/226) (27 Nov): QSA
 `BLNHC` / `slot_outer` is accepted, so this dtype **boots** on HEAD after that merge.
-Author-host 4× `flashnext-mtp0`: **2.90×** KV (**297k → 865k** tokens). For concurrent
-INT4 KV, raise `MAXBAT` to **≥2560** (INT4 `block_size=2048` plus recipe `MAXBAT=2048`
-serializes mixed prefill). Default FP16 is still the day-to-day dtype. Details:
+Author-host 4× `flashnext-mtp0`: **2.90×** KV (**297k → 865k** tokens).
+
+**Merged** [`#238`](https://github.com/opengfx1030/vllm-rdna/pull/238) (29 Nov):
+INT4 **v2** (`VLLM_RDNA_INT4_KV_RHT=1` default) plus `--kv-cache-dtype
+int8_fp16_block`. Author-host 4× `flashnext-w8a8-mtp2` INT8 KV **1.60×** vs FP16
+(**426,661** tokens). Concurrent INT4: **`MAXBAT=4096`**. Default FP16 is still
+the day-to-day dtype. Details:
 [Quantization](quantization.md#int4-kv-cache-int4_fp16_block-head),
 [overlap](../troubleshooting/vllm-flash-next.md#flash-next-int4-kv-overlap),
 [Fork progress](fork-progress.md).

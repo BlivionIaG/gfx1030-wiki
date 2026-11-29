@@ -2,7 +2,7 @@
 
 > **WIP snapshot:** Readable status of
 > [`opengfx1030/vllm-rdna`](https://github.com/opengfx1030/vllm-rdna) `rdna_extras`.
-> Dated **28 Nov 2026** from public merges + `#vllm-rdna` / `#announcements` /
+> Dated **29 Nov 2026** from public merges + `#vllm-rdna` / `#announcements` /
 > `#benchmarks` / `#general` / `#strata` / `#bios`.
 > Kernel file lists and older chronicle rows stay on [Fork landscape](fork.md).
 > See [Verification status](../reference/verification.md#vllm-fork-progressmd).
@@ -12,7 +12,7 @@
 | Layer | What you get |
 |---|---|
 | **Hub `v0.31.0-extras`** (11 Oct 2026) | Day-to-day Docker — [Running](running.md), [Onboard](onboarding.md) |
-| **`rdna_extras` HEAD** | **v0.34.0** as of 28 Nov — clone + [host venv](host-venv.md) + [`serve_rdna.sh`](serve-scripts.md) |
+| **`rdna_extras` HEAD** | **v0.34.0** as of 29 Nov — clone + [host venv](host-venv.md) + [`serve_rdna.sh`](serve-scripts.md) |
 | **Org GHCR `nightly`** | Source CI snapshot of HEAD — [Running](running.md#ghcr-nightly). Not a Hub bake. |
 | **Open drafts** | Backlog / WIP — not a recipe until merged |
 
@@ -144,6 +144,26 @@ that as a new pin. `RECIPE=27b-awq` still sets `RDNA_AR=1` with both AR caps at
 | [`#226`](https://github.com/opengfx1030/vllm-rdna/pull/226) (27 Nov 09:48 UTC) | Accept QSA `BLNHC` / `slot_outer` layout for `int4_fp16_block` | Unlocks INT4 KV on Flash-Next QSA. Author-host 4× `flashnext-mtp0`: **297,756 → 864,517** tokens (**2.90×**), PPL **+0.396%**, passkey **3/3** at 32k/64k/128k. Concurrent `MAXBAT=2048` serializes (INT4 `block_size=2048`); use **`MAXBAT≥2560`**. Default FP16 unchanged. **Not** Hub. [INT4 KV](quantization.md#int4-kv-cache-int4_fp16_block-head). |
 | [`#227`](https://github.com/opengfx1030/vllm-rdna/pull/227) (27 Nov 15:59 UTC) | HIP decode kernels: INT8 GEMV/SE/HC `M=9..32`, Wave32 QSA sort, fp32-scale MoE, GDN vec | Default **on** (`VLLM_RDNA_DECODE_I8_MAX=32`, `VLLM_RDNA_HC_I8_MAX=16`; set both to **8** to roll back). Author-host 4× Flash-Next MTP-2: c=4 decode **38.1 → 62.2** tok/s/req (**+63%**); c=8 **+31%**. Receipt is **Flash-Next W4A16 TP4**, not Inkling (`#vllm-rdna` 27 Nov). **Not** Hub. |
 
+## On HEAD since 28–29 Nov (27B W8A8, asymmetric W8A8, INT4 KV v2, INT8 KV)
+
+`#vllm-rdna` (28–29 Nov) discussed 27B W8A8 prefill, the upstream **Rust** HTTP
+frontend (`vllm-rs`), `#230` quality work, and an INT8 KV follow-up. Those
+landed as public merges. Git tip after
+[`#238`](https://github.com/opengfx1030/vllm-rdna/pull/238) (29 Nov 08:25 UTC) is
+`d295dd7e14` (merge `32358dda`). Serve pin is still ROCm **7.14.0**, torch
+**2.12.0+rocm7.14.0**, Triton **3.7.1**. Native W8A8 *checkpoints* are **not** a
+path — `#vllm-rdna` (28 Nov): no useful public pack; keep converting AWQ W4A16.
+
+| Landed | What | Notes |
+|---|---|---|
+| [`#231`](https://github.com/opengfx1030/vllm-rdna/pull/231) (28 Nov 22:29 UTC) | Hoisted FP32 W4A16/W4A8 group-scale; opt-in AWQ→W8A8 prefill; HI2 TP=1 GEMM slots; Rust recipes | `VLLM_RDNA2_AWQ_W8A8` default **0** (`prefill` / `1` to enable). Recipes: `27b-awq-tp2-w4a16` / `-w4a8` / `-w8a8`, `27b-awq-tp2-rust`, `27b-awq-tp1-rust`, `27b-hi2-tp1-rust`. Launcher `RUST_FRONTEND=1` → `VLLM_USE_RUST_FRONTEND`. Author-host **2×** `27b-awq` 1k c=1 PP **748.7 → 1444.6** tok/s with `prefill`. **Not** Hub. [Serve scripts](serve-scripts.md). |
+| [`#237`](https://github.com/opengfx1030/vllm-rdna/pull/237) (29 Nov 02:29 UTC) | Asymmetric per-token INT8 activation scale for W8A8 prefill (rebased `#230`) | `VLLM_RDNA_W8A8_ASYM=1` is now on `flashnext-w8a8-mtp2`. vs exact FP16: KL **0.089 → 0.061**, top-1 **0.902 → 0.922**. `#230` closed into this merge. **Not** Hub. |
+| [`#238`](https://github.com/opengfx1030/vllm-rdna/pull/238) (29 Nov 08:25 UTC) | `int4_fp16_block` **v2** (RHT + `half2` scales) + new `int8_fp16_block` KV | RHT default `VLLM_RDNA_INT4_KV_RHT=1`. INT8 KV is W8A8 `sdot4`, **1.60×** tokens vs FP16 on the author 4× receipt (**426,661** vs **266,945**). Concurrent INT4 overlap wants **`MAXBAT=4096`**. Default `auto` / FP16 unchanged. **Not** Hub. [INT4 / INT8 KV](quantization.md#int4-kv-cache-int4_fp16_block-head). |
+
+Open [`#236`](https://github.com/opengfx1030/vllm-rdna/pull/236) (`#vllm-rdna`
+29 Nov) is HIP dequant for `VLLM_RDNA_DENSE_INT8_ONLY` prefill — **not** a
+recipe until merged.
+
 ## Open backlog (selected)
 
 Do **not** treat drafts as recipes. Full list:
@@ -151,7 +171,7 @@ Do **not** treat drafts as recipes. Full list:
 
 | Track | PR | Why it matters |
 |---|---|---|
-| INT8 KV + scales | Draft [`#71`](https://github.com/opengfx1030/vllm-rdna/pull/71) | `#vllm-rdna` (21 Oct): maintainer priority ahead of experimental INT4-KV ideas; restore native INT8 HIP path |
+| INT8 KV + scales | Draft [`#71`](https://github.com/opengfx1030/vllm-rdna/pull/71) | `#vllm-rdna` (21 Oct) restore track. Merged `#238` is a **different** shipped dtype (`int8_fp16_block`). Do not treat `#71` as that recipe. |
 | Dynamic speculative drafting | Draft [`#125`](https://github.com/opengfx1030/vllm-rdna/pull/125) | Proper per-step K; builds on `#119`/`#127` |
 | Vectorized `rdna_ar` | Open [`#129`](https://github.com/opengfx1030/vllm-rdna/pull/129) | Left out of `#130` |
 | MonoKernel MTP drafter | Draft [`#109`](https://github.com/opengfx1030/vllm-rdna/pull/109) | Drafter still off-mono today |
@@ -165,25 +185,26 @@ Do **not** treat drafts as recipes. Full list:
 | Tiered expert budgets + hybrid KV paging | Draft [`#148`](https://github.com/opengfx1030/vllm-rdna/pull/148) | `#vllm-rdna` (30 Oct): follow-up to merged `#146`. Live paging **stalls**; PR stays **draft** until mixed-workload gaps look acceptable. **Not** a recipe. |
 | RidgeFill late-layer cache fill | Open [`#155`](https://github.com/opengfx1030/vllm-rdna/pull/155) | `#vllm-rdna` (4–6 Nov) + PR verdict **6 Nov**: opt-in `VLLM_RDNA_RIDGEFILL` **defaults off**. Fill path is exact; **no map set met the quality gate**. **Not** a recipe. |
 | Native oQ6e kernels | Draft [`#178`](https://github.com/opengfx1030/vllm-rdna/pull/178) | `#vllm-rdna` (16 Nov): still **not** a serve path. Public HF packs exist; HIP recipe does not. [Quantization](quantization.md). |
+| INT8-ONLY prefill HIP dequant | Open [`#236`](https://github.com/opengfx1030/vllm-rdna/pull/236) | `#vllm-rdna` (29 Nov). `VLLM_RDNA_DENSE_INT8_DEQUANT_HIP` (default **1** in the PR) for PP3 `ONLY` dequant. **Not** a recipe. |
 
 `#vllm-rdna` (21 Oct): community DeepSeek-V4-Flash correctness write-up on a fork of
 `rdna_extras` (bf16→fp16 cast, logits all-gather, EP routing). In-tree
 `RECIPE=dsv4-flash` still **Needs verify** — [serve](flash-next-serve.md#deepseek-v4-flash).
 
-## Practical defaults (28 Nov)
+## Practical defaults (29 Nov)
 
 | Goal | Prefer |
 |---|---|
 | Docker / least friction | Hub **`v0.31.0-extras`** (still the published bake) |
-| HEAD / 0.34 kernels in Docker | Org GHCR **`nightly`** / `:nightly-0.34.0-rocm7.14.0` — pull a digest **after `#227`** (27 Nov HIP decode + `#226` INT4 KV + `#225` PP3 MTP), or clone tip `53f15741`. Do **not** use `:v0.34.0` for Inkling (19 Nov). Anonymous GHCR pull **Needs verify**. |
+| HEAD / 0.34 kernels in Docker | Org GHCR **`nightly`** / `:nightly-0.34.0-rocm7.14.0` — pull a digest **after `#238`** (29 Nov INT4 KV v2 + INT8 KV; includes `#237` / `#231`), or clone tip `d295dd7e14`. Do **not** use `:v0.34.0` for Inkling (19 Nov). Anonymous GHCR pull **Needs verify**. |
 | 4× Flash-Next day-to-day on HEAD | `RECIPE=flashnext-mtp2` (+ HIP defaults from `#130`; `#227` decode kernels are **on**). W8A8 prefill stays **off** unless you pick `flashnext-w8a8-mtp2`. `#vllm-rdna` (27 Nov): one 4× host **>3k** tok/s PP and **100–170** tok/s TG with MTP; two agents **~80** tok/s with [`#36`](https://github.com/opengfx1030/vllm-rdna/pull/36) `VLLM_RDNA_DYNAMIC_PREFILL=1`. **Community**. Leapdragon-era images still sit around **~1900** PP / **~68** TG. |
 | Faster Flash-Next decode experiment | HEAD `#227` is already the default HIP decode path. `EXTRA_ARGS="--monokernel"` remains an ITL A/B. Set `VLLM_RDNA_DECODE_I8_MAX=8` and `VLLM_RDNA_HC_I8_MAX=8` to roll `#227` back. |
 | 3× Flash-Next | `RECIPE=flashnext-pp3` or `flashnext-pp3-mtp2` — HEAD **after `#225`**. `#217` / `93c59de2` MTP2 does **not** boot. Prefer `nightly-rocm7.14.0` after that merge. |
-| Opt-in W8A8 Flash-Next prefill | `RECIPE=flashnext-w8a8-mtp2` (`#228`, after `#221`). Lossy. `#vllm-rdna` (27 Nov): W8A8 vs W4A16 **felt similar** (no bench). **Needs verify**. **Not** Hub. |
+| Opt-in W8A8 Flash-Next prefill | `RECIPE=flashnext-w8a8-mtp2` (`#228` + `#237` `VLLM_RDNA_W8A8_ASYM=1`). Lossy. `#vllm-rdna` (27–28 Nov): W8A8 vs W4A16 **felt similar** (no paired bench). **Needs verify**. **Not** Hub. |
 | Flash-Next GGUF (HEAD) | `RECIPE=flashnext-gguf-mtp0` + `GGUF_DIR=` (plugin fork, not PyPI). **Not** Hub. |
-| Longer KV on QSA path | HEAD **after `#226`**: `--kv-cache-dtype int4_fp16_block`. Raise `MAXBAT` to **≥2560** for concurrent INT4 KV. Default FP16 is still the day-to-day dtype. |
+| Longer KV on QSA path | HEAD **after `#238`**: `--kv-cache-dtype int4_fp16_block` (v2 RHT) or `int8_fp16_block`. Concurrent INT4: **`MAXBAT=4096`**. Default FP16 is still the day-to-day dtype. |
 | 2× Flash-Next (weights do not fit) | HEAD `tools/rdna/mono/serve_offload.sh` (`#146`) — **Needs verify** on a second host. llama.cpp RAM/MoE offload remains the non-HEAD path. |
-| 27B AWQ prefill | `RECIPE=27b-awq` with HEAD `W4A8=1` (recipe default after `#140`) plus `#217` RDNA2 switches (unfused FA prefill / in-place GDN). **Not** Hub. |
+| 27B AWQ prefill | Day-to-day `RECIPE=27b-awq` (`W4A8=1` + `#217` switches). HEAD **after `#231`**: opt-in `27b-awq-tp2-w8a8` / `27b-awq-tp2-rust` (2×) or `27b-awq-tp1-rust` (1×). **Not** Hub. |
 | Spec draft A/B | Native **MTP-2** first; `flashnext-dflash2` for short/single-user experiments |
 | LeapQuant GDN experiment (HEAD) | `RECIPE=flashnext-leapquant-mtp2` (`#168`/`#170`, after `#172`) — opt-in, lossy; 1k c=1 is slower. Stay on `flashnext-mtp2` unless you are A/B'ing. Do not set `VLLM_RDNA_GDN_LEAPQUANT`. |
 | 2× 27B HI2 (HEAD) | `RECIPE=27b-hi2-tp2` (or `-mtp2` for c=1). **Not** Hub. |

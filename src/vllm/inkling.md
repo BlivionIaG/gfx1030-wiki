@@ -131,7 +131,16 @@ Qwen3.8 Flash-Next and is only barely in the Qwen3.8 **27B** quality band.
 People who like it are usually on **1–2 cards**. Treat as **Opinion /
 Community**. Independent **BetterBench 0.6.1** weighted decode (23 Nov,
 **Community**): **~56** tok/s TP=1 / **~79** tok/s TP=2 — same ballpark as
-the older short-agent numbers. Not wiki-tested.
+the older short-agent numbers. `#vllm-rdna` (29 Nov) posted later BetterBench
+links at **~92** tok/s TP=1 / **~109** tok/s TP=2 on the 0.34 fork — still
+**Community**, not wiki-tested.
+
+`#vllm-rdna` (29 Nov): a second host retested **stock NVFP4** Inkling-2-Mini on
+org GHCR `nightly` (ROCm **7.14**, image at `#231` / `506b34698`) with DSpark +
+`DRAFT_VOCAB` and called it clearly faster than an earlier ~400–500 PP try.
+Use `RECIPE=inkling2-mini-tp1` / `-tp1-dspark` / `-tp2` — do not copy another
+host’s device nodes. Same thread: Strata Inkling around **~300** PP is still
+the wrong stack for this model.
 
 `#strata` (23–26 Nov): **Inkling-2-Mini on Strata** is still **hard-locked to
 2 GPUs** on a 4-card host (~250 PP / ~40 TG in an early try; later Strata
