@@ -632,6 +632,13 @@ narrow). That is **not** a serve recipe yet — stay on the yiminyuan tree or wa
 fix. **GLM-5.3** on the same fork was asked and **not answered**. See
 [mixed prefill](../troubleshooting/vllm.md#prefill-blocks-decode).
 
+HEAD [`#232`](https://github.com/opengfx1030/vllm-rdna/pull/232) / [`#234`](https://github.com/opengfx1030/vllm-rdna/pull/234)
+(30 Nov) fix EP route alignment (`global_num_experts`) and `sqrtsoftplus` expert
+counts missing from the HIP switch list. In-tree `RECIPE=dsv4-flash` is still
+**Needs verify**. `#vllm-rdna` (30 Nov) also posted a **custom** IQ2 / hybrid 4×
+V620 DeepSeek V4.1 Flash report (decode **31–43** tok/s, 30k PP **~466**, context
+~450k) — **Needs verify**, not that recipe.
+
 ---
 
 ## Related

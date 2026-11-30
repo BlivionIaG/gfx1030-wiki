@@ -25,6 +25,9 @@ gfx1030. This section covers stock builds and the community RDNA2-optimized fork
 - **`edwinbrowwn/llama.cpp-rdna2`** — multi-GPU V620 rigs, tensor parallel, RCCL all-reduce, DFlash2.
   Most `#llamacpp` performance work happens here. A matched A/B on Qwen3.8-27B Q6_K + MTP reported
   **+57%** vs stock with identical outputs — see [Benchmarks](rdna2-benchmarks.md#stock-llamacpp-vs-this-fork-community-ab).
+- **`stew675/llama-cpp-rdna-boosts`** — `#llamacpp` (29 Nov) also named this upstream patch
+  series. README: **gfx1030 is best-effort**. Do not treat it as the V620 default —
+  [RDNA2 overview](rdna2-overview.md#other-rdna-patch-series).
 
 ## llama.cpp vs vLLM
 

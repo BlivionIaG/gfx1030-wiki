@@ -209,6 +209,14 @@ slower. **Community / Needs verify** — not a retraction of the author-host 7.1
 **7.2.0 or 7.14.0** for TP — [ROCm pin](../setup/installing-rocm.md#multi-gpu-pin-rocm-720-or-7140).
 Pack author: a same-size quality pass is still in flight. — [community table](recipes.md#community-2x-hi2-tp2).
 
+`#vllm-rdna` / `#hi2` (29 Nov): merged
+[`#240`](https://github.com/opengfx1030/vllm-rdna/pull/240) serves an Inkling-2-Mini
+**3.5 bpw** HI2 v4.1 pack
+([`BlivionIaG/Inkling-2-Mini-HI2-3.5bpw`](https://huggingface.co/BlivionIaG/Inkling-2-Mini-HI2-3.5bpw))
+on **1–2×** V620 (`RECIPE=inkling2-hi2-tp1` / `-tp2`; Rust siblings `#242` are
+text-only). Default `VLLM_RDNA2_HI2_ACT_MODE=a8`. **Not** Hub. This is a
+different checkpoint from native NVFP4 `inkling2-mini-*` — [Inkling HI2](inkling.md#hi2-35bpw).
+
 `#vllm-rdna` (12–15 Nov): **oQ6e** Flash-Next packs are public on Hugging Face (search
 [`Qwen3.8-Flash-Next-oQ6e`](https://huggingface.co/models?search=Qwen3.8-Flash-Next-oQ6e);
 one listed pack is

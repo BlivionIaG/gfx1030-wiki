@@ -38,6 +38,10 @@ A cheat-sheet of the settings that matter most when running ML workloads on gfx1
 | `VLLM_RDNA_HC_W8A8_DOWN` | `1` | Same `#221` set. Opt-in W8A8 HC down. Default **0**. |
 | `VLLM_RDNA_HC_W8A8_UP` | `1` | Same `#221` set. Opt-in W8A8 HC up+mix. Default **0**. |
 | `VLLM_RDNA_W8A8_ASYM` | `1` | Merged [`#237`](https://github.com/opengfx1030/vllm-rdna/pull/237) (29 Nov). Asymmetric per-token INT8 activation scale on the opt-in W8A8 prefill kernels. Recipe `flashnext-w8a8-mtp2` sets it. Default **0**. **Not** Hub. |
+| `VLLM_RDNA_DENSE_INT8_DEQUANT_HIP` | `1` | Merged [`#236`](https://github.com/opengfx1030/vllm-rdna/pull/236) (29 Nov). HIP `int8→fp16` dequant for `VLLM_RDNA_DENSE_INT8_ONLY` prefill. Default **1**; set **0** to restore `torch.mul`. **Not** Hub. |
+| `VLLM_RDNA2_HI2_ACT_MODE` | `a8` / `a16` | Merged [`#240`](https://github.com/opengfx1030/vllm-rdna/pull/240) (29 Nov). Inkling-2-Mini HI2 recipes. Default **`a8`** (INT8 `sdot4`); `a16` is FP16 `v_dot2`. **Not** Hub. [Inkling HI2](../vllm/inkling.md#hi2-35bpw). |
+| `VLLM_RDNA2_GEMV_BF16` | `1` | Merged [`#233`](https://github.com/opengfx1030/vllm-rdna/pull/233) (30 Nov). Opt-in fp32-acc skinny GEMV for bf16 dense decode (`M<=8`). Default **0**. Not a recipe. |
+| `VLLM_RDNA2_ROUTER_GEMV` | `1` | Same `#233`. Opt-in fp32-acc GEMV for `GateLinear` fp32 logits. Default **0**. |
 | `VLLM_RDNA2_AWQ_W8A8` | `0` / `prefill` / `1` | Merged [`#231`](https://github.com/opengfx1030/vllm-rdna/pull/231) (28 Nov). Convert compressed-tensors AWQ W4A16 to W8A8 for prefill (`prefill` keeps W4A16 decode). Default **0**. Recipe `27b-awq-tp2-w8a8`. **Not** Hub. |
 | `VLLM_RDNA2_W4A8_MIN_ROWS` | `0` | Same `#231`. Floor for W4A8 min rows (`0` → 33). `27b-awq-tp1-rust` sets **96**. |
 | `RUST_FRONTEND` / `VLLM_USE_RUST_FRONTEND` | `1` | Same `#231`. Launcher maps `RUST_FRONTEND=1` onto the upstream `vllm-rs` HTTP frontend. Default **0**. |
