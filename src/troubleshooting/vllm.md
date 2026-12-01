@@ -200,6 +200,24 @@ If TP works on one image and dies after a host ROCm bump, check the **ROCm versi
 model. **7.2.1 through ~7.13** are reported to have a multi-card RCCL bug. Stay on **7.2.0** or
 **7.14.0** — see [Installing ROCm](../setup/installing-rocm.md#multi-gpu-pin-rocm-720-or-7140).
 
+## `hipIpcOpenMemHandle: invalid device pointer` after P2P tests pass {#hipipcopenmemhandle}
+
+`#motherboard` (1 Dec): an **ASRock ROMED8-2T** **4× V620** host had all **12**
+GPU↔GPU read/write tests **pass** on Ubuntu **6.8.0-147** + ROCm **10.1.0**. After
+**DeepSeek V4.1** loaded, vLLM workers died with
+`hipIpcOpenMemHandle: invalid device pointer`.
+
+That is **not** “P2P is broken in `amd-smi`.” Topology can enumerate and still
+fail once VRAM is nearly full / one worker per GPU. A/B:
+
+- Serve with `P2P=0` (launcher sets `VLLM_RDNA_AR=0` and `NCCL_P2P_DISABLE=1`).
+- Stay off kernel **7.0.0-x** on that board — same host saw PCIe **BadTLP** and
+  a hard hang on **7.0.0-42**. Use the Pre-7 (≤6.19) or Post-7 (**≥7.1**) path
+  — [P2P kernels](../tuning/p2p.md#romed8-ubuntu).
+- In-tree `RECIPE=dsv4-flash` is still **Needs verify** even after `#232`/`#234`.
+
+**Community / Needs verify** on a second ROMED8.
+
 ## Silent decode hang / `RPC call … timed out` (`rdna_ar`) {#rdna-ar-silent-hang}
 
 Symptom (`#vllm-rdna` / fork `#128`, 18–19 Oct): all ranks at **~99% GPU util** and **0% memory**

@@ -272,6 +272,18 @@ asymmetric per-token INT8 activation scale (`VLLM_RDNA_W8A8_ASYM=1`, now on
 `flashnext-w8a8-mtp2`; `#230` closed into this). vs exact FP16 on author-host
 4×: KL **0.089 → 0.061**, top-1 **0.902 → 0.922**. Still lossy vs W4A16.
 
+**Merged** [`#243`](https://github.com/opengfx1030/vllm-rdna/pull/243) (30 Nov):
+prefill-only W8A8 quality on top of `#237`. Defaults on the W8A8 path:
+`VLLM_RDNA_W8A8_ROT=full` (HC-up `D*H64` + Householder; decode keeps the plain
+weight) and `VLLM_RDNA_W8A8_EXCLUDE=lm_head` (keeps `ParallelLMHead` on exact
+fp16 for `M≥64`). Optional `VLLM_RDNA_W8A8_SHIFT=/path/to/calib` after a
+one-shot `VLLM_RDNA_W8A8_CALIB=capture:<dir>` boot. Author-host 16×2048 docs vs
+exact FP16: KL **0.05686 → 0.03730** (zero-calib) / **0.03486** (shift). Recipe
+`flashnext-w8a8-mtp4` sources `flashnext-w8a8-mtp2` with **MTP=4** and KV **4 GiB**.
+Decode GEMV is unchanged. **Not** Hub. Open
+[`#250`](https://github.com/opengfx1030/vllm-rdna/pull/250) is a further
+prefill-kernel tree — **not** a recipe.
+
 ## INT4 KV cache (`int4_fp16_block`, HEAD)
 
 Merged [`#138`](https://github.com/opengfx1030/vllm-rdna/pull/138) (25 Oct): opt-in

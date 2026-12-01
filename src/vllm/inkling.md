@@ -109,6 +109,7 @@ MODEL=/path/to/Inkling-2-Mini-HI2-3.5bpw VENV=/path/to/venv \
 | `inkling2-hi2-tp1-rust` | **1× 32 GB** | Sources `-tp1-dspark` with `ADAPTIVE=1` default. `RUST_FRONTEND=1`. **`language-model-only`** — no vision (`vllm-rs` hit empty `mm_embeddings` on this model). |
 | `inkling2-hi2-tp2` | **2×** | DSpark on. Port **18227**, `MAXLEN=760000` (`ADAPTIVE=1` → `720000`; `DSPARK=0` → 1M). One-shot HIP AR. |
 | `inkling2-hi2-tp2-rust` | **2×** | Same layout + Rust frontend. **`language-model-only`**. |
+| `inkling2-hi2-tp8-rust` | **8×** | [`#248`](https://github.com/opengfx1030/vllm-rdna/pull/248) (30 Nov). TP=8 HI2 unlock + DSpark `ADAPTIVE=1`. `RUST_FRONTEND=1`, **`language-model-only`**, `MAXLEN=1048576`, `MAXBAT=4096`. [`#249`](https://github.com/opengfx1030/vllm-rdna/pull/249) defaults `VLLM_RDNA_AR_HIER=auto` (cascaded dual-switch 4+4). Replace any `PCI_BUSES` list. **Not** Hub. |
 
 Org GHCR `nightly` after [`#245`](https://github.com/opengfx1030/vllm-rdna/pull/245)
 (29 Nov) builds release `vllm-rs` into the image. `#vllm-rdna` posted a Docker
@@ -121,6 +122,12 @@ all-reduce recipes — prefer `RECIPE=` over pasting a host’s device list.
 (29 Nov) also compared HI2 vs stock NVFP4 on Launch80; that A/B was **read
 backwards in chat** — do not treat either pack as the speed winner without
 your own run. **Community / Needs verify.**
+
+`#248` author-host **8× V620** Launch80 vs the TP=2 HI2 Rust baseline:
+combined decode **110.4 → 167.3** tok/s (**+51.5%**), c=8 agg **287.6 → 412.6**,
+8k PP **3161 → 4437**, 64k PP **2727 → 4293**. KV headroom **~1.77M** tokens at
+`MAXLEN=1048576`. **Fork-source**, not wiki-tested. Leave `DRAFT_VOCAB` unset on
+TP=8 (the PR A/B dropped DSpark accept). Do not copy PCI BDFs from the PR body.
 
 ## Author-host numbers (Fork-source)
 

@@ -637,7 +637,11 @@ HEAD [`#232`](https://github.com/opengfx1030/vllm-rdna/pull/232) / [`#234`](http
 counts missing from the HIP switch list. In-tree `RECIPE=dsv4-flash` is still
 **Needs verify**. `#vllm-rdna` (30 Nov) also posted a **custom** IQ2 / hybrid 4×
 V620 DeepSeek V4.1 Flash report (decode **31–43** tok/s, 30k PP **~466**, context
-~450k) — **Needs verify**, not that recipe.
+~450k, DSpark on the IQ2 pack) — **Needs verify**, not that recipe. Same
+thread: an **8×** full-weight try was ~**470** PP / ~**30** decode — still
+**Needs verify**. `#motherboard` (1 Dec): P2P topology can pass, then
+`hipIpcOpenMemHandle: invalid device pointer` after this model loads —
+[troubleshooting](../troubleshooting/vllm.md#hipipcopenmemhandle).
 
 ---
 

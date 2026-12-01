@@ -32,6 +32,23 @@ confirm **ACS off** ([bit-level caveat](#acs-bits)), **ReBAR / Above 4G on**, **
 [`ubuntu_powertuning/`](https://github.com/blivioniag/v620_toolbox/tree/master/ubuntu_powertuning);
 P2P itself remains Fedora-validated.
 
+### ROMED8 / Ubuntu (community, 30 Nov–1 Dec) {#romed8-ubuntu}
+
+`#motherboard` / `#vllm-rdna` (30 Nov–1 Dec): an **ASRock ROMED8-2T** **4× V620**
+host trying P2P. BIOS knobs they used match the usual list: **CSM off**, **Above
+4G on**, **ReBAR on**, **ACS off**.
+
+| Kernel / ROCm | What they saw |
+|---|---|
+| Ubuntu **6.8.0-147** + ROCm **10.1.0** | All **12** GPU↔GPU read/write tests **passed**. After **DeepSeek V4.1** loaded, vLLM workers hit `hipIpcOpenMemHandle: invalid device pointer`. |
+| **7.0.0-42** + ROCm **10** | PCIe **BadTLP** even with P2P **off**. A 4 MiB all-reduce went from ~**3 ms** on 6.8 to ~**884 ms**. About **30 s** after enabling P2P the box **hard-hung** (power cycle). |
+
+That is the same **7.0-class gap** as the table above — do **not** treat 7.0.0-42
+as the Post-7 path. The wiki-validated Post-7 kernel is **≥7.1** (7.1.7 on the
+Fedora host). That ROMED8 box had **not** yet tried 7.1.7. Topology passing is
+not the same as a loaded vLLM serve — [hipIpc](../troubleshooting/vllm.md#hipipcopenmemhandle).
+**Needs verify** on a second ROMED8.
+
 ## Key prerequisites
 
 - **AMD CPU** — the KFD P2P path is **wiki-validated** on AMD (EPYC 7452). Intel Ice Lake can
