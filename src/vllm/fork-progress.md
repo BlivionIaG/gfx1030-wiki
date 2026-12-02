@@ -2,7 +2,7 @@
 
 > **WIP snapshot:** Readable status of
 > [`opengfx1030/vllm-rdna`](https://github.com/opengfx1030/vllm-rdna) `rdna_extras`.
-> Dated **1 Dec 2026** from public merges + `#vllm-rdna` / `#hi2` / `#forum` /
+> Dated **2 Dec 2026** from public merges + `#vllm-rdna` / `#hi2` / `#forum` /
 > `#llamacpp` / `#motherboard` / `#announcements` / `#benchmarks` / `#general`.
 > Kernel file lists and older chronicle rows stay on [Fork landscape](fork.md).
 > See [Verification status](../reference/verification.md#vllm-fork-progressmd).
@@ -12,7 +12,7 @@
 | Layer | What you get |
 |---|---|
 | **Hub `v0.31.0-extras`** (11 Oct 2026) | Day-to-day Docker — [Running](running.md), [Onboard](onboarding.md) |
-| **`rdna_extras` HEAD** | **v0.34.0** as of 1 Dec — clone + [host venv](host-venv.md) + [`serve_rdna.sh`](serve-scripts.md) |
+| **`rdna_extras` HEAD** | **v0.34.0** as of 2 Dec — clone + [host venv](host-venv.md) + [`serve_rdna.sh`](serve-scripts.md) |
 | **Org GHCR `nightly`** | Source CI snapshot of HEAD — [Running](running.md#ghcr-nightly). Not a Hub bake. |
 | **Open drafts** | Backlog / WIP — not a recipe until merged |
 
@@ -204,11 +204,18 @@ kernels, **not** merged) is **not** a recipe.
 | [`#249`](https://github.com/opengfx1030/vllm-rdna/pull/249) (30 Nov 17:30 UTC) | `VLLM_RDNA_AR_HIER=auto` cascaded dual-switch islands | Single-root dual-switch 8× boxes now split **4+4** instead of falling back to flat. `inkling2-hi2-tp8-rust` defaults **`auto`** (no hardcoded island list). **Not** Hub. |
 | [`#251`](https://github.com/opengfx1030/vllm-rdna/pull/251) (30 Nov 21:37 UTC) | Opt-in prefill TP all-reduce dual-batch overlap | `VLLM_RDNA_TP_DBO=1`, `VLLM_RDNA_TP_DBO_MIN_TOKENS=2048`. Default **off**. DP=1, TP>1, large prefills only (decode graphs untouched). Author-host TP=4 long-ctx **+12–13%** PP; TP=8 screening **+33–46%** at 16–64k. Short 1k c=4/c=8 can **lose** a few percent. `#vllm-rdna` (30 Nov): RCCL-bound TP8 ~**1500** tok/s PP on one host — **Community**. **Not** Hub. |
 
-`#motherboard` (30 Nov–1 Dec): an **ASRock ROMED8-2T** 4× V620 host had topology
+`#motherboard` (30 Nov–2 Dec): an **ASRock ROMED8-2T** 4× V620 host had topology
 tests pass on Ubuntu **6.8** + ROCm **10.1.0**, then
 `hipIpcOpenMemHandle: invalid device pointer` after loading DeepSeek V4.1.
 Kernel **7.0.0-42** hung with PCIe **BadTLP** — stay off the 7.0-class gap.
+Same host (1 Dec): Rome **1P** can place the four cards on **different PCIe
+root complexes**; cross-root **reads** were the slow path —
 [P2P](../tuning/p2p.md#romed8-ubuntu) / [troubleshooting](../troubleshooting/vllm.md#hipipcopenmemhandle).
+
+No new `rdna_extras` **merges** 1–2 Dec (tip still `1f74ef02f3`). `#vllm-rdna`
+(1 Dec) still called open [`#250`](https://github.com/opengfx1030/vllm-rdna/pull/250)
+ready — GitHub remains **open**. Drafts `#253` (Hy4-flash) and `#254` (QSA KV
+streaming) are backlog only.
 
 ## Open backlog (selected)
 
@@ -231,7 +238,9 @@ Do **not** treat drafts as recipes. Full list:
 | Tiered expert budgets + hybrid KV paging | Draft [`#148`](https://github.com/opengfx1030/vllm-rdna/pull/148) | `#vllm-rdna` (30 Oct): follow-up to merged `#146`. Live paging **stalls**; PR stays **draft** until mixed-workload gaps look acceptable. **Not** a recipe. |
 | RidgeFill late-layer cache fill | Open [`#155`](https://github.com/opengfx1030/vllm-rdna/pull/155) | `#vllm-rdna` (4–6 Nov) + PR verdict **6 Nov**: opt-in `VLLM_RDNA_RIDGEFILL` **defaults off**. Fill path is exact; **no map set met the quality gate**. **Not** a recipe. |
 | Native oQ6e kernels | Draft [`#178`](https://github.com/opengfx1030/vllm-rdna/pull/178) | `#vllm-rdna` (16 Nov): still **not** a serve path. Public HF packs exist; HIP recipe does not. [Quantization](quantization.md). |
-| Flash-Next prefill kernels | Open [`#250`](https://github.com/opengfx1030/vllm-rdna/pull/250) | `#vllm-rdna` (30 Nov–1 Dec). Author-host W8A8 MTP4 prefill **+15–24%** on that tree. **Not** merged. **Not** a recipe. |
+| Flash-Next prefill kernels | Open [`#250`](https://github.com/opengfx1030/vllm-rdna/pull/250) | `#vllm-rdna` (30 Nov–2 Dec). Author-host W8A8 MTP4 prefill **+15–24%** on that tree. Still **open**. **Not** a recipe. |
+| Hy4-flash HI2 | Draft [`#253`](https://github.com/opengfx1030/vllm-rdna/pull/253) (stacks on open [`#252`](https://github.com/opengfx1030/vllm-rdna/pull/252)) | `#general` (1 Dec). Public pack [`BlivionIaG/Hy4-flash-HI2-3.5bpw`](https://huggingface.co/BlivionIaG/Hy4-flash-HI2-3.5bpw). Draft recipe name `hy4-flash-hi2-tp4-rust` (`MAXLEN=262144`). Community TP=4 serve **reported working**. Tok/s **Needs verify**. **Not** merged. **Not** a recipe. |
+| QSA KV host streaming | Draft [`#254`](https://github.com/opengfx1030/vllm-rdna/pull/254) | `#general` / `#vllm-rdna` (1 Dec). Opt-in host-authoritative QSA KV + shared memfd mirrors. Sibling drafts [`#255`](https://github.com/opengfx1030/vllm-rdna/pull/255) (layerwise ping-pong KV) / [`#256`](https://github.com/opengfx1030/vllm-rdna/pull/256) / [`#257`](https://github.com/opengfx1030/vllm-rdna/pull/257) (FA-RDNA2). **Not** recipes. |
 
 `#vllm-rdna` (21 Oct): community DeepSeek-V4-Flash correctness write-up on a fork of
 `rdna_extras` (bf16→fp16 cast, logits all-gather, EP routing). HEAD
@@ -243,7 +252,7 @@ Flash stack (decode **31–43** tok/s, 30k PP **~466**; DSpark on the IQ2 pack) 
 **Needs verify**, not those in-tree recipes. Same thread: an **8×** full-weight
 try was ~**470** PP / ~**30** decode — still **Needs verify**.
 
-## Practical defaults (1 Dec)
+## Practical defaults (2 Dec)
 
 | Goal | Prefer |
 |---|---|

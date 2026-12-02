@@ -32,9 +32,9 @@ confirm **ACS off** ([bit-level caveat](#acs-bits)), **ReBAR / Above 4G on**, **
 [`ubuntu_powertuning/`](https://github.com/blivioniag/v620_toolbox/tree/master/ubuntu_powertuning);
 P2P itself remains Fedora-validated.
 
-### ROMED8 / Ubuntu (community, 30 Nov–1 Dec) {#romed8-ubuntu}
+### ROMED8 / Ubuntu (community, 30 Nov–2 Dec) {#romed8-ubuntu}
 
-`#motherboard` / `#vllm-rdna` (30 Nov–1 Dec): an **ASRock ROMED8-2T** **4× V620**
+`#motherboard` / `#vllm-rdna` (30 Nov–2 Dec): an **ASRock ROMED8-2T** **4× V620**
 host trying P2P. BIOS knobs they used match the usual list: **CSM off**, **Above
 4G on**, **ReBAR on**, **ACS off**.
 
@@ -48,6 +48,24 @@ as the Post-7 path. The wiki-validated Post-7 kernel is **≥7.1** (7.1.7 on the
 Fedora host). That ROMED8 box had **not** yet tried 7.1.7. Topology passing is
 not the same as a loaded vLLM serve — [hipIpc](../troubleshooting/vllm.md#hipipcopenmemhandle).
 **Needs verify** on a second ROMED8.
+
+`#motherboard` (1 Dec): same board class, **1× EPYC 7402** (Rome, **one** socket /
+**one** NUMA node — this is **not** a dual-socket UPI story). Four V620s can sit
+on **different PCIe root complexes** with no board switch (CPU GPP bridges).
+Community follow-up on that host (after discarding an earlier agent-generated
+dump):
+
+| Path | ~256 MB copy (community) |
+|---|---|
+| Same root complex (one pair) | ~**25.5 GB/s** reads **and** writes |
+| Cross-root **writes** | still ~**25.5 GB/s** |
+| Cross-root **reads** | ~**7.5 GB/s** |
+
+Treat that as **Community / Needs verify** — the host was still A/B'ing a
+push-based all-reduce for the slow **read** path. Do **not** paste PCI BDFs.
+If you want the fast pair for a 2-rank P2P path, put those two ranks on the
+same root complex; otherwise assume cross-root **remote reads** are the tax.
+`numa_node=-1` on the GPUs is **normal** on this board.
 
 ## Key prerequisites
 
@@ -249,6 +267,7 @@ Community reports, not wiki-benched:
 | **PCIe 3.0 x4** | Throughput often **stops scaling at 3 cards** and can regress at 4. |
 | **PLX / PCIe switch / Xpander** | See [PLX / PCIe switches](#plx--pcie-switches). |
 | **Dual-socket (NUMA)** | TP across sockets can **halve prefill**. Bind workers to the NUMA node of their GPUs. P2P is typically **per socket**. vLLM with NUMA-aware TP workers is less painful than llama.cpp crossing UPI/Infinity Fabric. |
+| **Rome 1P (e.g. EPYC 7402 / ROMED8-2T)** | `#motherboard` (1 Dec): 4× V620 can land on **several PCIe root complexes** even with one socket. Same-RC ~**25.5 GB/s** both ways; cross-root **reads** ~**7.5 GB/s**, **writes** still ~**25.5 GB/s**. **Needs verify**. [ROMED8](#romed8-ubuntu). |
 | **Odd GPU counts (TP3)** | llama.cpp tensor-split on **3** cards has caused driver crashes; prefer 2 or 4 when you can. |
 
 ### Layer split vs tensor split (quick)

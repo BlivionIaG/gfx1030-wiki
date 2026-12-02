@@ -118,6 +118,22 @@ PCB photos for cooler compatibility: community link
 [Linus Tech Tips V620 thread](https://linustechtips.com/topic/1588645-radeon-pro-v620-but-tencent-edition-meeting-issues-with-everything/).
 W6800 waterblocks are **not** a guaranteed fit.
 
+## Single V620 drops or looks dead under load {#v620-pci-drop}
+
+`#vllm-rdna` (1–2 Dec): a card that **vanishes** or **PCI-locks** during load is
+not always a dead GPU.
+
+1. Test **that one card alone** with solid cooling — overheat can drop the link
+   ([thermals](#v620-thermals)).
+2. Check **PSU / 8-pin** — a supply that stops feeding PCIe power lanes looks
+   like a dead card ([power](../tuning/power.md#slot-power-and-psu-transients)).
+3. If **several** cards share a rail or a TP8 world, see
+   [IOMMU / PSU-group drop](#iommu-psu-group-drop).
+
+A **16 GB** RX 6800 XT / 6900 XT can stand in for one missing V620 on a 4-card
+box, but you lose the **32 GB** that is the V620’s point —
+[hardware](../setup/hardware.md).
+
 ## IOMMU faults then a PSU group of cards disappears {#iommu-psu-group-drop}
 
 `#general` (31 Oct): on an **8× V620** host, a **TP8** request or sometimes
