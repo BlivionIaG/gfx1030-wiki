@@ -110,13 +110,29 @@ HSA topology init — VM passthrough or unbind is the reliable fix when mixed AM
 | 80 mm high-static (4-card) | `#other` (Sep 28): four **80 mm ~7k** fans at **50–60%** PWM held ~**60 °C** on **4× 180 W** vLLM (community). Two fans may be enough on that chassis. |
 | 40 mm axial on the card | Works but is a **high-pitched screamer**. Prefer a **blower-style** mount (example: [Thingiverse 7153218](https://www.thingiverse.com/thing:7153218)) for compactness vs noise. |
 | Unused on-card fan pads | `#general` (Oct 7): the V620 PCB has an unused **4-pad** fan footprint on the back. Community: **do not** wire it as a PWM header — current firmware would run the fan at **100%** with no curve, and one teardown could not use it as PWM. Prefer an **external** blower / hub (rows above). |
-| 9733 blower (4U last slot) | `#general` (Oct 4–6 2026): [Thingiverse 7296707](https://www.thingiverse.com/thing:7296707) mounts a **9733** blower on V620 with intake toward the CPU so the last 4U slot does not suck the case wall. Fan rating cited **~2.94 A / 12 V**. **Molex-only** power runs the fan at **100%** (no curve). Community: **loud at 100%** when a cheap PWM box **pulses full/off** instead of true PWM. One report that **one Molex** can feed **four** — **Needs verify**. |
+| 9733 blower (4U last slot) | `#general` (Oct 4–6 2026): [Thingiverse 7296707](https://www.thingiverse.com/thing:7296707) mounts a **9733** blower on V620 with intake toward the CPU so the last 4U slot does not suck the case wall. Fan rating cited **~2.94 A / 12 V**. **Molex-only** power runs the fan at **100%** (no curve). Community: **loud at 100%** when a cheap PWM box **pulses full/off** instead of true PWM. One report that **one Molex** can feed **four** — **Needs verify**. `#motherboard` (30 Nov): an **HP Z4 G4** with that 9733 adapter on the lower V620 hit **high 80s °C**; community advice was a curve that ramps **above 70 °C**. Same thread: **EFH-08E12W-JP01** at **100% / 250 W** ~**86 °C**, **180 W** about **10 °C** cooler. **Community**. |
 | EFH-08E12W + PWM hub | `#general` (Oct 4): quieter idle path than a 9733-at-100% is **EFH-08E12W-JP01** on [Thingiverse 7153218](https://www.thingiverse.com/thing:7153218) plus a real PWM hub (example: Arctic **ACFAN00351A**) and a software curve ([CoolerControl](https://docs.coolercontrol.org/)). |
 | SUNON 9733 + SATA PWM hub | `#general` (Oct 6): community quieter swap from the stock-loud **2.94 A** 9733 is **SUNON PF97331B1-B00U-S99** (12 V, **~19.2 W**, 4-wire 97 mm). Power / PWM through a SATA-fed hub such as [SilverStone CPF04](https://www.silverstonetek.com/en/product/info/accessories/cpf04/) (one header → up to eight fans) plus a **BIOS or software fan curve**. Molex on the old 9733 stays 100%. |
 
 PCB photos for cooler compatibility: community link
 [Linus Tech Tips V620 thread](https://linustechtips.com/topic/1588645-radeon-pro-v620-but-tencent-edition-meeting-issues-with-everything/).
 W6800 waterblocks are **not** a guaranteed fit.
+
+## Single V620 drops or looks dead under load {#v620-pci-drop}
+
+`#vllm-rdna` (1–2 Dec): a card that **vanishes** or **PCI-locks** during load is
+not always a dead GPU.
+
+1. Test **that one card alone** with solid cooling — overheat can drop the link
+   ([thermals](#v620-thermals)).
+2. Check **PSU / 8-pin** — a supply that stops feeding PCIe power lanes looks
+   like a dead card ([power](../tuning/power.md#slot-power-and-psu-transients)).
+3. If **several** cards share a rail or a TP8 world, see
+   [IOMMU / PSU-group drop](#iommu-psu-group-drop).
+
+A **16 GB** RX 6800 XT / 6900 XT can stand in for one missing V620 on a 4-card
+box, but you lose the **32 GB** that is the V620’s point —
+[hardware](../setup/hardware.md).
 
 ## IOMMU faults then a PSU group of cards disappears {#iommu-psu-group-drop}
 

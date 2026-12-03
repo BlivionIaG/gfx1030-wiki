@@ -67,7 +67,10 @@ The first nightly was announced with **CUDA graphs broken**; pull a digest after
 current LeapQuant + HI2 HEAD. After [`#189`](https://github.com/opengfx1030/vllm-rdna/pull/189)
 the image also carries [`opengfx1030/vllm-gguf-plugin`](https://github.com/opengfx1030/vllm-gguf-plugin)
 (gfx1030), so `RECIPE=flashnext-gguf-mtp0` can run in it. Inkling recipes need a digest
-**after `#217`** (25 Nov). `#vllm-rdna` (16 Nov): maintainer said the GHCR packages were
+**after `#217`** (25 Nov). For PP3 MTP, W8A8, INT4/INT8 KV, HIP decode, HI2 Inkling,
+and `vllm-rs` in the image, pull **after `#232`** (30 Nov, tip `b473bbad84b8`;
+includes `#240`/`#242` HI2, `#245` Docker Rust frontend, `#236` INT8 dequant).
+`#vllm-rdna` (16 Nov): maintainer said the GHCR packages were
 made **public**; this digest run’s anonymous manifest HEAD still returned **401** — treat
 anonymous pull as **Needs verify**. GHCR may still require org package access.
 

@@ -58,6 +58,16 @@ ROCM_PATH=/path/to/rocm TARGET_ARCH=gfx1030 BUILD_DIR=build ./scripts/build-rdna
 Maintainer helper for gfx1030 / ROCm 7.14: `scripts/build-rdna2-rocm.sh` (defaults: ROCm
 `/opt/rocm/core-7.14`, target `gfx1030`).
 
+## Other RDNA patch series
+
+`#llamacpp` (29 Nov) pointed at
+[`stew675/llama-cpp-rdna-boosts`](https://github.com/stew675/llama-cpp-rdna-boosts):
+upstream llama.cpp plus a linear patch series (weekly rebase), not a long-lived
+divergent fork. The project README marks **gfx1030 as best-effort**; RDNA3 /
+RDNA3.5 / RDNA4 are the supported arches. That is **not** a replacement for
+`edwinbrowwn/llama.cpp-rdna2` on V620. **Needs verify** if you try it on
+gfx1030 — [resources](../meta/resources.md).
+
 ## Next steps
 
 - [Benchmarks](rdna2-benchmarks.md) — author-reported numbers (PR #10 / #12 merged).

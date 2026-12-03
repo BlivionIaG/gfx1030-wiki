@@ -25,8 +25,10 @@ GHCR **`:v0.34.0`** is an older snapshot (19 Nov, **no Inkling**) — pull
 retraction. [Troubleshooting](../troubleshooting/vllm.md#033-long-run-crash).
 
 Prefer the in-tree vLLM recipes on **HEAD** (clone + [host venv](host-venv.md),
-or org GHCR [nightly](running.md#ghcr-nightly) after `#217`). `#general`
+or org GHCR [nightly](running.md#ghcr-nightly) after `#232`). `#general`
 (21–22 Nov) also had a **llama.cpp GGUF** path — [community llama.cpp](#llamacpp-gguf).
+`#vllm-rdna` / `#hi2` (29 Nov): a **HI2 3.5 bpw** pack is a second 1–2 card
+HEAD path — [HI2](#hi2-35bpw).
 
 ## Recipes
 
@@ -81,6 +83,52 @@ is then cheaper). Author-host: **hidden** `alpha=0.35` is near-free; **logits**
 `alpha=0.25` adaptive lifted a 20-problem Math+Code set **75% → 90%** and costs
 ~10% decode. **Fork-source**, not wiki-tested.
 
+## HI2 3.5 bpw (HEAD) {#hi2-35bpw}
+
+Merged [`#240`](https://github.com/opengfx1030/vllm-rdna/pull/240) (29 Nov 17:38 UTC)
+and [`#242`](https://github.com/opengfx1030/vllm-rdna/pull/242) (29 Nov 18:01 UTC).
+`#vllm-rdna` / `#hi2` posted the same day. **Not** Hub.
+
+Public pack:
+[`BlivionIaG/Inkling-2-Mini-HI2-3.5bpw`](https://huggingface.co/BlivionIaG/Inkling-2-Mini-HI2-3.5bpw)
+(HI2 v4.1, mixed 2/3/4-bit QAD, ~3.51 bpw). This is **not** the native NVFP4/MXFP8
+`inkling2-mini-*` recipes above — different checkpoint, different kernels.
+
+Default activation path is **A8** INT8 `sdot4`. Fall back to FP16 `v_dot2` with
+`VLLM_RDNA2_HI2_ACT_MODE=a16`.
+
+```sh
+MODEL=/path/to/Inkling-2-Mini-HI2-3.5bpw VENV=/path/to/venv \
+  bash tools/rdna/serve_rdna.sh RECIPE=inkling2-hi2-tp1
+```
+
+| Recipe | Cards | Notes |
+|---|---|---|
+| `inkling2-hi2-tp1` | **1× 32 GB** | Plain decode. Port **18226**, `MAXLEN=262144`, SEQS=16, one image/prompt. |
+| `inkling2-hi2-tp1-dspark` | **1× 32 GB** | DSpark on. `MAXLEN=194000` (`ADAPTIVE=1` → `180000`). |
+| `inkling2-hi2-tp1-rust` | **1× 32 GB** | Sources `-tp1-dspark` with `ADAPTIVE=1` default. `RUST_FRONTEND=1`. **`language-model-only`** — no vision (`vllm-rs` hit empty `mm_embeddings` on this model). |
+| `inkling2-hi2-tp2` | **2×** | DSpark on. Port **18227**, `MAXLEN=760000` (`ADAPTIVE=1` → `720000`; `DSPARK=0` → 1M). One-shot HIP AR. |
+| `inkling2-hi2-tp2-rust` | **2×** | Same layout + Rust frontend. **`language-model-only`**. |
+| `inkling2-hi2-tp8-rust` | **8×** | [`#248`](https://github.com/opengfx1030/vllm-rdna/pull/248) (30 Nov). TP=8 HI2 unlock + DSpark `ADAPTIVE=1`. `RUST_FRONTEND=1`, **`language-model-only`**, `MAXLEN=1048576`, `MAXBAT=4096`. [`#249`](https://github.com/opengfx1030/vllm-rdna/pull/249) defaults `VLLM_RDNA_AR_HIER=auto` (cascaded dual-switch 4+4). Replace any `PCI_BUSES` list. **Not** Hub. |
+
+Org GHCR `nightly` after [`#245`](https://github.com/opengfx1030/vllm-rdna/pull/245)
+(29 Nov) builds release `vllm-rs` into the image. `#vllm-rdna` posted a Docker
+TP=2 DSpark line against `ghcr.io/opengfx1030/vllm-rdna:nightly` with
+`VLLM_RDNA2_HI2_ACT_MODE=a8` and the same 256 KiB AR caps as other HEAD
+all-reduce recipes — prefer `RECIPE=` over pasting a host’s device list.
+
+`#242` author-host TP=1 Rust vs Python CLI was essentially tied at c=1
+(~**89** vs ~**88** tok/s agg) — **Fork-source**, not wiki-tested. `#vllm-rdna`
+(29 Nov) also compared HI2 vs stock NVFP4 on Launch80; that A/B was **read
+backwards in chat** — do not treat either pack as the speed winner without
+your own run. **Community / Needs verify.**
+
+`#248` author-host **8× V620** Launch80 vs the TP=2 HI2 Rust baseline:
+combined decode **110.4 → 167.3** tok/s (**+51.5%**), c=8 agg **287.6 → 412.6**,
+8k PP **3161 → 4437**, 64k PP **2727 → 4293**. KV headroom **~1.77M** tokens at
+`MAXLEN=1048576`. **Fork-source**, not wiki-tested. Leave `DRAFT_VOCAB` unset on
+TP=8 (the PR A/B dropped DSpark accept). Do not copy PCI BDFs from the PR body.
+
 ## Author-host numbers (Fork-source)
 
 One **V620** unless noted. **Not** wiki-tested. Prefill TP=2/4 cells below are
@@ -131,7 +179,20 @@ Qwen3.8 Flash-Next and is only barely in the Qwen3.8 **27B** quality band.
 People who like it are usually on **1–2 cards**. Treat as **Opinion /
 Community**. Independent **BetterBench 0.6.1** weighted decode (23 Nov,
 **Community**): **~56** tok/s TP=1 / **~79** tok/s TP=2 — same ballpark as
-the older short-agent numbers. Not wiki-tested.
+the older short-agent numbers. `#vllm-rdna` (29 Nov) posted later BetterBench
+links at **~92** tok/s TP=1 / **~109** tok/s TP=2 on the 0.34 fork — still
+**Community**, not wiki-tested.
+
+`#vllm-rdna` (29 Nov): a second host retested **stock NVFP4** Inkling-2-Mini on
+org GHCR `nightly` (ROCm **7.14**, image at `#231` / `506b34698`) with DSpark +
+`DRAFT_VOCAB` and called it clearly faster than an earlier ~400–500 PP try.
+Use `RECIPE=inkling2-mini-tp1` / `-tp1-dspark` / `-tp2` — do not copy another
+host’s device nodes. Same thread: Strata Inkling around **~300** PP is still
+the wrong stack for this model.
+
+`#hi2` / `#vllm-rdna` (29 Nov): the **HI2 3.5 bpw** pack is the other 1–2 card
+HEAD option — [HI2](#hi2-35bpw). It does not change the 4-card Flash-Next
+default.
 
 `#strata` (23–26 Nov): **Inkling-2-Mini on Strata** is still **hard-locked to
 2 GPUs** on a 4-card host (~250 PP / ~40 TG in an early try; later Strata

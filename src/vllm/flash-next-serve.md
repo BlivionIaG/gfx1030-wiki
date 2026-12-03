@@ -350,9 +350,20 @@ longer KV on the **non-MonoKernel QSA** path:
 
 Packed INT4 + FP16 per-32-channel block scales; native QSA dequant in registers.
 Other attention backends refuse the dtype. Default FP16 KV unchanged. **Not** Hub.
-MonoKernel + this dtype **Needs verify**. `#vllm-rdna` (21 Oct): INT8 KV restore
-([draft `#71`](https://github.com/opengfx1030/vllm-rdna/pull/71)) remains the stated
-day-to-day priority. Details: [Quantization](quantization.md#int4-kv-cache-int4_fp16_block-head),
+MonoKernel + this dtype **Needs verify**. Draft [`#71`](https://github.com/opengfx1030/vllm-rdna/pull/71)
+is a separate INT8-KV restore track — not the `#238` dtype below.
+
+**Merged** [`#226`](https://github.com/opengfx1030/vllm-rdna/pull/226) (27 Nov): QSA
+`BLNHC` / `slot_outer` is accepted, so this dtype **boots** on HEAD after that merge.
+Author-host 4× `flashnext-mtp0`: **2.90×** KV (**297k → 865k** tokens).
+
+**Merged** [`#238`](https://github.com/opengfx1030/vllm-rdna/pull/238) (29 Nov):
+INT4 **v2** (`VLLM_RDNA_INT4_KV_RHT=1` default) plus `--kv-cache-dtype
+int8_fp16_block`. Author-host 4× `flashnext-w8a8-mtp2` INT8 KV **1.60×** vs FP16
+(**426,661** tokens). Concurrent INT4: **`MAXBAT=4096`**. Default FP16 is still
+the day-to-day dtype. Details:
+[Quantization](quantization.md#int4-kv-cache-int4_fp16_block-head),
+[overlap](../troubleshooting/vllm-flash-next.md#flash-next-int4-kv-overlap),
 [Fork progress](fork-progress.md).
 
 ### 4× V620 Flash-Next serve (`rdna_extras`, PIECEWISE, Sep 17) {#flash-next-4x-piecewise}
@@ -523,6 +534,12 @@ host venv for PP3. Maintainer: **no vLLM gain** moving the day-to-day box to ROC
 10 (TunableOp redo). Community llama.cpp **did** see a ROCm 10 bump — not a vLLM
 recipe.
 
+`#vllm-rdna` (26–27 Nov): after the **v0.34** rebase, `flashnext-pp3-mtp2` on
+`#217` (`93c59de2`) died on the last PP stage (`Qwen4ExpMTP needs the target
+input embedding`). **Merged** [`#225`](https://github.com/opengfx1030/vllm-rdna/pull/225)
+(27 Nov) restores that boot. Pull HEAD **after `#225`** for 3-card MTP. Symptom:
+[PP3 0.34](../troubleshooting/vllm-flash-next.md#flash-next-pp3-mtp-034).
+
 Author-host 16k/1k (`#general` 13 Oct, **Community** — not wiki-tested):
 
 | Recipe | c=1 PP / TG / TTFT / ITL | Concurrent |
@@ -614,6 +631,17 @@ run once mixed **prefill/decode stalls** are fixed (suspected **CUDA-graph captu
 narrow). That is **not** a serve recipe yet — stay on the yiminyuan tree or wait for the stall
 fix. **GLM-5.3** on the same fork was asked and **not answered**. See
 [mixed prefill](../troubleshooting/vllm.md#prefill-blocks-decode).
+
+HEAD [`#232`](https://github.com/opengfx1030/vllm-rdna/pull/232) / [`#234`](https://github.com/opengfx1030/vllm-rdna/pull/234)
+(30 Nov) fix EP route alignment (`global_num_experts`) and `sqrtsoftplus` expert
+counts missing from the HIP switch list. In-tree `RECIPE=dsv4-flash` is still
+**Needs verify**. `#vllm-rdna` (30 Nov) also posted a **custom** IQ2 / hybrid 4×
+V620 DeepSeek V4.1 Flash report (decode **31–43** tok/s, 30k PP **~466**, context
+~450k, DSpark on the IQ2 pack) — **Needs verify**, not that recipe. Same
+thread: an **8×** full-weight try was ~**470** PP / ~**30** decode — still
+**Needs verify**. `#motherboard` (1 Dec): P2P topology can pass, then
+`hipIpcOpenMemHandle: invalid device pointer` after this model loads —
+[troubleshooting](../troubleshooting/vllm.md#hipipcopenmemhandle).
 
 ---
 

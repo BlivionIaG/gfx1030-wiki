@@ -209,6 +209,14 @@ slower. **Community / Needs verify** — not a retraction of the author-host 7.1
 **7.2.0 or 7.14.0** for TP — [ROCm pin](../setup/installing-rocm.md#multi-gpu-pin-rocm-720-or-7140).
 Pack author: a same-size quality pass is still in flight. — [community table](recipes.md#community-2x-hi2-tp2).
 
+`#vllm-rdna` / `#hi2` (29 Nov): merged
+[`#240`](https://github.com/opengfx1030/vllm-rdna/pull/240) serves an Inkling-2-Mini
+**3.5 bpw** HI2 v4.1 pack
+([`BlivionIaG/Inkling-2-Mini-HI2-3.5bpw`](https://huggingface.co/BlivionIaG/Inkling-2-Mini-HI2-3.5bpw))
+on **1–2×** V620 (`RECIPE=inkling2-hi2-tp1` / `-tp2`; Rust siblings `#242` are
+text-only). Default `VLLM_RDNA2_HI2_ACT_MODE=a8`. **Not** Hub. This is a
+different checkpoint from native NVFP4 `inkling2-mini-*` — [Inkling HI2](inkling.md#hi2-35bpw).
+
 `#vllm-rdna` (12–15 Nov): **oQ6e** Flash-Next packs are public on Hugging Face (search
 [`Qwen3.8-Flash-Next-oQ6e`](https://huggingface.co/models?search=Qwen3.8-Flash-Next-oQ6e);
 one listed pack is
@@ -241,8 +249,40 @@ was called **somewhat competitive vs W4A16**. Merged
 prefill, fused add-norm, in-place GDN, and LM-head GEMV on that recipe. Author-host **2×**
 AWQ-INT4 c=8 **147 → 190** tok/s (bit-identical greedy). **Fork-source** on those hosts; Hub
 **`v0.31.0-extras`** may still leave the knobs off — check `PRINT=1`. Set `W4A8=0` to force
-W4A16 prefill. EXL3 still **needs optimizations**. **W8A8**
-was called theoretically the fastest int8 layout, not a current recipe.
+W4A16 prefill. EXL3 still **needs optimizations**. **W8A8** was called theoretically the fastest int8 layout. **Merged**
+[`#221`](https://github.com/opengfx1030/vllm-rdna/pull/221) (27 Nov, `#vllm-rdna`)
+is the HIP W8A8 dense/HC **prefill** path (flags default **off**). Recipe
+`flashnext-w8a8-mtp2` ([`#228`](https://github.com/opengfx1030/vllm-rdna/pull/228))
+turns them on. Author-host 4× Flash-Next **2552 → 3627** tok/s cold PP at 16k —
+**Fork-source** on that host, taken **before** merged [`#222`](https://github.com/opengfx1030/vllm-rdna/pull/222)
+was in the same tree; post-rebase receipt **+27–35%** agg prefill — **Needs verify**.
+Lossy (token-exact is the wrong gate). `#vllm-rdna` (27–28 Nov): community said W8A8 vs
+W4A16 **felt similar** with some loss — no paired bench. Day-to-day stays `flashnext-mtp2`.
+
+**Merged** [`#231`](https://github.com/opengfx1030/vllm-rdna/pull/231) (28 Nov):
+opt-in AWQ→W8A8 prefill on **27B** (`VLLM_RDNA2_AWQ_W8A8=prefill` or `1`; default
+**0**). Recipe `27b-awq-tp2-w8a8` sources the TP=2 W4A16 file and turns that on
+(`MAXLEN=131072` so both weight tables fit with FP16 KV). `27b-awq-tp2-rust`
+adds MTP=2, INT4 KV, and `RUST_FRONTEND=1`. Author-host **2×** 1k c=1 PP
+**748.7 → 1444.6** tok/s with `prefill`. **Not** a native W8A8 checkpoint —
+`#vllm-rdna` (28 Nov): no useful public pack.
+
+**Merged** [`#237`](https://github.com/opengfx1030/vllm-rdna/pull/237) (29 Nov):
+asymmetric per-token INT8 activation scale (`VLLM_RDNA_W8A8_ASYM=1`, now on
+`flashnext-w8a8-mtp2`; `#230` closed into this). vs exact FP16 on author-host
+4×: KL **0.089 → 0.061**, top-1 **0.902 → 0.922**. Still lossy vs W4A16.
+
+**Merged** [`#243`](https://github.com/opengfx1030/vllm-rdna/pull/243) (30 Nov):
+prefill-only W8A8 quality on top of `#237`. Defaults on the W8A8 path:
+`VLLM_RDNA_W8A8_ROT=full` (HC-up `D*H64` + Householder; decode keeps the plain
+weight) and `VLLM_RDNA_W8A8_EXCLUDE=lm_head` (keeps `ParallelLMHead` on exact
+fp16 for `M≥64`). Optional `VLLM_RDNA_W8A8_SHIFT=/path/to/calib` after a
+one-shot `VLLM_RDNA_W8A8_CALIB=capture:<dir>` boot. Author-host 16×2048 docs vs
+exact FP16: KL **0.05686 → 0.03730** (zero-calib) / **0.03486** (shift). Recipe
+`flashnext-w8a8-mtp4` sources `flashnext-w8a8-mtp2` with **MTP=4** and KV **4 GiB**.
+Decode GEMV is unchanged. **Not** Hub. Open
+[`#250`](https://github.com/opengfx1030/vllm-rdna/pull/250) is a further
+prefill-kernel tree — **not** a recipe.
 
 ## INT4 KV cache (`int4_fp16_block`, HEAD)
 
@@ -255,7 +295,48 @@ cannot pack the record **refuse** the dtype up front. Default FP16 KV is unchang
 **Not** in Hub `v0.31.0-extras`. MonoKernel + this dtype still **Needs verify**.
 `#vllm-rdna` (21 Oct): maintainer priority for longer context is still restoring the
 **INT8** KV HIP path ([draft `#71`](https://github.com/opengfx1030/vllm-rdna/pull/71)), not
-replacing day-to-day FP16 with experimental packs. Snapshot: [Fork progress](fork-progress.md).
+replacing day-to-day FP16 with experimental packs.
+
+**Merged** [`#226`](https://github.com/opengfx1030/vllm-rdna/pull/226) (27 Nov 09:48 UTC):
+the writer now accepts QSA’s `BLNHC` / `slot_outer` layout (`[blocks][slots][side][heads][record]`).
+Before that, warmup raised `cache records must not overlap` on Flash-Next QSA (reported on
+**3× V620** `flashnext-pp3-mtp2`). Author-host **4×** `flashnext-mtp0`: KV **297,756 → 864,517**
+tokens (**2.90×**), long-prose PPL **+0.396%**, passkey **3/3** at 32k/64k/128k. Default FP16
+is unchanged. INT4 KV doubles QSA `block_size` to **2048**; with recipe `MAXBAT=2048` concurrent
+prefills serialize. `#vllm-rdna` (27 Nov) community 3× PP3 boot before
+the merge: ~**399k → 1.25M**, PPL **+0.2%**, decode **~−8%** — **Needs verify** vs the 4×
+receipt.
+
+**Merged** [`#238`](https://github.com/opengfx1030/vllm-rdna/pull/238) (29 Nov):
+`int4_fp16_block` **v2** stores per-32-channel `half2(scale, min)` and applies a
+Wave32 Randomized Hadamard Transform on Keys (`VLLM_RDNA_INT4_KV_RHT=1` default).
+Author-host 4× `flashnext-w8a8-mtp2` vs exact FP16: doc PPL drift **+0.315% →
++0.105%**. Same PR adds `--kv-cache-dtype int8_fp16_block` (W8A8 `sdot4`):
+**1.60×** KV vs FP16 on that receipt (**426,661** vs **266,945** tokens), 64k/1k
+c=1 **~2921** PP / **~146** TG. Concurrent INT4 overlap on the v2 receipt used
+**`MAXBAT=4096`** (the `#226` ≥2560 floor is no longer enough once `block_size`
+is 2048). Default `auto` / FP16 unchanged. Still **not** Hub. Snapshot:
+[Fork progress](fork-progress.md).
+
+### QSA KV host streaming (`#254`, HEAD) {#qsa-kv-resident}
+
+**Merged** [`#254`](https://github.com/opengfx1030/vllm-rdna/pull/254) (2 Dec):
+opt-in **host-authoritative** QSA main K/V. Full history lives in pinned
+device-mapped host RAM (shared `memfd` across replicated KV TP ranks) with a
+fixed VRAM ring / 1-layer stage. **Default off.** Not a day-to-day recipe.
+
+```sh
+# additional-config (preferred) or env fallback
+--additional-config '{"qsa_kv_resident_tokens": 32768}'
+# VLLM_RDNA_QSA_KV_RESIDENT_TOKENS=32768
+```
+
+`0` = off. Optional keys: `qsa_kv_stage_max_tokens`, `qsa_kv_host_headroom_gb`
+(default **8.0**), `qsa_kv_max_host_gb_per_rank`, `qsa_kv_share_replicated_host`
+(default **true**). Author-host 4× `flashnext-mtp2` + `int4_fp16_block`: usable
+KV **~3.93×** at 262k vs resident INT4. Median ITL **+0.6–2.4 ms**. Pair W8A8
+serves with HEAD **after `#259`**. **Fork-source**. **Not** Hub. Sibling drafts
+`#255`–`#257` are still **not** recipes.
 
 ## LeapQuant (GDN recurrent state, HEAD `#168`) {#leapquant}
 
