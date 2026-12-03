@@ -218,6 +218,15 @@ fail once VRAM is nearly full / one worker per GPU. A/B:
 
 **Community / Needs verify** on a second ROMED8.
 
+## Flash-Next TP prefill halved after a BIOS / CPU swap {#acs-after-bios-reset}
+
+`#vllm-rdna` (2 Dec): a **CPU upgrade** reset BIOS and left **SR-IOV** and **ACS**
+**on**. P2P then hairpinned through the CPU. Flash-Next TP=4 prefill looked
+~**2000** tok/s @ 16k vs ~**3500** expected on that host until the knobs were
+restored; they then reported ~**3000** tok/s TP=4. Check ACS / SR-IOV before
+chasing RCCL packet size — [ACS bits](../tuning/p2p.md#acs-bits). **Community /
+Needs verify.**
+
 ## Silent decode hang / `RPC call … timed out` (`rdna_ar`) {#rdna-ar-silent-hang}
 
 Symptom (`#vllm-rdna` / fork `#128`, 18–19 Oct): all ranks at **~99% GPU util** and **0% memory**

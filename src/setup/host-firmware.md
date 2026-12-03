@@ -78,7 +78,7 @@ switch** on a **bifurcation** card, guest **Proxmox**.
 
 | Platform | Community note |
 |---|---|
-| **Supermicro H12D** | `#general` (Oct 6 2026): one **H12D** + V620 host looped POST codes **`95, DE, AD, DF, 36, 05, 37`** (reporter thought the card was dead). The combo that then POSTed: **SR-IOV off**, **Above 4G decode on**, **CSM off**, **ReBAR on**. Same thread: **SR-IOV off** was also needed for **4 GPUs per PLX** on that board. **Needs verify** on other H12D BIOS revs — see [below](#supermicro-h12d). |
+| **Supermicro H12D** | `#general` (Oct 6 2026): one **H12D** + V620 host looped POST codes **`95, DE, AD, DF, 36, 05, 37`** (reporter thought the card was dead). The combo that then POSTed: **SR-IOV off**, **Above 4G decode on**, **CSM off**, **ReBAR on**. Same thread: **SR-IOV off** was also needed for **4 GPUs per PLX** on that board. **H12D-8D** in later notes is the **Huananzhi** single-socket board, not this dual-socket Super Micro SKU — [below](#supermicro-h12d). **Needs verify** on other H12D BIOS revs. |
 | **HP Z4 G4** | Firmware described as **32-bit MMIO** with V620 — BAR / crosstalk pain; dual-CPU Z6/Z8 G4 are a different (more complex) story. `#motherboard` (Sep 16), **Xeon W-2133** host: BIOS **PCIe MIMO Assignment = 32-bit** **and** **ReBAR on**. That 32-bit ceiling would fail to map **64 GB** of VRAM; Linux then **reallocates** with GRUB `pci=realloc=off pci=nocrs iommu=pt amdgpu.aspm=0 amdgpu.gpu_recovery=1`. `#motherboard` (7 Nov): a dual-V620 kit (NVMe + RAM + **two** V620s) that **failed on Z6 G4** POSTed on a **Z4 G4** with the **same BIOS and boot settings**. `#motherboard` (10 Nov): swapping **W-2133 → W-2235** unlocked **2933 MHz** DDR4 (the W-2133 had downclocked the same DIMMs) and improved Maya DeepSeek decode/prefill on that dual-V620 Z4. Informal community A/B (no matched bench): prefill **low 200s → ~300**, decode **low 20s → ~30–40**. `#bios` (27 Nov): after a CMOS reset on a Z4 G4, Strata prefill **halved** until **Intel VT-d was left enabled** and `STRATA_HIP_PROMPT_F16=1` was restored — [P2P / VT-d](../tuning/p2p.md#intel-do-not-disable-iommu-to-help-p2p). **Needs verify** on other Z4 BIOS/CPU mixes — not a Z6 recipe. |
 | **HP Z6 G4** | `#motherboard` (18–23 Oct), single-CPU / 96 GB host, Fedora or Ubuntu: after a **BIOS upgrade**, front / memory-header **blower fans** could sit at the wrong PWM until a **BIOS factory reset** (settings looked pegged at 100%). Same thread: a **second** V620 in **slot 5** failed with **`PSP load kdb failed!`** / PSP init error; that V620 POSTed in **slot 2**, and a small Quadro in slot 5 was fine. MMIO 32-bit, ACS off, ReBAR, PCI reset, and the Z4 GRUB realloc line were already set. `#motherboard` (29 Oct): community slot map **slots 2 and 5 = x16**, **slot 4 = x8**; a **hidden BIOS setting** (not in the visible menu) is the current guess for why a **second** V620 fails to init. Same thread (26 Oct): another Z-class host put V620s in **slots 1 and 3** (x16) and a Quadro in **slot 5** (x8). `#motherboard` (7 Nov): the same dual-V620 kit then **worked on Z4 G4**; **Z6 G4 still did not**. **Unresolved / Needs verify** — not a dual-V620 Z6 recipe. |
 | **ASUS WS-Z270 + ReBAR** | `#motherboard` WIP on **MI50** (not V620). **Above 4G on**, **CSM off**, [ReBARUEFI](https://github.com/xCuri0/ReBARUEFI). One card at 32 GB ReBAR, two cards collapsing to 16 GB / POST code **96** is **not** a gfx1030 recipe. Sep 15: `ReBarState` **> 14** with two 32 GB cards threw code **96**; UEFIPatch hit **PciBus** only, not **PciRootBridge**. Suggested A/B: [GpuMMIOFix](https://github.com/Radi0Glitch/GpuMMIOFix) (OS remap, typically **every boot**) — **Needs verify**. |
@@ -90,7 +90,8 @@ switch** on a **bifurcation** card, guest **Proxmox**.
 
 ### Supermicro H12D {#supermicro-h12d}
 
-`#general` (Oct 6 2026): dual-SP3 **H12D** (community also uses **H12D-8D** as a [P2P / bifurcation](../tuning/p2p.md#plx--pcie-switches) host) can fail to POST a V620 with a repeating debug-LED loop. Community first-success set:
+`#general` (Oct 6 2026): a dual-SP3 Super Micro **H12D** family board can fail to
+POST a V620 with a repeating debug-LED loop. Community first-success set:
 
 1. **SR-IOV** — **disabled** (also reported required for **4 GPUs behind one PLX** on this board).
 2. **Above 4G decode** — **on**.
@@ -100,11 +101,21 @@ switch** on a **bifurcation** card, guest **Proxmox**.
 That is a **menu-level** combo, not the Dell hidden-`mmiohsize` path above. Do not factory-reset /
 clear CMOS after it works — on other boards that re-enables SR-IOV and turns ReBAR off.
 
-`#general` (8 Nov): **H12D-8D** chassis **standoffs** under the **upper DIMM** banks can
-short or press the modules (community: top-middle of the board). Same thread: **EPYC**
-is sensitive to **socket pressure** — a “dead” memory channel came back after
+`#general` (8 Nov): **Huananzhi H12D-8D** chassis **standoffs** under the **upper DIMM** banks can
+short or press the modules (community: top-middle of the board). That SKU is a
+**single-socket** SP3 ATX board with **4× PCIe 4.0 x16**, **not** a Super Micro
+dual-socket H12D — `#general` (2 Dec) plus the
+[vendor page](https://www.huananzhi.com/en/list_6/177.html). Same 8 Nov thread:
+**EPYC** is sensitive to **socket pressure** — a “dead” memory channel came back after
 **retorquing** the CPU. Check standoffs and torque before blaming DIMM SKUs —
-[EPYC LRDIMM](hardware.md#epyc-lrdimm). **Needs verify** on other H12D revisions.
+[EPYC LRDIMM](hardware.md#epyc-lrdimm). Dual-socket Super Micro closest to the
+old wiki name: [H12DSi-N6](https://www.supermicro.com/en/products/motherboard/h12dsi-n6)
+/ [H12DSi-NT6](https://www.supermicro.com/en/products/motherboard/H12DSi-NT6)
+(**3×** x16 + **3×** x8). **Needs verify** on other H12D revisions.
+
+`#vllm-rdna` (2 Dec): a **CPU swap** that **reset BIOS** can also turn **SR-IOV**
+and **ACS** back **on**, which hairpins GPU P2P through the CPU and tanks TP
+prefill — [ACS after a BIOS reset](../tuning/p2p.md#acs-bits).
 
 BIOS editors and unsigned flashes **void warranty** and can brick the board. Use the vendor
 flashback / recovery path if you have one. This wiki does not publish byte patches.

@@ -318,6 +318,26 @@ c=1 **~2921** PP / **~146** TG. Concurrent INT4 overlap on the v2 receipt used
 is 2048). Default `auto` / FP16 unchanged. Still **not** Hub. Snapshot:
 [Fork progress](fork-progress.md).
 
+### QSA KV host streaming (`#254`, HEAD) {#qsa-kv-resident}
+
+**Merged** [`#254`](https://github.com/opengfx1030/vllm-rdna/pull/254) (2 Dec):
+opt-in **host-authoritative** QSA main K/V. Full history lives in pinned
+device-mapped host RAM (shared `memfd` across replicated KV TP ranks) with a
+fixed VRAM ring / 1-layer stage. **Default off.** Not a day-to-day recipe.
+
+```sh
+# additional-config (preferred) or env fallback
+--additional-config '{"qsa_kv_resident_tokens": 32768}'
+# VLLM_RDNA_QSA_KV_RESIDENT_TOKENS=32768
+```
+
+`0` = off. Optional keys: `qsa_kv_stage_max_tokens`, `qsa_kv_host_headroom_gb`
+(default **8.0**), `qsa_kv_max_host_gb_per_rank`, `qsa_kv_share_replicated_host`
+(default **true**). Author-host 4× `flashnext-mtp2` + `int4_fp16_block`: usable
+KV **~3.93×** at 262k vs resident INT4. Median ITL **+0.6–2.4 ms**. Pair W8A8
+serves with HEAD **after `#259`**. **Fork-source**. **Not** Hub. Sibling drafts
+`#255`–`#257` are still **not** recipes.
+
 ## LeapQuant (GDN recurrent state, HEAD `#168`) {#leapquant}
 
 [LeapQuant](https://arxiv.org/abs/2609.38166) stores GDN / KDA **recurrent state** as an INT8

@@ -168,6 +168,16 @@ hard fail on a switch fabric; another reports **working P2P in a passthrough
 VM**. Do not assume SR-IOV is required for guest P2P. Still A/B
 `amd-smi topology` + a TP serve. **Needs verify.**
 
+`#vllm-rdna` (2 Dec): a **CPU upgrade** that **reset BIOS** left **SR-IOV** and
+**ACS** on. Peer traffic then hairpinned through the CPU; Flash-Next TP=4
+prefill looked ~**2000** tok/s @ 16k vs ~**3500** expected on that host until
+the knobs were put back. After the fix they reported ~**3000** tok/s TP=4
+(still short of a ~4200 target). Re-check ACS / SR-IOV after any CMOS, BIOS,
+or CPU swap — same class of reset as
+[lost BIOS settings](../setup/host-firmware.md). **Community / Needs verify.**
+Do not treat an agent RCCL dump as the diagnosis until those bits are
+confirmed.
+
 ## When P2P helps — and when it does not
 
 `amd-smi topology` saying **P2P ENABLED** is not the same as faster tokens. Always A/B with
@@ -209,10 +219,19 @@ until both were restored. Do not disable VT-d to “help” inference, and re-se
   Consumer **X570** boards that expose **two CPU x16** (bifurcated **x8x8 gen4** when both slots
   are filled) were called a cheaper host than a workstation board if you only need that uplink.
 - `#general` (Sep 19): one gen4 x16 on the host → community suggestion is a **PEX88096** broken
-  out to SlimSAS and **8** risers. Alternative board: dual-SP3 **Supermicro H12D-8D**, bifurcate
-  all **4** PCIe ports to **x8x8 gen4**. **6** GPUs is still awkward (not a clean TP size; the
+  out to SlimSAS and **8** risers. **6** GPUs is still awkward (not a clean TP size; the
   open question was TP=8 vs TP=2 × PP=3). One camp says buy **2/4/8** only; another says any
   **even** count can work if you plan the split — do not add a third card assuming TP=3.
+  `#general` (2 Dec): the old “dual-SP3 **Supermicro H12D-8D**, bifurcate all **4** ports
+  to **x8x8 gen4**” line is **wrong**. **H12D-8D** is a **Huananzhi** **single-socket** SP3
+  ATX board with **4× PCIe 4.0 x16** from the CPU (no chipset lanes) — [Huananzhi
+  H12D-8D](https://www.huananzhi.com/en/list_6/177.html). Super Micro does **not** list that
+  SKU. Closest dual-socket Super Micro H12D boards are
+  [**H12DSi-N6**](https://www.supermicro.com/en/products/motherboard/h12dsi-n6) /
+  [**H12DSi-NT6**](https://www.supermicro.com/en/products/motherboard/H12DSi-NT6): **3×**
+  PCIe 4.0 x16 + **3×** x8, not four native x16s and not “x8x8 on four ports.” POST notes
+  for the Super Micro **H12D** family vs the Huananzhi ATX board:
+  [Host firmware](../setup/host-firmware.md#supermicro-h12d).
 - **4-slot vs 5-slot** switch boards (`#general`, Sep 2026): a common **5-slot** PLX only fits
   **double-width** cards; a **4-slot** board can take **triple-width** GPUs (future cooler
   upgrades). Pick the board for card thickness, not just GPU count.
