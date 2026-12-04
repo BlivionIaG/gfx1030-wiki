@@ -1,5 +1,9 @@
 # General troubleshooting
 
+**What this page answers:** the failures that show up before a vLLM or llama.cpp recipe is the
+right place to look — ROCm not seeing the card, the wrong arch, hipBLASLt, BF16, cooling, and
+cards that disappear under load.
+
 ## `torch.cuda.is_available()` returns `False`
 
 1. Confirm ROCm sees the card: `rocminfo | grep -m1 -o 'gfx[0-9]*'`.
@@ -52,9 +56,12 @@ export HIP_VISIBLE_DEVICES=0     # index of your discrete GPU in `rocminfo`
 
 MIOpen compiles kernels on first use in `~/.cache/miopen`. Later runs are fast.
 
-## Secure Boot blocks the amdgpu-dkms module
+## Secure Boot blocks an unsigned amdgpu module
 
-Either sign the module or disable Secure Boot.
+[`v620_toolbox`](https://github.com/blivioniag/v620_toolbox) documents this for its out-of-tree
+`amdgpu` override: Secure Boot refuses the unsigned module. Sign it (`mokutil`) or disable Secure
+Boot, then rebuild the initramfs the way that README says. This is the toolbox module, not a
+separate ROCm 7.14 signing guide.
 
 ## CPU governor hurts host-resident models
 

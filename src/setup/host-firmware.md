@@ -1,10 +1,23 @@
 # Host firmware (MMIO High / large BAR / SR-IOV)
 
+**What this page answers:** what to try when a host hangs in firmware with large-BAR V620s, before
+you treat it as a ROCm bug.
+
+```mermaid
+flowchart TD
+  post{"Host POSTs and Linux sees every GPU?"}
+  post -->|yes| skip["Skip this page. Continue with P2P or Getting Started."]
+  post -->|no| one{"Same cards POST with fewer GPUs or no PLX switch?"}
+  one -->|no| hw["Reseat power and cards. A dead card can look like a firmware hang."]
+  one -->|yes| bios["Dump this board's own UEFI variables. A/B MMIO High, Above 4G, ReBAR, CSM, and SR-IOV."]
+  bios --> keep["After a working boot, do not clear CMOS. That can turn SR-IOV back on and ReBAR off."]
+```
+
 > **WIP / community:** Workstation BIOS work for 4× V620 + PLX. Reports are from `#motherboard` and
 > `#general` (Sep 2026). Treat every offset as **your dump**, not a copy-paste from a PDF. See
 > [Verification status](../reference/verification.md#setuphost-firmwaremd).
 
-Large-BAR cards (V620 is **32 GB** GDDR6, plus a huge prefetchable MMIO window) can fail to **POST**
+Large-BAR cards (V620 is **32 GB** GDDR6) can fail to **POST**
 on older workstation firmware even when the same cards boot on a modern desktop board. This page is
 about getting the host to enumerate the GPUs — not about [PCIe P2P](../tuning/p2p.md) after Linux is
 up.
@@ -51,9 +64,8 @@ a **hidden MMIO High / large-BAR** change. A circulating public write-up is the
 
 ### Aperture size (community)
 
-V620 VT-d / IOMMU windows reserve a **very large** prefetchable range per card (community order of
-magnitude: hundreds of GB of address space per GPU, not “just 32 GB VRAM”). A **64 GB** MMIO High
-window can be too small for **4×** V620. Community: there is often **no 128 GB** option; jump to
+Community (`#motherboard`): a **64 GB** MMIO High
+window can be too small for **4×** V620. There is often **no 128 GB** option; jump to
 **256 GB** if the menu / variable allows it. Mixed large-BAR cards (e.g. adding 32 GB MI50s next to
 V620s) made a too-small window worse until 256 GB was set.
 
