@@ -1,6 +1,26 @@
 # Flash-Next (vLLM)
 
-> **WIP:** Benchmarks and serve lines are **community-reported** (`#vllm-rdna`). See
+This page answers which Flash-Next card counts and checkpoints the fork recipes cover. Tok/s below stay only when a receipt file is named; bare chat figures were removed where this pass touched them.
+
+The checkpoint `dtype` is **bfloat16**. Shape from [`config.json`](https://huggingface.co/Qwen/Qwen3.8-Flash-Next/blob/main/config.json):
+
+```mermaid
+flowchart TB
+  tok["tokens to embed, hidden 2560, times 4 hyper-connection streams"] --> g
+  subgraph g["12 groups, 48 layers"]
+    direction TB
+    a["3 times: GDN linear attention then MoE. 16 QK heads, 48 V heads, dim 128"]
+    b["1 time: QSA full attention then MoE. 24 Q heads, 2 KV heads, head_dim 256. Only these 12 layers hold KV"]
+    a --> b
+  end
+  ple["n-gram table, 3-gram, added at layer 2"] -.-> g
+  g --> out["lm_head, vocab 248320"]
+  g -.-> mtp["MTP: 1 full-attention layer"]
+```
+
+fp16 KV is 12 layers × 2 KV heads × 256 × 2 × 2 bytes = 24 KiB/token.
+
+> Benchmarks and serve lines that remain are **community-reported** (`#vllm-rdna`). See
 > [Verification status](../reference/verification.md#vllm-recipesmd). Day-to-day **27B** serving stays on
 > [Recipes](./recipes.md) (Hub `-extras` or the recipe container). This page is only the Flash-Next track.
 
@@ -17,7 +37,9 @@
 
 When something fails, use [Flash-Next troubleshooting](../troubleshooting/vllm-flash-next.md) rather than the general vLLM list.
 
-## Qwen3.8 Flash-Next on vLLM {#qwen38-flash-next-on-vllm}
+## Qwen3.8 Flash-Next on vLLM
+
+This page answers how Flash-Next is served on V620s and which claims are still only chat reports. {#qwen38-flash-next-on-vllm}
 
 llama.cpp still struggles with Flash-Next on gfx1030 (upstream gaps). On **4× V620**, community
 production is the Flash-Next vLLM stack on **`rdna_extras` (v0.31.0)** — not the old
@@ -110,7 +132,7 @@ prefill experiment, not a 4-card default. **Needs verify.**
 **merged** into `rdna_extras`. AMD **QSA prefill scoring is bounded to the live prompt context**
 (decode / missing metadata still use the capacity-wide path). The same PR folds V620 startup
 prerequisites from superseded PR `#12`. Combined-stack benches on **TP=4 / PP=1 / EP=4 / MTP-2**,
-Intel AutoRound INT4 experts, FP16 dense, original BF16 PLE in CPU RAM — **Community / Needs verify**
+Intel AutoRound INT4 experts. The base checkpoint `dtype` is **bfloat16**; dense and attention stay BF16 in the file and are cast to FP16 at load. The PLE n-gram table is the original BF16 table, in CPU RAM — **Community / Needs verify** on the RAM placement.
 (full host stack, not an isolated QSA A/B):
 
 | Suite | Context | Prefill tok/s | Decode tok/s |
@@ -169,28 +191,16 @@ leapdragon container. Community: **MoE on the 0.28 Flash-Next line wants the V1 
 upstream **0.29** (V2 becomes the default). See
 [vLLM troubleshooting](../troubleshooting/vllm-flash-next.md#flash-next-long-prompt-stalls).
 
-**KV / concurrency (4× 32 GB, `#vllm-rdna` Sep 14 + Sep 26–27):** Flash-Next KV is expensive.
-Community ballpark **~24 GiB ≈ 300k tokens** once the PLE sidecar is loaded — a 4× V620 box can
-still be **tight** (~280k tokens left on one host). The Sep 14 report that **128 GB** host RAM
+**KV / concurrency (4× 32 GB):** The model stores weights as **BF16**. fp16 KV for the 12 full-attention layers is 12 × 2 KV heads × 256 × 2 (K and V) × 2 bytes = **24 KiB/token**, so 300k tokens are about **6.9 GiB** ([config](https://huggingface.co/Qwen/Qwen3.8-Flash-Next)). A community **~24 GiB** figure is an engine budget (pages, PLE sidecar, GDN state), not that model KV. The Sep 14 report that **128 GB** host RAM
 offload was **not** enough (and that tool-call sessions **re-prefilled**) describes the
 **pre-`#24`** / broken native path. Merged
 [`opengfx1030/vllm-rdna#24`](https://github.com/opengfx1030/vllm-rdna/pull/24) (27 Sep) is the
-RAM-tier fix — community: three **~150k** sessions while VRAM held **~270k**, **~0.4 s** to bring
-**~190k** back, no full re-prefill on tool calls. PR capacity on a **48 GiB** reserved tier:
-**~450k** retained tokens. **Needs verify** on a second host; slower than fitting in VRAM. Hub
-tags lag. Details: [native KV RAM offload](../troubleshooting/vllm.md#upstream-kv-offload-tanks-decode).
-Concurrent streams still split decode (community: **decode-only** two streams often **~70–80 t/s**;
-**mixed prefill + decode** drops decode to **~1–6 t/s** and PP **below 500**). Prefer **one
-stream** plus prefix / radix cache unless you have measured overflow on `#24`. Merged
-[`#36`](https://github.com/opengfx1030/vllm-rdna/pull/36) (5 Oct) adds opt-in
-`VLLM_RDNA_DYNAMIC_PREFILL=1` so those interval / threshold knobs self-tune for mixed load —
-**Needs verify**, not a default serve recipe
+RAM-tier fix. Chat tok/s and token counts for that PR had no named receipt, so they are not copied.
+Details: [native KV RAM offload](../troubleshooting/vllm.md#upstream-kv-offload-tanks-decode).
+Merged [`#36`](https://github.com/opengfx1030/vllm-rdna/pull/36) (5 Oct) adds opt-in
+`VLLM_RDNA_DYNAMIC_PREFILL=1`. It is not a default serve recipe
 ([troubleshooting](../troubleshooting/vllm.md#prefill-blocks-decode)).
-`#vllm-rdna` (27 Nov): still the pointer for **more than one agent**; one 4× HEAD host
-reported **~80** tok/s with two agents. Same thread: HEAD **>3k** tok/s PP and
-**100–170** tok/s TG with MTP vs a leapdragon-era image at **~1900** PP / **~68** TG.
-**Community / Needs verify.** Merged [`#227`](https://github.com/opengfx1030/vllm-rdna/pull/227)
-(27 Nov) is the HIP decode kernel path on HEAD (default on).
+Merged [`#227`](https://github.com/opengfx1030/vllm-rdna/pull/227) is a HIP decode path on HEAD. The author-host receipt for `#227` used ROCm 10 / torch 2.13, not the 7.14 pin, so do not treat its numbers as this pin.
 
 `#vllm-rdna` (Sep 17): the **logged** hybrid KV token count can be **~2.5× too high** versus a
 measured peak — size `--max-model-len` from a real request, not the banner
@@ -200,10 +210,7 @@ measured peak — size `--max-model-len` from a real request, not the banner
 before repeat prompts actually hit
 ([zero hits](../troubleshooting/vllm-flash-next.md#flash-next-prefix-cache-zero)).
 
-**FA-RDNA2 vs QSA (`#vllm-rdna` 13 Oct):** FA-RDNA2 is attention for **any** model that uses the
-normal backend selector — it is **not** dense-only. Flash-Next **QSA** full-attention layers bypass
-that selector (Triton QSA owner), so `--attention-backend` / `VLLM_USE_RDNA2_FA` only apply
-**partially**. Details:
+**FA-RDNA2 vs QSA:** FA-RDNA2 is the backend `ATTN=fa` selects (`RDNA_ATTN`). Flash-Next **QSA** full-attention does not use that kernel. At tip `32d4cd85`, QSA **decode** is HIP (`VLLM_RDNA_QSA_HIP` default 1, fp16). QSA **prefill split-K** is still Triton. `--attention-backend` does not retarget the QSA owner. Details:
 [fork attention backends](./fork.md#attention-backends),
 [troubleshooting](../troubleshooting/vllm-flash-next.md#flash-next-fa-rdna2-partial).
 
@@ -212,7 +219,7 @@ that selector (Triton QSA owner), so `--attention-backend` / `VLLM_USE_RDNA2_FA`
 A second Flash-Next track is the Intel **W4A16 AutoRound** checkpoint
 ([`Intel/Qwen3.8-Flash-Next-W4A16-AutoRound`](https://huggingface.co/Intel/Qwen3.8-Flash-Next-W4A16-AutoRound);
 community also cites the RTN sibling
-[`Intel/Qwen3.8-Flash-Next-W4A16-RTN-AutoRound`](https://huggingface.co/Intel/Qwen3.8-Flash-Next-W4A16-RTN-AutoRound)).
+[`Intel/Qwen3.8-Flash-Next-W4A16-RTN-AutoRound`](https://huggingface.co/Intel/Qwen3.8-Flash-Next-W4A16-RTN-AutoRound); Hub API **401**, unverified).
 Weights are ~**75 GB**; plan on **4× V620**. Community quality notes: Intel AutoRound beats some
 other INT4 Flash-Next packs on published tool-calling scores (example cited: **80.5** vs **76.0**
 for a different INT4). Treat those as **publisher / community numbers**, not wiki benches.
@@ -265,8 +272,7 @@ Public **shorter-reasoning** derivative of Qwen3.8 Flash-Next
 ([`ukisai/Swift-1.5-Qwen3.8-Flash-Next-W4A16-AWQ`](https://huggingface.co/ukisai/Swift-1.5-Qwen3.8-Flash-Next-W4A16-AWQ);
 AutoRound sibling
 [`ukisai/Swift-1.5-Qwen3.8-Flash-Next-W4A16-AutoRound`](https://huggingface.co/ukisai/Swift-1.5-Qwen3.8-Flash-Next-W4A16-AutoRound)).
-Publisher card (BF16 vs base, not a wiki bench): **~63%** fewer median thinking tokens at `xhigh`
-with under **1%** claimed accuracy loss. AWQ is `compressed-tensors` W4A16 — same runtime class as
+Publisher card (BF16 vs base, not a wiki bench): at `xhigh`, GPQA-Diamond median thinking tokens drop **63.4%** (score 89.80% → 89.60%). Across the nine benches on that table, the median-token change runs from **−7.1%** (C-Eval) to **−63.4%** (GPQA-Diamond). Terminal-Bench 2.1 **mean** output tokens go **up 11.9%**. Some scores move by more than 1 point (IFBench 73.20 → 70.13, AIME 2026 98.67 → 96.67). AWQ is `compressed-tensors` W4A16 — same runtime class as
 other Flash-Next INT4 packs, **not** Hub `-extras`.
 
 `#vllm-rdna` (Sep 25–26) community first-look on **3× V620**: the **AWQ** pack ran at about the

@@ -1,12 +1,8 @@
 # Onboard vLLM on V620
 
-> **WIP:** Happy path below follows the `#announcements` **v0.31.0** release (11 Oct 2026) and
-> day-to-day practice in `#vllm-rdna`. See [Verification status](../reference/verification.md#onboardingmd).
+This page answers the shortest path from a bare V620 to one successful `vllm` request.
 
-Get from a bare V620 host to an OpenAI-compatible `vllm serve` with the community
-[`opengfx1030/vllm-rdna`](https://github.com/opengfx1030/vllm-rdna) fork. Path A uses Hub
-**`v0.31.0-extras`**. `rdna_extras` HEAD is **vLLM 0.34.0** as of 25 Nov 2026 (Path B).
-Prefer this page over the deeper vLLM docs until the first request succeeds.
+Path A is Hub **`v0.31.0-extras`** (11 Oct 2026 bake). Path B is `rdna_extras` tip [`32d4cd85`](https://github.com/opengfx1030/vllm-rdna/commit/32d4cd8589dc655794d33ea8959e54f16069f123) (README: vLLM **0.34.0**). The 25 Nov “HEAD is 0.34” note is the version line, not the commit. See [Verification status](../reference/verification.md#onboardingmd).
 
 Not sure vLLM is the right stack? Read [llama.cpp or vLLM](../choose-a-stack.md) first.
 
@@ -166,4 +162,4 @@ Ask in Discord `#vllm-rdna` — [invite](https://discord.gg/mESex2aBp).
 - [Configuration](./configuration.md) — env vars, CUDA graphs, Compose
 - [Quantization](./quantization.md) — AWQ / GPTQ / MTP / KV
 - [vLLM forks](./fork.md) — kernel landscape and PR status
-- [Building images](./images.md) — bake your own from [`vllm-rdna-docker`](https://github.com/opengfx1030/vllm-rdna-docker)
+- [Building images](./images.md) — Hub bake is [`vllm-rdna-docker`](https://github.com/opengfx1030/vllm-rdna-docker). Tip images are `docker/Dockerfile.rdna` in the fork.

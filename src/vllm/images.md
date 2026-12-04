@@ -1,18 +1,15 @@
 # Building the Images
 
-The [`blivioniag/rocm-rdna`](https://hub.docker.com/r/blivioniag/rocm-rdna) and
-[`blivioniag/vllm-rdna`](https://hub.docker.com/r/blivioniag/vllm-rdna) images are produced by
-[`opengfx1030/vllm-rdna-docker`](https://github.com/opengfx1030/vllm-rdna-docker)
-(`#vllm-rdna`, Sep 14 2026 — moved from
-[`BlivionIaG/vllm-rdna-docker`](https://github.com/BlivionIaG/vllm-rdna-docker)). The bake repo is
-deliberately small: two Dockerfiles, one bake graph, one CI workflow — no Python layer, no custom
-linter.
+This page answers which repo builds which image.
+
+Hub [`blivioniag/vllm-rdna:v0.31.0-extras`](https://hub.docker.com/r/blivioniag/vllm-rdna) (11 Oct 2026, ROCm 7.14 / torch 2.12 / Triton 3.7.1) came from [`opengfx1030/vllm-rdna-docker`](https://github.com/opengfx1030/vllm-rdna-docker) (moved from [`BlivionIaG/vllm-rdna-docker`](https://github.com/BlivionIaG/vllm-rdna-docker)). That bake repo is the historical Hub path.
+
+Current tip images are **not** built there. The fork README at [`32d4cd85`](https://github.com/opengfx1030/vllm-rdna/blob/32d4cd8589dc655794d33ea8959e54f16069f123/README.md) says application images publish from `docker/Dockerfile.rdna` in [`opengfx1030/vllm-rdna`](https://github.com/opengfx1030/vllm-rdna) to `ghcr.io/opengfx1030/vllm-rdna`, and that `vllm-rdna-docker` is not involved in those builds. The ROCm/PyTorch base remains `docker.io/blivioniag/rocm-rdna:7.14.0`.
 
 `#announcements` (11 Oct 2026): Hub **`v0.31.0-extras`** is the current published extras bake
 (ROCm 7.14 / torch 2.12 / Triton 3.7.1; Flash-Next MTP-2 served). The Sep 14–15 note about a
 pending **0.28** bake is **historical** — that line shipped as `v0.28.0-extras` and is now
-superseded by 0.31. `#vllm-rdna` (17 Oct): do **not** bump the image Triton pin to **3.9+** —
-those releases drop RDNA1/RDNA2. Stay on **3.7.1** until the bake moves.
+superseded by 0.31. Stay on Triton **3.7.1** with torch **2.12.0+rocm7.14.0**. That pin is the fork README install block. A chat note that Triton 3.9 removed gfx1030 was not checked against a Triton changelog in this pass, so it is not a verified reason — the pin is.
 
 `#vllm-rdna` (1 Nov 2026): the **source** repo also publishes
 `ghcr.io/opengfx1030/vllm-rdna:nightly` from
@@ -23,12 +20,13 @@ bake — [Running](running.md#ghcr-nightly). Merged
 builds [`opengfx1030/vllm-gguf-plugin`](https://github.com/opengfx1030/vllm-gguf-plugin)
 for **gfx1030** (pinned `GGUF_PLUGIN_REF`) so `flashnext-gguf-mtp0` works in the image.
 [`#198`](https://github.com/opengfx1030/vllm-rdna/pull/198) (24 Nov): also
-`:nightly-0.34.0-rocm7.14.0`. Git-tag **`:v0.34.0`** is 19 Nov (**no Inkling**) — pull
-`:nightly` after `#232` (30 Nov) for current HEAD. [`#245`](https://github.com/opengfx1030/vllm-rdna/pull/245)
+`:nightly-0.34.0-rocm7.14.0`. Git-tag **`:v0.34.0`** is 19 Nov (**no Inkling**). Current tip is [`32d4cd85`](https://github.com/opengfx1030/vllm-rdna/commit/32d4cd8589dc655794d33ea8959e54f16069f123), not `#232`. [`#245`](https://github.com/opengfx1030/vllm-rdna/pull/245)
 (29 Nov) builds release `vllm-rs` into `Dockerfile.rdna` and wires wheel SDK
 `LD_LIBRARY_PATH` so `RUST_FRONTEND=1` recipes resolve in the image.
 
-## Layout
+## Layout of the Hub bake repo
+
+These files are [`opengfx1030/vllm-rdna-docker`](https://github.com/opengfx1030/vllm-rdna-docker), the October Hub path. They are not `docker/Dockerfile.rdna` in the fork.
 
 | File | Purpose |
 |---|---|
