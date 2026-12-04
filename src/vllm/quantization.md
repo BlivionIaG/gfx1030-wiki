@@ -1,6 +1,8 @@
 # vLLM Quantization on gfx1030
 
-> **WIP:** Throughput numbers are **community-reported**. See
+This page answers which quant formats the gfx1030 fork actually dispatches, and which are still experimental.
+
+> Throughput numbers without a named receipt were removed in the fact audit. See
 > [Verification status](../reference/verification.md#vllm-quantizationmd).
 
 ## GPTQ vs AWQ
@@ -97,18 +99,12 @@ community-reported miss. Example:
 --speculative-config '{"method":"mtp","num_speculative_tokens":2,"draft_sample_method":"probabilistic"}'
 ```
 
-Same thread: day-to-day `rdna_extras` MTP-2 was **~60–90 t/s** on one host (community; not a
-recipe). Hub **`v0.31.0-extras`** includes the MTP=2 path; A/B acceptance on your host.
+Hub **`v0.31.0-extras`** includes an MTP=2 path. Acceptance on your host still needs your own run. The old ~60–90 t/s chat figure had no named receipt.
 
 ## INT4 on gfx1030 (no native int4 ALUs)
 
-RDNA2 has no hardware int4 matrix units. The `-extras` W4A16 kernels use **vdot2 on fp16 with on-the-fly
-dequant** — int4 weights packed and processed via `dp4a`-style instructions. Both GPTQ and AWQ dense now
-hit the same native HIP kernel on current `-extras` images.
-
-Recent fork work on hybrid GDN models (Qwen3.8-27B-AWQ-INT4, TP4) **reported** **~93 output tok/s** with CUDA
-graphs (1024/512), **~331 total tok/s** at 8 concurrent requests (16k/512), and prefill peaks of
-**1450–1573 tok/s** — with the full HIP GDN prefill + decode chain replacing Triton JIT.
+RDNA2 has no hardware int4 matrix units and no WMMA. W4A16 decode in `csrc/rocm/q_gemm_rdna2.cu` uses **`v_dot2_f32_f16`**. Dequant into fp16 is the exllamav2 bit-trick in `csrc/rocm/qdq_4_rdna2.cuh`, not `dp4a`. Opt-in W4A8 prefill is `v_dot4` sdot4 (`w4a8_sdot4_rdna2.cu`), and only when `VLLM_RDNA2_W4A8_SDOT4=1` and M is at least 33. Both GPTQ and AWQ dense now
+hit the same native HIP kernel on current `-extras` images. GDN HIP files are listed on [Fork](fork.md#the-rdna_extras-fork). Chat tok/s for that chain had no named receipt and are not repeated.
 
 ## Tips
 

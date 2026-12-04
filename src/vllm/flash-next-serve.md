@@ -1,6 +1,8 @@
 # Flash-Next serve lines
 
-> **WIP / community.** Copy from here only after you have read [Flash-Next status](./flash-next.md)
+This page answers which command matches a card count. Prefer `serve_rdna.sh RECIPE=...` at tip `32d4cd85` over hand-copied flags. Chat tok/s on this page had no named receipt unless the paragraph cites a file.
+
+> Copy from here only after you have read [Flash-Next status](./flash-next.md)
 > (which card count, which graph mode). Failures: [Flash-Next troubleshooting](../troubleshooting/vllm-flash-next.md).
 
 ## Path C — Flash-Next (`rdna_extras` / Hub 0.31)

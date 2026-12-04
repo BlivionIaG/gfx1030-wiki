@@ -1,6 +1,8 @@
 # Flash-Next (vLLM)
 
-> **WIP:** Benchmarks and serve lines are **community-reported** (`#vllm-rdna`). See
+This page answers which Flash-Next card counts and checkpoints the fork recipes cover. Tok/s below stay only when a receipt file is named; bare chat figures were removed where this pass touched them.
+
+> Benchmarks and serve lines that remain are **community-reported** (`#vllm-rdna`). See
 > [Verification status](../reference/verification.md#vllm-recipesmd). Day-to-day **27B** serving stays on
 > [Recipes](./recipes.md) (Hub `-extras` or the recipe container). This page is only the Flash-Next track.
 
@@ -17,7 +19,9 @@
 
 When something fails, use [Flash-Next troubleshooting](../troubleshooting/vllm-flash-next.md) rather than the general vLLM list.
 
-## Qwen3.8 Flash-Next on vLLM {#qwen38-flash-next-on-vllm}
+## Qwen3.8 Flash-Next on vLLM
+
+This page answers how Flash-Next is served on V620s and which claims are still only chat reports. {#qwen38-flash-next-on-vllm}
 
 llama.cpp still struggles with Flash-Next on gfx1030 (upstream gaps). On **4× V620**, community
 production is the Flash-Next vLLM stack on **`rdna_extras` (v0.31.0)** — not the old
@@ -175,22 +179,12 @@ still be **tight** (~280k tokens left on one host). The Sep 14 report that **128
 offload was **not** enough (and that tool-call sessions **re-prefilled**) describes the
 **pre-`#24`** / broken native path. Merged
 [`opengfx1030/vllm-rdna#24`](https://github.com/opengfx1030/vllm-rdna/pull/24) (27 Sep) is the
-RAM-tier fix — community: three **~150k** sessions while VRAM held **~270k**, **~0.4 s** to bring
-**~190k** back, no full re-prefill on tool calls. PR capacity on a **48 GiB** reserved tier:
-**~450k** retained tokens. **Needs verify** on a second host; slower than fitting in VRAM. Hub
-tags lag. Details: [native KV RAM offload](../troubleshooting/vllm.md#upstream-kv-offload-tanks-decode).
-Concurrent streams still split decode (community: **decode-only** two streams often **~70–80 t/s**;
-**mixed prefill + decode** drops decode to **~1–6 t/s** and PP **below 500**). Prefer **one
-stream** plus prefix / radix cache unless you have measured overflow on `#24`. Merged
-[`#36`](https://github.com/opengfx1030/vllm-rdna/pull/36) (5 Oct) adds opt-in
-`VLLM_RDNA_DYNAMIC_PREFILL=1` so those interval / threshold knobs self-tune for mixed load —
-**Needs verify**, not a default serve recipe
+RAM-tier fix. Chat tok/s and token counts for that PR had no named receipt, so they are not copied.
+Details: [native KV RAM offload](../troubleshooting/vllm.md#upstream-kv-offload-tanks-decode).
+Merged [`#36`](https://github.com/opengfx1030/vllm-rdna/pull/36) (5 Oct) adds opt-in
+`VLLM_RDNA_DYNAMIC_PREFILL=1`. It is not a default serve recipe
 ([troubleshooting](../troubleshooting/vllm.md#prefill-blocks-decode)).
-`#vllm-rdna` (27 Nov): still the pointer for **more than one agent**; one 4× HEAD host
-reported **~80** tok/s with two agents. Same thread: HEAD **>3k** tok/s PP and
-**100–170** tok/s TG with MTP vs a leapdragon-era image at **~1900** PP / **~68** TG.
-**Community / Needs verify.** Merged [`#227`](https://github.com/opengfx1030/vllm-rdna/pull/227)
-(27 Nov) is the HIP decode kernel path on HEAD (default on).
+Merged [`#227`](https://github.com/opengfx1030/vllm-rdna/pull/227) is a HIP decode path on HEAD. The author-host receipt for `#227` used ROCm 10 / torch 2.13, not the 7.14 pin, so do not treat its numbers as this pin.
 
 `#vllm-rdna` (Sep 17): the **logged** hybrid KV token count can be **~2.5× too high** versus a
 measured peak — size `--max-model-len` from a real request, not the banner
@@ -200,10 +194,7 @@ measured peak — size `--max-model-len` from a real request, not the banner
 before repeat prompts actually hit
 ([zero hits](../troubleshooting/vllm-flash-next.md#flash-next-prefix-cache-zero)).
 
-**FA-RDNA2 vs QSA (`#vllm-rdna` 13 Oct):** FA-RDNA2 is attention for **any** model that uses the
-normal backend selector — it is **not** dense-only. Flash-Next **QSA** full-attention layers bypass
-that selector (Triton QSA owner), so `--attention-backend` / `VLLM_USE_RDNA2_FA` only apply
-**partially**. Details:
+**FA-RDNA2 vs QSA:** FA-RDNA2 is the backend `ATTN=fa` selects (`RDNA_ATTN`). Flash-Next **QSA** full-attention does not use that kernel. At tip `32d4cd85`, QSA **decode** is HIP (`VLLM_RDNA_QSA_HIP` default 1, fp16). QSA **prefill split-K** is still Triton. `--attention-backend` does not retarget the QSA owner. Details:
 [fork attention backends](./fork.md#attention-backends),
 [troubleshooting](../troubleshooting/vllm-flash-next.md#flash-next-fa-rdna2-partial).
 

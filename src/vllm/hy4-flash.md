@@ -1,6 +1,8 @@
 # Hy4-flash (vLLM HEAD)
 
-> **WIP / HEAD-only.** Native gfx1030 serving landed on
+This page answers how to serve the in-tree Hy4-flash HI2 recipe on 4× V620.
+
+> **HEAD-only.** Native gfx1030 serving landed on
 > [`opengfx1030/vllm-rdna`](https://github.com/opengfx1030/vllm-rdna) `rdna_extras`
 > ([`#252`](https://github.com/opengfx1030/vllm-rdna/pull/252) /
 > [`#253`](https://github.com/opengfx1030/vllm-rdna/pull/253) 2 Dec 2026,
@@ -15,8 +17,7 @@ decode (`DFLY=1`, `N=5`), INT8 UVA **Engram** tables in host page cache, and the
 Rust HTTP frontend (`RUST_FRONTEND=1`). `#vllm-rdna` (3 Dec): the in-tree recipe
 **runs** on a 4× V620 host. This is **not** a 4-card Flash-Next replacement.
 
-Day-to-day Flash-Next stays `RECIPE=flashnext-mtp2`. Pull HEAD **after `#258`**
-(tip `01ff11c860`) or org GHCR `nightly` from that merge.
+Day-to-day Flash-Next stays `RECIPE=flashnext-mtp2`. Hy4 is in the tree at tip [`32d4cd85`](https://github.com/opengfx1030/vllm-rdna/commit/32d4cd8589dc655794d33ea8959e54f16069f123) (after `#258`). Use a GHCR `nightly` built from that commit, or a clone of it. `01ff11c860` is an older tip.
 
 ## Recipe
 

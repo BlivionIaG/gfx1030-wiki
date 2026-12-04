@@ -1,6 +1,8 @@
 # Inkling-2-Mini (vLLM HEAD)
 
-> **WIP / HEAD-only.** Native gfx1030 serving landed on
+This page answers which `inkling2-*` recipe file matches 1, 2, 4, or 8 V620s. None of these are in Hub `v0.31.0-extras`.
+
+> **HEAD-only.** Native gfx1030 serving landed on
 > [`opengfx1030/vllm-rdna`](https://github.com/opengfx1030/vllm-rdna) `rdna_extras`
 > ([`#195`](https://github.com/opengfx1030/vllm-rdna/pull/195) 22 Nov 2026,
 > [`#196`](https://github.com/opengfx1030/vllm-rdna/pull/196) 23 Nov).

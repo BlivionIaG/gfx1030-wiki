@@ -1,6 +1,8 @@
 # vLLM recipes (pick a path)
 
-> **WIP:** Stack picks and tok/s figures are **community-reported** (`#vllm-rdna`, Sep 2026). See
+This page answers which image or `RECIPE=` to use for a card count. Tok/s without a named receipt are not a recommendation.
+
+> Stack picks that remain are **community-reported** where they are not a file in `tools/rdna/recipes/`. See
 > [Verification status](../reference/verification.md#vllm-recipesmd). Prefer this page when you want
 > “which image / which model / how many cards” — not a kernel deep-dive.
 

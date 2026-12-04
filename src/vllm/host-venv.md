@@ -1,27 +1,16 @@
 # Host venv (no Docker)
 
-> **WIP:** Commands below follow
-> [`opengfx1030/vllm-rdna-docker`](https://github.com/opengfx1030/vllm-rdna-docker)
-> (`Dockerfile.base`, `Dockerfile.vllm`, `docker-bake.hcl`) and the
-> [`opengfx1030/vllm-rdna`](https://github.com/opengfx1030/vllm-rdna) `rdna_extras` tree.
-> See [Verification status](../reference/verification.md#host-venvmd).
+This page answers how to build `rdna_extras` on the host without pulling a vLLM image.
+
+The pin is the fork README at [`32d4cd85`](https://github.com/opengfx1030/vllm-rdna/blob/32d4cd8589dc655794d33ea8959e54f16069f123/README.md): **ROCm 7.14**, **torch 2.12.0+rocm7.14.0**, **Triton 3.7.1**. Do not bump it. Hub `v0.31.0-extras` is the older Docker bake from [`vllm-rdna-docker`](https://github.com/opengfx1030/vllm-rdna-docker). GHCR `nightly` is built from `docker/Dockerfile.rdna` in the fork, not from that bake repo. See [Verification status](../reference/verification.md#host-venvmd).
 
 Stable day-to-day Docker is Hub **`v0.31.0-extras`** — [Onboard](onboarding.md) /
 [Running (Docker)](running.md). Use this page when you want kernels **newer than that bake**,
 [`serve_rdna.sh`](serve-scripts.md), or a host Python 3.12 `uv` venv with no image rebuild. You
-need a ROCm toolchain with `hipcc`. For more than one GPU, pin **ROCm 7.2.0 or 7.14.0**
-unless you are deliberately lab-testing **ROCm 10** —
+need a ROCm toolchain with `hipcc`. Multi-GPU serve pin is **ROCm 7.14.0** (torch 2.12.0+rocm7.14.0, Triton 3.7.1). The install page also mentions 7.2.0; that is not a replacement for this pin. Do not switch the pin to ROCm 10 to serve —
 [Installing ROCm](../setup/installing-rocm.md#multi-gpu-pin-rocm-720-or-7140).
-`#vllm-rdna` (29 Oct): a fresh **Ubuntu 26.04** host can ship `/opt/rocm/core-10`
-(and `core-10.1`) with **no** `core-7.14` tree. Do not copy the 7.14 `ROCM_HOME`
-path blindly. Community: **ROCm 10 serves**; the maintainer has **not** pinned a
-Triton wheel for that userspace yet. `#vllm-rdna` (30 Oct): **ROCm 10 and 7.14**
-were called the **same** for day-to-day serving — do not reinstall just to chase
-10.x. One **10.1** host-venv attempt failed (`libnuma` / optional HIP package
-path mess) before a clean 7.14 retry — **Needs verify**. `#vllm-rdna` (16 Nov):
-maintainer still sees **no vLLM gain** on 10.x; a **10.1** from-source **PP3**
-host produced **gibberish**. Prefer GHCR `nightly-rocm7.14.0` for current HEAD.
-Stay on the bake pins below unless you are A/B-ing 10.x. TunableOp already has a
+A host that only has `/opt/rocm/core-10` does not match this pin. Install the 7.14 SDK the README names (`ROCM_HOME=/opt/rocm/core-7.14`) before serving. Chat claims that ROCm 10 is “the same” as 7.14 had no receipt and conflict with a later PP3 gibberish report, so they are not advice. Prefer GHCR `nightly-0.34.0-rocm7.14.0` for current HEAD.
+Stay on the pins below. TunableOp already has a
 thin ROCm 10 profile —
 [serve scripts](serve-scripts.md#rocm-10-and-rocblas-56).
 `#general` (9–10 Nov): a **Gentoo** host compiled the fork and served the
