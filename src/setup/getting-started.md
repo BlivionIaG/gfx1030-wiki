@@ -48,8 +48,14 @@ and, for the power cap only, Ubuntu 26.04 kernel `7.0.0-30-generic`. P2P on Inte
 
 AMD lists V620 total board power as **300 W**
 ([product page](https://www.amd.com/en/products/accelerators/radeon-pro/amd-radeon-pro-v620.html)).
-The toolbox is a different number: the VBIOS minimum the kernel will accept is **250 W**, and the
-patch lowers that floor to **120 W** with a **180 W** boot cap.
+In `sienna_cichlid_init_ppt_limits()` the driver sets the sysfs minimum to
+`default * (100 - od_percent_lower) / 100`, and `od_percent_lower` stays 0 unless the power-play
+table advertises an OverDrive power-limit range
+([linux `007722b` `sienna_cichlid_ppt.c`](https://github.com/torvalds/linux/blob/007722b8211f7b34fdf21b1e6a9c32497633ea29/drivers/gpu/drm/amd/pm/swsmu/smu11/sienna_cichlid_ppt.c)).
+When that range is absent, the minimum equals the VBIOS default. The
+[toolbox](https://github.com/blivioniag/v620_toolbox) reads that default as **250 W** on a stock
+V620 and patches the floor to **120 W**, then applies a **180 W** boot cap. This page has not
+re-read `power1_cap_default` on hardware.
 
 - [Power Tuning](../tuning/power.md) — that 250 W floor → 120 W, then a 180 W boot cap.
   Passthrough VM and need OD clocks instead? See

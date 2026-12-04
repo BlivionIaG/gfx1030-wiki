@@ -12,9 +12,12 @@ Only **Navi 21** cards report as `gfx1030`. The smaller RDNA2 dies use different
 | RX 6700 XT / 6750 XT / 6700 | `gfx1031` | Navi 22 |
 | RX 6600 / 6600 XT / 6650 XT | `gfx1032` | Navi 23 |
 | RX 6500 XT / 6400 | `gfx1034` | Navi 24 |
-| Ryzen 6000 iGPU / Ryzen 7000 desktop iGPU | `gfx1035` / `gfx1036` | Rembrandt / Raphael |
+| Ryzen 6000 iGPU / Ryzen 7000 desktop iGPU | `gfx1035` / `gfx1036` | Rembrandt / Raphael (Wikipedia) |
 
-Ryzen 7040 **Phoenix** is RDNA3 **`gfx1103`**. `HSA_OVERRIDE_GFX_VERSION=10.3.0` does not apply to it.
+LLVM's product column for `gfx1035` and `gfx1036` is **TBA**. Rembrandt and Raphael are Wikipedia
+names. Ryzen 7 7840U's **Radeon 780M** is RDNA3 **`gfx1103`** in the
+[ROCm 7.2.4 APU table](https://rocm.docs.amd.com/en/docs-7.2.4/reference/gpu-arch-specs.html).
+`HSA_OVERRIDE_GFX_VERSION=10.3.0` does not apply to `gfx1103`.
 
 Many ROCm libraries only ship precompiled kernels for a subset of targets. Because every RDNA2 card
 shares the same instruction set family, you can tell ROCm to treat your card as gfx1030 and reuse the
@@ -41,7 +44,10 @@ echo 'export HSA_OVERRIDE_GFX_VERSION=10.3.0' >> ~/.bashrc
 
 ## Why this works (and its limits)
 
-`10.3.0` is the Linux workaround ROCm engineers have pointed gfx1031 (and the other gfx103x dies they
+`gfx1030` through `gfx1036` all instantiate `FeatureISAVersion10_3_0` in
+[`GCNProcessors.td` `bdd81f3`](https://github.com/llvm/llvm-project/blob/bdd81f3f92f4c3cdc67bd3d593c9f8c9815f2b08/llvm/lib/Target/AMDGPU/GCNProcessors.td),
+so the compiler emits the same instruction family for each of them. `10.3.0` is the Linux workaround
+ROCm engineers have pointed gfx1031 (and the other gfx103x dies they
 named) at when a library only shipped gfx1030 code objects
 ([ROCm#2353](https://github.com/ROCm/ROCm/issues/2353),
 [rocBLAS#1251](https://github.com/ROCm/rocBLAS/pull/1251)). A later TheRock change added the missing

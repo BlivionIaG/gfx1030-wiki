@@ -17,7 +17,7 @@ flowchart TD
 > `#general` (Sep 2026). Treat every offset as **your dump**, not a copy-paste from a PDF. See
 > [Verification status](../reference/verification.md#setuphost-firmwaremd).
 
-Large-BAR cards (V620 is **32 GB** GDDR6, plus a huge prefetchable MMIO window) can fail to **POST**
+Large-BAR cards (V620 is **32 GB** GDDR6) can fail to **POST**
 on older workstation firmware even when the same cards boot on a modern desktop board. This page is
 about getting the host to enumerate the GPUs — not about [PCIe P2P](../tuning/p2p.md) after Linux is
 up.
@@ -64,9 +64,8 @@ a **hidden MMIO High / large-BAR** change. A circulating public write-up is the
 
 ### Aperture size (community)
 
-V620 VT-d / IOMMU windows reserve a **very large** prefetchable range per card (community order of
-magnitude: hundreds of GB of address space per GPU, not “just 32 GB VRAM”). A **64 GB** MMIO High
-window can be too small for **4×** V620. Community: there is often **no 128 GB** option; jump to
+Community (`#motherboard`): a **64 GB** MMIO High
+window can be too small for **4×** V620. There is often **no 128 GB** option; jump to
 **256 GB** if the menu / variable allows it. Mixed large-BAR cards (e.g. adding 32 GB MI50s next to
 V620s) made a too-small window worse until 256 GB was set.
 

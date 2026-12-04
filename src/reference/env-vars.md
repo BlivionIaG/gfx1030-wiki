@@ -183,8 +183,12 @@ rocminfo | grep -m1 -o 'gfx[0-9]*'    # just the target name
 rocm-smi                              # live clocks, temps, VRAM, power, utilization
 rocm-smi --showmeminfo vram           # VRAM usage
 clinfo | grep -i board                # OpenCL board name
-/opt/rocm/bin/rocminfo | grep -i wavefront   # confirm wave32 on RDNA2
 ```
+
+`rocminfo`'s `Wavefront Size` line was not captured on a V620. The
+[ROCm 7.2.4 architecture table](https://rocm.docs.amd.com/en/docs-7.2.4/reference/gpu-arch-specs.html)
+lists gfx1030 wavefront size as **32 or 64**, which matches the ISA (native wave32, wave64 as two
+passes). Do not treat a grep of `rocminfo` as proof of the printed string until someone pastes it.
 
 ## VRAM
 

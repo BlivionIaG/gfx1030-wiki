@@ -462,9 +462,11 @@ larger than ~20 mV** or **core above ~2479 MHz**. Another host at **2350 MHz** c
 plus `dmesg` for ECC errors. **Community / Needs verify** — do not treat those clocks
 as a wiki default. Power caps: [Power tuning](../tuning/power.md).
 
-`#vllm-rdna` (Sep 16): public RAM-offload Flash-Next **weight** packs (example:
-[`Minachist/Qwen3.8-Flash-Next-INT4-Mixed-AutoRound`](https://huggingface.co/Minachist/Qwen3.8-Flash-Next-INT4-Mixed-AutoRound))
-are a different topic. Recipes that need **`--no-enable-prefix-caching`** remain a **non-starter**
+`#vllm-rdna` (Sep 16):
+[`Minachist/Qwen3.8-Flash-Next-INT4-Mixed-AutoRound`](https://huggingface.co/Minachist/Qwen3.8-Flash-Next-INT4-Mixed-AutoRound)
+is a mixed INT4/INT6 AutoRound of Qwen3.8-Flash-Next. The card's own builds are NVIDIA (tested on
+RTX 3090). Its 2×24 GB layout puts some experts in host RAM. It does not describe itself as a
+gfx1030 RAM-offload pack. Recipes that need **`--no-enable-prefix-caching`** remain a **non-starter**
 on gfx1030 vLLM — parking **non-linear** state in host RAM fights prefix cache.
 
 `#vllm-rdna` (Sep 20): upstream [`vllm#57160`](https://github.com/vllm-project/vllm/pull/57160)
@@ -493,7 +495,12 @@ this as **Needs verify**.
 - Hybrid Qwen (MambaSpec + QSA FullAttentionSpec) creates **multiple KV groups** and needs **HMA**.
   `LMCacheConnectorV1` is **not HMA-capable** (`SupportsHMA` missing; vendored copy still asserts
   a single group) → startup `ValueError: Failed to promote local KV cache specs to one unified type`.
-- A community LDS **~143 KB vs 64 KB** claim is still **Needs verify** (LLM-sourced, no compile log).
+- A single workgroup cannot allocate more than **64 KiB** of LDS on gfx1030. The RDNA2 ISA
+  (30 Nov 2020, §2.3) gives each WGP 128 KiB of LDS and caps one workgroup at 64 KiB. LLVM says
+  the same: in WGP mode the pool is 128 KiB and each workgroup is limited to 64 KiB
+  ([`AMDGPUSubtarget.h` `bdd81f3`](https://github.com/llvm/llvm-project/blob/bdd81f3f92f4c3cdc67bd3d593c9f8c9815f2b08/llvm/lib/Target/AMDGPU/AMDGPUSubtarget.h)).
+  A **143 KB** tile is over that cap, so it will not compile or launch. Split the tile.
+  Layout: [WGP and LDS](../setup/hardware.md#wgp-and-lds).
 
 Keep the standalone-CPU + connector shape; expect **fork patches** before this is a recipe.
 
