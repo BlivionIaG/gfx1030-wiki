@@ -1,5 +1,7 @@
 # Power Tuning (120 W floor)
 
+This page answers how to let a V620 accept a power cap below the VBIOS 250 W floor, and how the toolbox applies 180 W at boot.
+
 The **Radeon PRO V620** (gfx1030) ships with its power limit floor **locked to 250 W** in the VBIOS.
 That's wasteful for inference, where the card spends most of its time memory-bound. This page summarizes
 how to unlock a **120 W floor** and apply a **180 W boot cap**, following the
@@ -129,30 +131,13 @@ sudo ./powertuning/scripts/v620-verify.sh
 ```
 
 `v620-verify.sh` confirms both the `V620 powerfix` dmesg marker and `power1_cap_min=120000000`.
-After the override, idle around **~7 W per card** has been reported (Fedora 44, 4× V620). If idle
-is still ~50 W, the floor/cap path is not active — re-run verify.
+`v620-verify.sh` checks the `V620 powerfix` dmesg line and `power1_cap_min=120000000` (120 W in µW). Chat idle-watt figures (~7 W, ~50 W) had no receipt. If the verify script fails, the floor is not active.
 
 ### Token cost vs stock 250 W
 
-`#llamacpp`: at the **stock 250 W** floor, V620 inference can look ~15% more expensive per token than a
-high-end Nvidia reference; with a **180 W** cap after the floor unlock, the same report called V620
-**~20% cheaper** per token, with falloff "undetectable" down to ~200 W and only small percentages below
-that. Cap at **160 / 140 W** mainly for PSU headroom, not because 180 W is slow. `#general` (Sep 2026)
-similarly calls **~120–170 W** the practical sweet spot — little gained above that for the extra watts.
+The toolbox’s supported point is the **120 W floor** and the **180 W** boot cap (`v620-powercap.service` runs `v620-cap-apply.sh 180`). Chat comparisons versus an Nvidia card, and chat tok/s at 125–300 W, named no receipt. They are not repeated. Cap lower than 180 W for PSU headroom, not because this page measured a speed cliff.
 
-`#vllm-rdna` (18 Nov): on one **4× V620** MoE **TP4** host, **decode did not scale with the
-power cap**. Concurrency-1 decode sat at **~30–42 W** and stayed flat (**median ~131 tok/s**)
-from **125 W** upward. Prefill did: **~1724 → ~2495** tok/s from the floor to **250 W**
-(independent pass **~1681 → ~2510**). tok/s per watt peaked at the **120 W** floor. Community
-follow-up: **250 → 300 W** can add ~**10%** prefill only when the kernel is well optimized.
-Matches the **120–170 W** sweet-spot advice for decode-heavy work. **Needs verify.**
-
-Undervolt experiments exist; community: about **−25 mV** was stable for one host, while more aggressive
-settings started emitting **random tokens**. `#vllm-rdna` (27 Oct): looping **`!!!!`** tokens
-reproduced on one host with **undervolt larger than ~20 mV** or **core above ~2479 MHz**.
-Other community clocks that did **not** show that loop: **2350 MHz** core / **1050 MHz**
-memory at stock **250 W**, and **2400 / 1075 MHz** at **160 W**. Treat UV / high-core as
-optional and A/B carefully — [token loops](../troubleshooting/vllm.md#repeating-exclamation-tokens).
+Undervolt and core-clock experiments have been tied to garbage or looping tokens in chat, with no log named here. Leave clocks stock unless you are A/B-ing — [token loops](../troubleshooting/vllm.md#repeating-exclamation-tokens).
 
 ## Slot power and PSU transients
 
@@ -221,9 +206,7 @@ default.
 
 `#vllm-rdna` / `#general` (7–8 Nov): two dual-PLX **8×** hosts then stayed up
 on **vLLM TP=8** and **TP=4,PP=2** after dropping to **~120 W** and **~1900 MHz**
-core (one host had been crashing with last logs at **~950–970 W** wall). Decode
-barely moved (community ~**900** tok/s prefill / ~**100** t/s decode under that
-cap — **Needs verify**, not a tok/s recipe). A **4×** host at **250 W**, no
+core (one host had been crashing with last logs at **~950–970 W** wall). The tok/s quoted under that cap had no receipt. A **4×** host at **250 W**, no
 undervolt, **2300 MHz** core / **1000 MHz** memory, still saw **~1250–1460 W**
 wall for four cards + PLX + fans. Size 8× for **transients**, not the 4× average.
 `#general` (9 Nov): one **8×** host’s **2100 MHz** burn passed after moving a
