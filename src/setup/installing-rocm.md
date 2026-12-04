@@ -54,10 +54,31 @@ Community hosts, not matrix rows:
 
 ## Ubuntu quick install (ROCm 7.14.0)
 
-Two paths are on the 7.14.0 install page. Prefer the gfx1030 meta package when you only need
-compute.
+`rocminfo` needs two pieces: the **amdgpu kernel driver**, then the ROCm userspace package.
+`amdrocm7.14-gfx1030` is only the userspace package. The
+[7.14.0 install guide](https://rocm.docs.amd.com/en/docs-7.14.0/install/rocm.html) says Radeon
+(and Instinct) hosts install the AMD GPU driver as its own step, and it points that step at the
+Instinct "Ubuntu native installation" page instead of pasting the driver apt lines. The driver
+builds that matrix lists, as of 2026-09-02, run from **30.10.0 through 31.40.1**.
 
-**Meta package** (Ubuntu 22.04 repo shown; 24.04 uses `ubuntu2404`, 26.04 uses `ubuntu2604`):
+**Driver and userspace together.** The `amdgpu-install` script on that guide installs the driver
+with ROCm. Ubuntu 22.04 / jammy is shown; noble and resolute have sibling URLs on the same page.
+`--usecase=rocm --gfxversion=auto --no-dkms` is the Ryzen APU variant, which skips the driver
+because those APUs keep the inbox kernel module. Do not use `--no-dkms` for a discrete W6800 or
+V620.
+
+```sh
+sudo apt update
+wget https://repo.radeon.com/amdgpu-install/31.40.1/ubuntu/jammy/amdgpu-install_31.40.1.314001-1_all.deb
+sudo apt install ./amdgpu-install_31.40.1.314001-1_all.deb
+sudo amdgpu-install --usecase=rocm,graphics --gfxversion=auto
+```
+
+**Userspace package after the driver is already installed.** Ubuntu 22.04 repo shown; 24.04 uses
+`ubuntu2404`, 26.04 uses `ubuntu2604`. The inlined driver command on the 7.14.0 runfile path,
+before this package, is `bash rocm-installer-7.14.0-7.run deps=install amdgpu`, then a reboot
+([runfile installer](https://rocm.docs.amd.com/en/docs-7.14.0/install/rocm-runfile-installer.html),
+download `rocm-installer-7.14.0-7.run`).
 
 ```sh
 sudo mkdir --parents --mode=0755 /etc/apt/keyrings
@@ -70,20 +91,10 @@ sudo apt update
 sudo apt install amdrocm7.14-gfx1030
 ```
 
-**amdgpu-install script** (Ubuntu 22.04 / jammy deb from the same guide; noble and resolute have
-sibling URLs on that page):
-
-```sh
-sudo apt update
-wget https://repo.radeon.com/amdgpu-install/31.40.1/ubuntu/jammy/amdgpu-install_31.40.1.314001-1_all.deb
-sudo apt install ./amdgpu-install_31.40.1.314001-1_all.deb
-sudo amdgpu-install --usecase=rocm,graphics --gfxversion=auto
-```
-
 There is no `sudo apt install rocm`, and the old `amdgpu-install/latest` URL plus a `6.4.60400-1`
 example are not the 7.14.0 installer.
 
-GPU access, from the same guide:
+GPU access, from the same guide. Reboot after the driver install:
 
 ```sh
 sudo usermod -aG render,video "$LOGNAME"
