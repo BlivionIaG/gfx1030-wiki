@@ -28,7 +28,7 @@ Current tree, not a second chronicle:
 |---|---|
 | Version | README: upstream **v0.34.0** + RDNA port. |
 | Day-to-day Flash-Next file | `tools/rdna/recipes/flashnext-mtp2.env` — TP=4, MTP=2, `ATTN=fa`, `FULL_AND_PIECEWISE`, `VLLM_RDNA2_W4A8_SDOT4=1`. The file sets `VLLM_RDNA_AR=1`. Library default stays **0**. |
-| FA-RDNA2 | On when `ATTN=fa` (`rdna_select_attention` exports `VLLM_USE_RDNA2_FA=1` and `--attention-backend RDNA_ATTN`). `#256` changes prefill inside `csrc/rocm/fa_rdna2.cu`. The older “FA is disabled after `#17`” note is not true of this tip. |
+| FA-RDNA2 | On when `ATTN=fa` (`rdna_select_attention` exports `VLLM_USE_RDNA2_FA=1` and `--attention-backend RDNA_ATTN`). `#256` rewrote the prefill. `#257` ([`315fcb70`](https://github.com/opengfx1030/vllm-rdna/commit/315fcb7045283f8be0ee1697e64d4ca18f971042)) deleted `csrc/rocm/fa_rdna2.cu` and split it. The default GQA prefill kernel is in `csrc/rocm/fa_rdna2_prefill_gqa.cuh`. The older “FA is disabled after `#17`” note is not true of this tip. |
 | QSA (Flash-Next full attention) | Decode HIP is default (`VLLM_RDNA_QSA_HIP` defaults to 1). Prefill sparse split-K is still Triton. See [attention backends](#attention-backends). |
 | EXL3 | `27b-exl3` is **mul1**, `EAGER=0`. |
 | Images of HEAD | GHCR nightly from this repo. Hub `v0.31.0-extras` is the October bake. |
@@ -53,11 +53,11 @@ Historical personal-fork names (`rdna2_extras`, `feat/enable-gfx1030`) are not t
 
 ## What's in it
 
-Paths below exist at `32d4cd85`.
+Paths below were checked at `32d4cd85`, except the FA files, which `#257` replaced. Those are at [`315fcb70`](https://github.com/opengfx1030/vllm-rdna/commit/315fcb7045283f8be0ee1697e64d4ca18f971042). `csrc/rocm/fa_rdna2.cu` is gone at that commit.
 
 ### Attention {#attention}
 
-- `csrc/rocm/fa_rdna2.cu` — FlashAttention for RDNA2. Python: `vllm/v1/attention/ops/fa_rdna2_backend.py`, backend `vllm/v1/attention/backends/rdna_attn.py`.
+- FA-RDNA2 is five translation units plus three headers. Units: `fa_rdna2_cache.cu` (KV-cache writer), `fa_rdna2_decode.cu` (paged split-K decode), `fa_rdna2_int4.cu` (INT4 KV decode and prefill), `fa_rdna2_legacy.cu` (non-default prefill fallbacks), `fa_rdna2_prefill.cu` (FP16/BF16 GQA prefill launches). Headers: `fa_rdna2_common.cuh` (`fa_dot2` is `__builtin_amdgcn_fdot2`), `fa_rdna2_kv_traits.cuh`, `fa_rdna2_prefill_gqa.cuh` (`fa_prefill_paged_varlen_gqa_kernel`). Python is still `vllm/v1/attention/ops/fa_rdna2_backend.py` and `vllm/v1/attention/backends/rdna_attn.py`. QK and PV in the GQA kernel use `fa_dot2`. The double-buffer and Wave32 ping-pong comment is the D=128 branch only.
 - `csrc/rocm/qsa_rdna2.cu` plus `vllm/models/qwen4_exp/amd/ops/qsa_rdna2.py` — Flash-Next QSA. HIP decode when `VLLM_RDNA_QSA_HIP=1` (the default). The module doc says sparse split-K prefill stays on Triton.
 - `csrc/rocm/rdna/dsv4/sparse_mla_decode.cu` plus `vllm/v1/attention/ops/rocm_rdna2_mla_sparse.py` — sparse MLA decode op `sparse_mla_decode_rdna2`, gated by `VLLM_USE_RDNA2_MLA=1`. There is no `csrc/rocm/sparse_mla_rdna2.cu` in this tree.
 - `csrc/rocm/rdna/hy4/sparse_mla_fp16_rdna2.cu` — Hy4 sparse MLA.
@@ -133,7 +133,7 @@ flowchart TD
   gemm -->|"M <= 32 and K >= 4096"| dec["q_gemm_rdna2.cu fdot2 decode"]
   gemm -->|other prefill| pref["q_gemm_rdna2_prefill.cu"]
   eng --> attn{"Attention owner"}
-  attn -->|"ATTN=fa dense / hybrid FA"| fa["RDNA_ATTN + fa_rdna2.cu"]
+  attn -->|"ATTN=fa dense / hybrid FA"| fa["RDNA_ATTN + fa_rdna2_prefill.cu / fa_rdna2_decode.cu"]
   attn -->|"Flash-Next QSA decode"| qsa["qsa_rdna2 HIP, default on"]
   attn -->|"QSA prefill split-K"| trit["Triton split-K"]
   attn -->|GDN| gdn["gdn_*_rdna2.cu"]
