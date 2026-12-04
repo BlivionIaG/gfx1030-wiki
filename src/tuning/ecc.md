@@ -2,7 +2,7 @@
 
 This page answers how to turn off on-board ECC on a Pro Navi 21 card so `rocm-smi` shows the full 32 GB.
 
-The procedure and the 7% figure are from [lunnova's W6800 guide](https://lunnova.dev/articles/amdgpu-disabling-ecc/) (updated 2024-09-10): `amdgpu.ras_enable=0`, two reboots, about **7%** more VRAM (**30700 MiB → 32768 MiB** on a Pro W6800). Lunnova tested W6800 on 1–2 cards, not a V620. Treat the same steps on a V620 as something you confirm with `rocm-smi` on your card.
+The procedure is from [lunnova's W6800 guide](https://lunnova.dev/articles/amdgpu-disabling-ecc/) (updated 2024-09-10): `amdgpu.ras_enable=0` and two reboots. Lunnova’s numbers are **30700 MiB → 32768 MiB**. That is **2068 / 32768 ≈ 6.3%**, which the article calls about 7%. Lunnova tested W6800 on 1–2 cards, not a V620. Treat the same steps on a V620 as something you confirm with `rocm-smi` on your card.
 
 Lunnova’s article is the W6800 measurement: on-board ECC on, about **7%** of VRAM. Consumer RX 6800 / 6900 cards have **no ECC**. A V620 is the same Navi 21 generation; this wiki has not repeated a V620 `rocm-smi` log, so confirm the before/after totals on your card.
 

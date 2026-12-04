@@ -80,8 +80,7 @@ lspci -nn | grep '1002:73a1'    # one line per V620, subsystem 1002:0e34
 ```
 
 The full 4-tuple `1002:73a1:1002:0e34` uniquely identifies the V620 reference board and is what the
-toolbox scripts match on. Other gfx1030 boards (RX 6900 XT / 6800) use device `0x73bf` and different
-subsystem IDs — they'd need the identity match adjusted.
+toolbox scripts match on. Other Navi 21 device IDs ([pci.ids](https://pci-ids.ucw.cz/read/PC/1002)): `0x73bf` RX 6800 / 6800 XT / 6900 XT, `0x73af` RX 6900 XT, `0x73a5` RX 6950 XT, `0x73a3` PRO W6800. Those need a different identity match.
 
 ## Readiness & verification
 
@@ -108,6 +107,8 @@ knowledge base
 [`powertuning/docs/AMD_P2P.md`](https://github.com/blivioniag/v620_toolbox/blob/master/powertuning/docs/AMD_P2P.md).
 
 ## ACS is several bits, not one switch {#acs-bits}
+
+Bit names and the control word at offset `0x06` match [`include/uapi/linux/pci_regs.h`](https://github.com/torvalds/linux/blob/6c9e0328d1dee58cd2ebbcc34b43eefc342d6d62/include/uapi/linux/pci_regs.h) (`PCI_ACS_CTRL`, `PCI_ACS_SV` 0x1, `PCI_ACS_TB` 0x2, `PCI_ACS_RR` 0x4, `PCI_ACS_CR` 0x8, `PCI_ACS_UF` 0x10, `PCI_ACS_EC` 0x20, `PCI_ACS_DT` 0x40). `0x0019` is SV + CR + UF. Relaxed Ordering is `PCI_EXP_DEVCTL_RELAX_EN` (0x0010) in Device Control, not an ACS bit.
 
 Wiki and toolbox prose still say **“ACS off”**. `#general` (25 Oct 2026): that is **not** a
 single enable bit. PCIe **Access Control Services** is a per-port control word (`ACSCtl`).
