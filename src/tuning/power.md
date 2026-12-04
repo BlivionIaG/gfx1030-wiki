@@ -45,8 +45,14 @@ unlock is still this page’s toolbox path.
 
 ## The fix
 
-A tiny patch to `sienna_cichlid_get_power_limit()` in
-`drivers/gpu/drm/amd/pm/swsmu/smu11/sienna_cichlid_ppt.c` clamps the reported minimum to 120 W — but only
+Current mainline sets the Sienna Cichlid PPT range in `sienna_cichlid_init_ppt_limits()` in
+`drivers/gpu/drm/amd/pm/swsmu/smu11/sienna_cichlid_ppt.c`. That function replaced
+`sienna_cichlid_get_power_limit()` in
+[`6c9e0328`](https://github.com/torvalds/linux/commit/6c9e0328d1dee58cd2ebbcc34b43eefc342d6d62)
+(`drm/amd/pm: refactor PPT limits by controller and power source`). The minimum is
+`default_limit * (100 - od_percent_lower) / 100`.
+
+The toolbox patch still names the old function. On a tree that has the refactor, the 120 W clamp belongs in `sienna_cichlid_init_ppt_limits()`, and only
 when the GPU matches the **V620 reference board** by PCI identity:
 
 - PCI device `1002:73a1`, subsystem `1002:0e34`
@@ -140,8 +146,10 @@ Undervolt and core-clock experiments have been tied to garbage or looping tokens
 
 ## Slot power and PSU transients
 
-Unlike many gaming cards, a **V620 can reach TDP from the PCIe slot** once it has enumerated.
-That makes the **+12 V rail** and slot power delivery more sensitive than a 3080-class swap-in.
+AMD lists the V620 at **300 W** total board power, with **two 8-pin** connectors, on a PCIe 4.0 x16 card
+([product page](https://www.amd.com/en/products/accelerators/radeon-pro/amd-radeon-pro-v620.html)).
+A PCIe x16 slot supplies at most **75 W**, so the card does not reach that 300 W from the slot.
+The **+12 V** aux cables carry the rest. Missing aux power is a separate miss from the slot limit.
 **Enumeration is separate:** `#general` (29 Oct): cards with only **one** 6+2 / 8-pin aux
 cable plugged can light LEDs and still **never appear in the OS**. Community: **dual 8-pin**
 (a single 8-pin from the PSU can Y-split) **and** slot power. Missing aux connectors is a

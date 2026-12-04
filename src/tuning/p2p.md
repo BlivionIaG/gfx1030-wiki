@@ -68,10 +68,10 @@ same root complex; otherwise assume cross-root **remote reads** are the tax.
 - **AMD CPU** — the KFD P2P path is **wiki-validated** on AMD (EPYC 7452). Intel Ice Lake can
   enumerate P2P (community) but often does **not** speed up inference — see below.
 - **≥ 2 Radeon PRO V620** for a meaningful P2P topology (bench validated on 4).
-- **No pre-gfx1030 AMD GPU installed alongside the V620.** ROCm 7.x dropped support for older ASIC
-  families (gfx8xx Polaris, gfx900 Vega, …). If any pre-gfx1030 AMD GPU is present at boot, KFD
-  registration fails and `rocminfo` bails with `Failed to map remapped mmio page on gpu_mem 0`. This
-  only matters if your host actually has older AMD cards — remove them first.
+- **ROCm 7.14 still supports some GPUs older than gfx1030.** The
+  [7.14 compatibility matrix](https://rocm.docs.amd.com/en/docs-7.14.0/compatibility/compatibility-matrix.html)
+  lists **gfx908** (Instinct MI100) and **gfx90a** (MI210 / MI250 / MI250X) next to gfx1030.
+  A pre-gfx1030 card on that matrix does not by itself make KFD fail.
 
 Identify your V620 reference boards:
 
