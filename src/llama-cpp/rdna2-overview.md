@@ -16,7 +16,7 @@ The focus is **tensor parallel (TP)** and **MMQ/MMVQ** (quantized matmul) kernel
 A **native RDNA2 profile activates automatically at runtime** — unsupported models, shapes, quants, and
 topologies fall back to stock llama.cpp. Headline areas:
 
-- **MMQ / MMVQ:** RDNA2 expert-width MMQ, Q4_0 DOT8 MMVQ, MXFP4/NVFP4 native arithmetic, MTP/DFlash paths.
+- **MMQ / MMVQ:** RDNA2 expert-width MMQ and Q4_0 DOT8 MMVQ. MXFP4/NVFP4 are decoded in software. gfx1030 has no FP4 or FP8 instructions. MTP/DFlash paths are separate.
 - **FlashAttention:** native tiled RDNA2 arithmetic/reductions.
 - **Tensor parallel:** RCCL tuner + P2P all-reduce schedules, embedding-sharded LM head, TP4 P2P fusion.
 - **Graph fusion:** ADD/RMSNorm, Q8_1 reuse, SwiGLU→Q8_1, GDN sibling projection (Qwen3.5/3.6 MoE).

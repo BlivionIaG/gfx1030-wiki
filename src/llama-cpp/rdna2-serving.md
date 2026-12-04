@@ -195,7 +195,7 @@ Sep 2026). Mid-7.2.x (e.g. 7.2.4) is not a confident target — upgrade or pin p
 
 `#llamacpp` (Sep 2026), **1× V620**, RDNA2 fork, short env stack — treat as single-host snapshots:
 
-The README marks **Q4_0 DOT8 MMVQ** and **MXFP4/NVFP4** as automatic for qualified shapes. Chat decode rates for Q4_0 / Q5_K_XL / Q8_0 on 1× V620 had no receipt and are not listed. Q8_0 needs more VRAM than Q4_0. A/B on your card.
+The README marks **Q4_0 DOT8 MMVQ** as automatic for qualified shapes. **MXFP4/NVFP4** on gfx1030 are software-decoded. The chip has no FP4 or FP8 instructions. Chat decode rates for Q4_0 / Q5_K_XL / Q8_0 on 1× V620 had no receipt and are not listed. Q8_0 needs more VRAM than Q4_0. A/B on your card.
 
 Long-context sweeps: [`llm-context-bench`](https://github.com/GeorgeMA-Strong/llm-context-bench).
 

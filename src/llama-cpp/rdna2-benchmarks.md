@@ -32,4 +32,4 @@ Long-context PP HIP crashes are tracked in [ROCm/rocm-systems#4817](https://gith
 
 ## Inkling-2-Mini GGUF
 
-Chat decode/prefill figures for a 1× V620 GGUF had no receipt. Native HIP NVFP4 serving is the vLLM recipes, not this page. [Inkling](../vllm/inkling.md#llamacpp-gguf).
+Chat decode/prefill figures for a 1× V620 GGUF had no receipt. NVFP4 on gfx1030 is software-decoded. There is no FP4 instruction. [Inkling](../vllm/inkling.md#llamacpp-gguf).
