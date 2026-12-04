@@ -130,8 +130,7 @@ cat /sys/class/hwmon/hwmon*/power1_cap_min
 sudo ./powertuning/scripts/v620-verify.sh
 ```
 
-`v620-verify.sh` confirms both the `V620 powerfix` dmesg marker and `power1_cap_min=120000000`.
-`v620-verify.sh` checks the `V620 powerfix` dmesg line and `power1_cap_min=120000000` (120 W in µW). Chat idle-watt figures (~7 W, ~50 W) had no receipt. If the verify script fails, the floor is not active.
+`v620-verify.sh` checks two things separately: at least one `V620 powerfix` dmesg line per V620, and `power1_cap_min=120000000` (120 W in µW) on each card. A non-zero exit means one of those checks failed. If the kernel log has rolled the notice off, read `power1_cap_min` itself. The floor is inactive only when that file is not `120000000`. Chat idle-watt figures (~7 W, ~50 W) had no receipt.
 
 ### Token cost vs stock 250 W
 
