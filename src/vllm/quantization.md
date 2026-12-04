@@ -211,7 +211,7 @@ Pack author: a same-size quality pass is still in flight. — [community table](
 ([`BlivionIaG/Inkling-2-Mini-HI2-3.5bpw`](https://huggingface.co/BlivionIaG/Inkling-2-Mini-HI2-3.5bpw))
 on **1–2×** V620 (`RECIPE=inkling2-hi2-tp1` / `-tp2`; Rust siblings `#242` are
 text-only). Default `VLLM_RDNA2_HI2_ACT_MODE=a8`. **Not** Hub. This is a
-different checkpoint from native NVFP4 `inkling2-mini-*` — [Inkling HI2](inkling.md#hi2-35bpw).
+different checkpoint from the NVFP4/MXFP8 `inkling2-mini-*` recipes (software decode onto fdot2, not FP4/FP8 instructions) — [Inkling HI2](inkling.md#hi2-35bpw).
 
 `#vllm-rdna` (12–15 Nov): **oQ6e** Flash-Next packs are public on Hugging Face (search
 [`Qwen3.8-Flash-Next-oQ6e`](https://huggingface.co/models?search=Qwen3.8-Flash-Next-oQ6e);

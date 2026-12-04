@@ -25,7 +25,7 @@ The previous wiki text stopped at `01ff11c860` ([`#258`](https://github.com/open
 |---|---|
 | [`b71ef50`](https://github.com/opengfx1030/vllm-rdna/commit/b71ef50) [`#261`](https://github.com/opengfx1030/vllm-rdna/pull/261) | FITQ v1 loader, `csrc/rocm/fitq_rdna2.cu`, recipes `flashnext-fitq-mtp0` and (with the next PR) the DFlash2 sibling. |
 | [`f860168`](https://github.com/opengfx1030/vllm-rdna/commit/f860168) [`#263`](https://github.com/opengfx1030/vllm-rdna/pull/263) | FITQ dense-packed DFlash2 drafter. Recipe `flashnext-fitq-dflash2`. |
-| [`32d4cd85`](https://github.com/opengfx1030/vllm-rdna/commit/32d4cd8589dc655794d33ea8959e54f16069f123) [`#256`](https://github.com/opengfx1030/vllm-rdna/pull/256) | `fa_rdna2` prefill: 2D register tiling, double buffering, Wave32 ping-pong, sdot4 PV, L3 swizzle. |
+| [`32d4cd85`](https://github.com/opengfx1030/vllm-rdna/commit/32d4cd8589dc655794d33ea8959e54f16069f123) [`#256`](https://github.com/opengfx1030/vllm-rdna/pull/256) | `fa_rdna2.cu` prefill stays on `v_dot2_f32_f16` (fdot2) for QK and PV: 2D register tiling, double buffering, Wave32 ping-pong, L3 swizzle. sdot4 PV is only the INT8-KV prefill path in [`csrc/rocm/int8_fp16_kv_cache.cu`](https://github.com/opengfx1030/vllm-rdna/blob/32d4cd8589dc655794d33ea8959e54f16069f123/csrc/rocm/int8_fp16_kv_cache.cu) (P.V `sdot4` loop). |
 
 `#256` is merged. It is not an open QSA-KV draft. FA-RDNA2 is what `ATTN=fa` selects (`--attention-backend RDNA_ATTN`). See [attention backends](fork.md#attention-backends).
 
