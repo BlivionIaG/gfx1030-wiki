@@ -126,7 +126,7 @@ before production. **AMD Quark** is still not a drop-in on current `-extras`.
 | Format | Status | Notes |
 |---|---|---|
 | **EXL3** (e.g. community 9B 3bpw Ornith builds) | **Experimental** | Single-card serve recipes with CUDA graphs (`FULL_AND_PIECEWISE`, capture sizes `1,2,4,8`) were shared in `#vllm-rdna`. Goal is fitting small models on **16 GB** consumer cards; Triton leftovers can still bloat VRAM. Sep 19 kernel was [3inst only](#exl3-3inst-only-vllm-rdna-sep-19); `#vllm-rdna` Sep 24: **`rdna_extra/v0.29.0` now has mul1**. `#vllm-rdna` Oct 2: **HEAD is mul1-tested only**; 3inst is untested. Not a drop-in on every Hub tag. |
-| **AMD Quark** (e.g. [`amd/Qwen3.8-27B-Quark-Qronos-INT4-W4A16`](https://huggingface.co/amd/Qwen3.8-27B-Quark-Qronos-INT4-W4A16)) | **Needs verify** | Marketed near MXFP4 quality; needs Quark-capable runtime (upstream PRs `#48606` / `#46110`). Community hit import issues — not a drop-in on current `-extras`. |
+| **AMD Quark** (e.g. [`amd/Qwen3.8-27B-Quark-Qronos-INT4-W4A16`](https://huggingface.co/amd/Qwen3.8-27B-Quark-Qronos-INT4-W4A16)) | **Needs verify** | INT4 W4A16 Quark pack. The card does not compare it to MXFP4. Needs a Quark-capable runtime (upstream PRs `#48606` / `#46110`). Not a drop-in on current `-extras`. |
 
 ### EXL3: 3inst only (`#vllm-rdna`, Sep 19) {#exl3-3inst-only-vllm-rdna-sep-19}
 
@@ -156,7 +156,7 @@ Stale inductor artifacts: `VLLM_DISABLE_COMPILE_CACHE` does **not** clear
 **not** run 3inst. Prefer a **mul1** pack on HEAD. Public community mul1 27B:
 [`quark75/Qwen3.8-27B-EXL3-3.0bpw`](https://huggingface.co/quark75/Qwen3.8-27B-EXL3-3.0bpw)
 (use with the [27b-exl3 serve recipe](serve-scripts.md)). A calibrated 3inst Flash-Next upload
-exists — [`BlivionIaG/Qwen3.8-Flash-Next-EXL3-3bpw-3inst`](https://huggingface.co/BlivionIaG/Qwen3.8-Flash-Next-EXL3-3bpw-3inst)
+was linked as [`BlivionIaG/Qwen3.8-Flash-Next-EXL3-3bpw-3inst`](https://huggingface.co/BlivionIaG/Qwen3.8-Flash-Next-EXL3-3bpw-3inst). The Hub API returns **401** (private or missing), so that upload is **unverified**
 — but was **not GPU-tested** on that date. Do not treat it as a recipe.
 
 A mixed 3+6 bpw pack around **50 GB** was called tight for **2× V620** and still needed
@@ -168,25 +168,22 @@ heavy RAM offload.
 
 An uncalibrated public 3inst upload was posted and immediately flagged for rework — do not treat
 it as a stable checkpoint:
-[`BlivionIaG/Qwen3.8-Flash-Next-EXL3-3bpw-3inst-uncalibrated`](https://huggingface.co/BlivionIaG/Qwen3.8-Flash-Next-EXL3-3bpw-3inst-uncalibrated).
-The later **calibrated** 3inst repo above is still **Needs verify**.
+[`BlivionIaG/Qwen3.8-Flash-Next-EXL3-3bpw-3inst-uncalibrated`](https://huggingface.co/BlivionIaG/Qwen3.8-Flash-Next-EXL3-3bpw-3inst-uncalibrated)
+also returns **401**. Do not treat either link as a public download.
 
 `#vllm-rdna` (27 Oct): **EXL3 vs AWQ** on current gfx1030 kernels — EXL3 wins
 **size and quality**; AWQ wins **speed and complexity**. Day-to-day testing still
 uses **AWQ**. EXL3 kernel work is **paused** in favor of a new RDNA-oriented
 weight format ([`BlivionIaG/hi2`](https://github.com/BlivionIaG/hi2)). Public
-README: `rdna_hint_flex` stores each row as **INT2 or INT4** (INT8 on request)
-plus block scales, an optional smoother, and an **order-16 Hadamard**; you set a
-**quality target** and the tool reports the bit rate (`--target-bpw 3.0` is the
-compact recipe). HIP kernels and the vLLM loader live in the **vLLM RDNA2 fork**,
-not in the hi2 repo. `#vllm-rdna` (30 Oct): **3 bpw** was called a bit
-aggressive; **3.5 bpw** may hold quality better but QAD is slow. `#hi2` (1 Nov):
-public
-[`BlivionIaG/Qwen3.8-27B-HI2-3.0bpw`](https://huggingface.co/BlivionIaG/Qwen3.8-27B-HI2-3.0bpw)
-is a **~15 GiB** 27B pack (HF may mis-report the parameter count). Author card:
-**66 % INT2 / 34 % INT4**, measured **3.012 bpw**; tool-call / first-tool match
-is weaker than **AWQ INT4** at this rate (community: 3.2 bpw may be the next
-try). `#vllm-rdna` (12 Nov): TP4 / TP8 hi2 export ranks were **future work**.
+The published HI2 v4.1 packs use a 1-D **FWHT-128** rotation and **INT3 or INT4** rows
+(`bit_widths: [3, 4]`, `rotation: 1d_fwht_128` on
+[Inkling-2-Mini-HI2-3.5bpw](https://huggingface.co/BlivionIaG/Inkling-2-Mini-HI2-3.5bpw)).
+An older 27 Oct note said INT2 or INT4 with an order-16 Hadamard. That is not the v4.1 card.
+HIP kernels and the vLLM loader live in the **vLLM RDNA2 fork**,
+not in the hi2 repo. `#hi2` (1 Nov) pointed at
+[`BlivionIaG/Qwen3.8-27B-HI2-3.0bpw`](https://huggingface.co/BlivionIaG/Qwen3.8-27B-HI2-3.0bpw).
+The Hub API returns **401** for that repo (private or missing), so the ~15 GiB size and the
+**66% INT2 / 34% INT4 / 3.012 bpw** card are **unverified**. The recipe name is still in the tree. `#vllm-rdna` (12 Nov): TP4 / TP8 hi2 export ranks were **future work**.
 Merged [`#171`](https://github.com/opengfx1030/vllm-rdna/pull/171) (15 Nov): HEAD
 recipes **`27b-hi2-tp2`** (MTP=0) and **`27b-hi2-tp2-mtp2`** (MTP=2) serve that
 pack on **2× V620**. Speed switches stay **off in code** and **on in those two
@@ -382,7 +379,7 @@ Not in published `-extras` tags. Community + draft
 | Checkpoint | Role |
 |---|---|
 | [`Intel/Qwen3.8-Flash-Next-W4A16-AutoRound`](https://huggingface.co/Intel/Qwen3.8-Flash-Next-W4A16-AutoRound) | PR-validation checkpoint (W4A16 weights, FP16 serve path) |
-| [`Intel/Qwen3.8-Flash-Next-W4A16-RTN-AutoRound`](https://huggingface.co/Intel/Qwen3.8-Flash-Next-W4A16-RTN-AutoRound) | RTN sibling cited in `#vllm-rdna` (high publisher recovery %) |
+| [`Intel/Qwen3.8-Flash-Next-W4A16-RTN-AutoRound`](https://huggingface.co/Intel/Qwen3.8-Flash-Next-W4A16-RTN-AutoRound) | Hub API **401** (private or missing). Unverified. |
 | [`ukisai/Swift-1.5-Qwen3.8-Flash-Next-W4A16-AWQ`](https://huggingface.co/ukisai/Swift-1.5-Qwen3.8-Flash-Next-W4A16-AWQ) | `#vllm-rdna` Sep 25 — shorter-reasoning AWQ (`compressed-tensors`). [Swift notes](flash-next.md#swift-15-flash-next) |
 | [`ukisai/Swift-1.5-Qwen3.8-Flash-Next-W4A16-AutoRound`](https://huggingface.co/ukisai/Swift-1.5-Qwen3.8-Flash-Next-W4A16-AutoRound) | Swift AutoRound sibling — **50-iter light** tune; not the Intel 200-iter pack. `#vllm-rdna` Sep 27: **looped badly** on one host — prefer the AWQ sibling first |
 

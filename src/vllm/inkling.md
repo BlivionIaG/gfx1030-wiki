@@ -2,6 +2,18 @@
 
 This page answers which `inkling2-*` recipe file matches 1, 2, 4, or 8 V620s. None of these are in Hub `v0.31.0-extras`.
 
+Shape from [`config.json`](https://huggingface.co/thinkingmachines/Inkling-2-Mini/blob/main/config.json) and `hf_quant_config.json`. The checkpoint ships NVFP4 experts in layers 0–19 and MXFP8 experts in layers 20–23. Attention, embeddings, and the unembed stay BF16. gfx1030 decodes the expert packs in software.
+
+```mermaid
+flowchart LR
+  p["layers 0 to 5, local window 1024, global at layer 5"] --> c
+  subgraph c["loop core, layers 6 to 18, 3 passes"]
+    l["local SWA plus global layers 11 and 17. 128 experts, top 8"]
+  end
+  c --> t["layers after the core, global at layer 23"]
+  t --> o["unembed"]
+```
+
 > **HEAD-only.** Native gfx1030 serving landed on
 > [`opengfx1030/vllm-rdna`](https://github.com/opengfx1030/vllm-rdna) `rdna_extras`
 > ([`#195`](https://github.com/opengfx1030/vllm-rdna/pull/195) 22 Nov 2026,
@@ -92,7 +104,7 @@ and [`#242`](https://github.com/opengfx1030/vllm-rdna/pull/242) (29 Nov 18:01 UT
 
 Public pack:
 [`BlivionIaG/Inkling-2-Mini-HI2-3.5bpw`](https://huggingface.co/BlivionIaG/Inkling-2-Mini-HI2-3.5bpw)
-(HI2 v4.1, mixed 2/3/4-bit QAD, ~3.51 bpw). This is **not** the NVFP4/MXFP8
+(HI2 v4.1, mixed **INT3/INT4** QAD, ~3.51 bpw). The pack config sets `bit_widths` to `[3, 4]` and `rotation` to `1d_fwht_128` (about 51% INT3 / 49% INT4). There is no INT2 in this checkpoint. This is **not** the NVFP4/MXFP8
 `inkling2-mini-*` recipes above. Those packs are software-decoded onto fdot2, not a hardware FP4/FP8 path. Different checkpoint, different kernels.
 
 Default activation path is **A8** INT8 `sdot4`. Fall back to FP16 `v_dot2` with

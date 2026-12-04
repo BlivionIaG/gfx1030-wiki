@@ -79,6 +79,22 @@ Paths below exist at `32d4cd85`.
 
 An older note said the fused HIP MoE atomic path is not bit-identical across runs. That was a September chat report with no kernel receipt in this pass. Do not switch kernels from that note. The decode kernel comment still says partial sums use a packed CAS on f16 because gfx1030 has no native packed f16 global atomic.
 
+### Qwen3.8-27B shape
+
+From [`Qwen/Qwen3.8-27B` config.json](https://huggingface.co/Qwen/Qwen3.8-27B/blob/main/config.json). Stored dtype is bfloat16.
+
+```mermaid
+flowchart TB
+  e["embed, hidden 5120"] --> g
+  subgraph g["16 groups, 64 layers"]
+    a["3 times: GDN then dense FFN 17408. 16 QK heads, 48 V heads"]
+    b["1 time: full attention, 24 Q heads, 4 KV heads, head_dim 256, then dense FFN"]
+    a --> b
+  end
+  g --> h["lm_head"]
+  g -.-> m["MTP times 1"]
+```
+
 ### GDN (gated delta-net)
 
 Files present: `gdn_decode_rdna2.cu`, `gdn_prefill_prep_rdna2.cu`, `gdn_prefill_kkt_rdna2.cu`, `gdn_prefill_solve_wy_rdna2.cu`, `gdn_prefill_delta_h_rdna2.cu`, `gdn_prefill_o_rdna2.cu`. `VLLM_GDN_HIP_PREFILL` defaults to on in `vllm/model_executor/layers/mamba/gdn/qwen_gdn_linear_attn.py` (anything other than `1` disables it). Microbench multiples from chat are not repeated here.
