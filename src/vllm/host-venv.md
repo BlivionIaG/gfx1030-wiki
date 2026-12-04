@@ -21,7 +21,8 @@ were called the **same** for day-to-day serving — do not reinstall just to cha
 path mess) before a clean 7.14 retry — **Needs verify**. `#vllm-rdna` (16 Nov):
 maintainer still sees **no vLLM gain** on 10.x; a **10.1** from-source **PP3**
 host produced **gibberish**. Prefer GHCR `nightly-rocm7.14.0` for current HEAD.
-Stay on the bake pins below unless you are A/B-ing 10.x. TunableOp already has a
+Stay on the bake pins below unless you are A/B-ing 10.x. `#vllm-rdna` (4 Dec):
+**ROCm 10.2** is still that lab bucket — the vLLM pin stays **7.14**. TunableOp already has a
 thin ROCm 10 profile —
 [serve scripts](serve-scripts.md#rocm-10-and-rocblas-56).
 `#general` (9–10 Nov): a **Gentoo** host compiled the fork and served the

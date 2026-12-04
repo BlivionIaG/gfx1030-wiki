@@ -44,7 +44,8 @@ Throughput and KV tightness: [Flash-Next status](./flash-next.md#qwen38-flash-ne
 
 `#vllm-rdna` (Sep 17): there is **no Q3 / GGUF-Q3 path on vLLM**. Stay on W4A16 / AWQ / AutoRound
 for day-to-day. HEAD after 16 Nov has a **UD-Q4_K_XL** GGUF loader (not Q3) —
-[GGUF](#flash-next-gguf). EXL3 ~3 bpw is still **experimental** —
+[GGUF](#flash-next-gguf). HEAD after 3 Dec also has **FITQ v1** MTP=0
+([FITQ](#flash-next-fitq)). EXL3 ~3 bpw is still **experimental** —
 [Quantization](quantization.md#experimental-exl3-and-quark-vllm-rdna-sep-2026).
 
 ### 4× V620 Flash-Next serve (`rdna_extras` `#17`, Sep 23) {#flash-next-4x-pr17}
@@ -296,6 +297,59 @@ VENV=/path/to/venv \
 - Note: [`docs/rdna2/gguf-flashnext-2026-11-16.md`](https://github.com/opengfx1030/vllm-rdna/blob/rdna_extras/docs/rdna2/gguf-flashnext-2026-11-16.md).
   PPL ~10 or a boot fault in `moe_q5_1` / `moe_vec_q` —
   [GGUF plugin](../troubleshooting/vllm-flash-next.md#flash-next-gguf-plugin).
+
+### 4× V620 Flash-Next FITQ (`#261`, 3 Dec) {#flash-next-fitq}
+
+**Merged** [`#261`](https://github.com/opengfx1030/vllm-rdna/pull/261) (3 Dec 11:09 UTC)
+into `rdna_extras` (`b71ef50a`). Native gfx1030 Wave32 HIP for Morrowmake
+[FITQ v1](https://github.com/Morrowmake/fitq) (`*.fitq`) checkpoints: trellis MoE
+kernels, a `.fitq` loader (`--load-format fitq`, or `auto` when a `.fitq` is
+present without safetensors), and `int8row` PLE tables in rank-local pinned host
+RAM. `#general` / `#vllm-rdna` (3 Dec) pointed at the PR. **Not** Hub. **Not** a
+day-to-day replacement for `flashnext-mtp2`.
+
+```sh
+MODEL=/path/to/Qwen3.8-Flash-Next-FITQ-3.90bpw-Morrowmake \
+VENV=/path/to/venv \
+  bash tools/rdna/serve_rdna.sh RECIPE=flashnext-fitq-mtp0
+```
+
+- Pack
+  [`Morrowmake/Qwen3.8-Flash-Next-FITQ-3.90bpw-Morrowmake`](https://huggingface.co/Morrowmake/Qwen3.8-Flash-Next-FITQ-3.90bpw-Morrowmake)
+  (~3.90 bpw). Spec: [`Morrowmake/fitq`](https://github.com/Morrowmake/fitq).
+- TP=4, expert-parallel (recipe comment **EP=4**), **MTP=0** — this checkpoint
+  ships **0** MTP tensors. Text only (`language-model-only`).
+- `PLE=bf16` on purpose so `VLLM_PLE_QUANT_DIR` and `VLLM_PLE_CPU_OFFLOAD` stay
+  unset; int8row PLE shards stay in pinned host RAM (UVA).
+- Port **18096**, `MAXLEN=262144`, KV **4026531840**, `FULL_AND_PIECEWISE`,
+  `--load-format fitq`.
+- Author-host 4× V620 (Fork-source, not wiki-tested): WikiText-2 PPL **4.71**,
+  `PPL_LONG` **4.3890**; 1k/512 c=1 decode **49.31** tok/s, c=8 agg **214.16**
+  tok/s; 16k/1k c=1 TTFT **6.35 s** / decode **48.69**; 64k/1k c=1 TTFT
+  **26.65 s** / decode **48.28**; 128k/512 c=1 TTFT **43.23 s** / decode
+  **48.26**. Discord tok/s stay **Needs verify**.
+- Pull HEAD **after `#261`**. Day-to-day Flash-Next stays `RECIPE=flashnext-mtp2`.
+
+HEAD after [`#263`](https://github.com/opengfx1030/vllm-rdna/pull/263) (3 Dec 16:11 UTC)
+adds `RECIPE=flashnext-fitq-dflash2`: same FITQ target plus a DFlash2 drafter
+(`DFLASH_TOKENS=3`, `RDNA_DFLASH2_DRAFT_BF16=1`, `--load-format auto`). Default
+drafter
+[`Morrowmake/Qwen3.8-Flash-Next-DFlash2-FITQ-6.00bpw-Morrowmake`](https://huggingface.co/Morrowmake/Qwen3.8-Flash-Next-DFlash2-FITQ-6.00bpw-Morrowmake)
+(`t6` 6.00 bpw). Override `DFLASH_MODEL=incoai/Qwen3.8-Flash-Next-DFlash2` for
+the BF16 safetensors pack. Target `load_format=fitq` rewrites the draft loader
+to `auto` so either pack boots. **Not** Hub.
+
+```sh
+MODEL=/path/to/Qwen3.8-Flash-Next-FITQ-3.90bpw-Morrowmake \
+VENV=/path/to/venv \
+  bash tools/rdna/serve_rdna.sh RECIPE=flashnext-fitq-dflash2
+```
+
+Author-host 4× V620 (Fork-source, not wiki-tested): PPL **4.71**; 1k/512 c=1
+decode **71.56** tok/s, c=8 agg **216.34**; 16k/1k c=1 PP **2356.8** / decode
+**61.86**; 64k/512 c=1 PP **2269.7** / decode **73.22**. Greedy 4-prompt
+agreement vs the Inco BF16 drafter was **exact**. Discord tok/s stay
+**Needs verify**.
 
 ### 2× V620 Flash-Next MoE offload (`#146`, 28 Oct) {#flash-next-2x-moe-offload}
 
@@ -648,7 +702,7 @@ thread: an **8×** full-weight try was ~**470** PP / ~**30** decode — still
 ## Related
 
 - [Flash-Next status](./flash-next.md) — throughput, KV, AutoRound
-- [Serve scripts](./serve-scripts.md) — `RECIPE=flashnext-mtp2`, `flashnext-leapquant-mtp2`, `flashnext-gguf-mtp0`, and the other in-tree configs
+- [Serve scripts](./serve-scripts.md) — `RECIPE=flashnext-mtp2`, `flashnext-leapquant-mtp2`, `flashnext-gguf-mtp0`, `flashnext-fitq-mtp0`, `flashnext-fitq-dflash2`, and the other in-tree configs
 - [Hub `-extras` TP4](./recipes.md#hub--extras-tp4-qwen38-27b-awq) — the non-Flash-Next 27B block
 - [Configuration](./configuration.md)
 - [vLLM forks](./fork.md)

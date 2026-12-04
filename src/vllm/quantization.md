@@ -234,6 +234,15 @@ HEAD after 16 Nov also serves Unsloth **UD-Q4_K_XL** Flash-Next GGUF
 (`RECIPE=flashnext-gguf-mtp0`) — [GGUF](flash-next-serve.md#flash-next-gguf). That is
 **not** oQ6e.
 
+HEAD after 3 Dec also serves Morrowmake **FITQ v1** Flash-Next
+(`RECIPE=flashnext-fitq-mtp0`, merged [`#261`](https://github.com/opengfx1030/vllm-rdna/pull/261)).
+Native gfx1030 trellis kernels + `.fitq` loader. Pack
+[`Morrowmake/Qwen3.8-Flash-Next-FITQ-3.90bpw-Morrowmake`](https://huggingface.co/Morrowmake/Qwen3.8-Flash-Next-FITQ-3.90bpw-Morrowmake);
+spec [`Morrowmake/fitq`](https://github.com/Morrowmake/fitq). **MTP=0** (this
+checkpoint has no MTP tensors). [`#263`](https://github.com/opengfx1030/vllm-rdna/pull/263)
+adds `flashnext-fitq-dflash2` (FITQ or BF16 DFlash2 drafter). **Not** Hub. Not a
+replacement for `flashnext-mtp2` — [FITQ](flash-next-serve.md#flash-next-fitq).
+
 Prefer GPTQ/AWQ on published images until EXL3/Quark land in a tagged Docker build.
 
 `#vllm-rdna` (Sep 29): **W4A8** started as an explore path (public

@@ -11,7 +11,7 @@
 | [Status by card count](#qwen38-flash-next-on-vllm) | 2× / 3× / 4× / 8×, QSA, KV tightness |
 | [Intel AutoRound](#intel-autoround-flash-next) | W4A16 draft checkpoint and gotchas |
 | [Swift 1.5 Flash-Next](#swift-15-flash-next) | Shorter-reasoning AWQ / AutoRound packs |
-| [Serve lines](./flash-next-serve.md) | FULL_AND_PIECEWISE, `#17`, PP3, [MonoKernel](./flash-next-serve.md#flash-next-monokernel), [DFlash2](./flash-next-serve.md#flash-next-dflash2), [LeapQuant](./flash-next-serve.md#flash-next-leapquant), [GGUF](./flash-next-serve.md#flash-next-gguf), [INT4 KV](./flash-next-serve.md#flash-next-int4-kv) |
+| [Serve lines](./flash-next-serve.md) | FULL_AND_PIECEWISE, `#17`, PP3, [MonoKernel](./flash-next-serve.md#flash-next-monokernel), [DFlash2](./flash-next-serve.md#flash-next-dflash2), [LeapQuant](./flash-next-serve.md#flash-next-leapquant), [GGUF](./flash-next-serve.md#flash-next-gguf), [FITQ](./flash-next-serve.md#flash-next-fitq), [INT4 KV](./flash-next-serve.md#flash-next-int4-kv) |
 | [Serve scripts](./serve-scripts.md) | `serve_rdna.sh RECIPE=flashnext-mtp2` and siblings |
 | [Fork progress](./fork-progress.md) | Hub vs HEAD vs open drafts |
 
@@ -73,6 +73,11 @@ Do **not** set `VLLM_RDNA_GDN_LEAPQUANT` —
 [`opengfx1030/vllm-gguf-plugin`](https://github.com/opengfx1030/vllm-gguf-plugin) fork (PyPI
 plugin drops experts 256+). **Not** Hub. Still **no Q3** GGUF path —
 [GGUF](./flash-next-serve.md#flash-next-gguf).
+
+**4× V620 + FITQ (`#261` / `#263`, 3 Dec):** `RECIPE=flashnext-fitq-mtp0` on HEAD
+(MTP=0). After `#263`, DFlash2 sibling `flashnext-fitq-dflash2` pairs the same
+target with a FITQ or BF16 DFlash2 drafter. **Not** Hub. Not a replacement for
+`flashnext-mtp2` — [FITQ](./flash-next-serve.md#flash-next-fitq).
 
 **4× V620 + `rdna_extras` graphs (`#vllm-rdna` Sep 16–25):** on **current HEAD**, prefer
 **`FULL_AND_PIECEWISE`** (compile `mode: 3`) — uniform decode uses the **FULL** CUDA graph (same

@@ -64,9 +64,11 @@ Maintainer helper for gfx1030 / ROCm 7.14: `scripts/build-rdna2-rocm.sh` (defaul
 [`stew675/llama-cpp-rdna-boosts`](https://github.com/stew675/llama-cpp-rdna-boosts):
 upstream llama.cpp plus a linear patch series (weekly rebase), not a long-lived
 divergent fork. The project README marks **gfx1030 as best-effort**; RDNA3 /
-RDNA3.5 / RDNA4 are the supported arches. That is **not** a replacement for
-`edwinbrowwn/llama.cpp-rdna2` on V620. **Needs verify** if you try it on
-gfx1030 — [resources](../meta/resources.md).
+RDNA3.5 / RDNA4 are the supported arches. `#llamacpp` (3 Dec): one **2× W6800 Pro**
+host found the series **unstable** without extra config — Flash-Next was **slower
+than vanilla** llama.cpp; Qwen 27B was only a little faster. That is **not** a
+replacement for `edwinbrowwn/llama.cpp-rdna2` on V620. **Needs verify** if you try
+it on gfx1030 — [resources](../meta/resources.md).
 
 ## Next steps
 
