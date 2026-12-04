@@ -1,6 +1,10 @@
 # Power Tuning (120 W floor)
 
-The **Radeon PRO V620** (gfx1030) ships with its power limit floor **locked to 250 W** in the VBIOS.
+This page answers how to let a V620 accept a power cap below the VBIOS 250 W floor, and how the toolbox applies 180 W at boot.
+
+AMD lists the V620 at **300 W** total board power
+([product page](https://www.amd.com/en/products/accelerators/radeon-pro/amd-radeon-pro-v620.html)).
+The toolbox’s 250 W figure is the driver floor, not that board-power number.
 That's wasteful for inference, where the card spends most of its time memory-bound. This page summarizes
 how to unlock a **120 W floor** and apply a **180 W boot cap**, following the
 [`powertuning/`](https://github.com/blivioniag/v620_toolbox/tree/master/powertuning) feature of the
@@ -13,8 +17,7 @@ how to unlock a **120 W floor** and apply a **180 W boot cap**, following the
 
 ## Why it's needed
 
-The V620's VBIOS declares 250 W as its *minimum* power limit, and the `amdgpu` driver trusts that number,
-so any lower cap is rejected:
+On current mainline, `sienna_cichlid_init_ppt_limits()` sets min = max = the pptable default when OverDrive power range is absent (`od_percent_lower` stays 0). The toolbox calls that advertised floor **250 W**. This wiki has no stock-card `power1_cap_min` log of its own. A lower cap is rejected until the patch lands:
 
 ```bash
 echo 180000000 | sudo tee /sys/class/hwmon/hwmonX/power1_cap
@@ -25,7 +28,7 @@ Identify which stock image you have with `rocm-smi --showvbios` —
 [hardware](../setup/hardware.md#v620-vbios). April **500** vs June **600** share the same
 perf tables; do not flash between them for clocks or power.
 
-The SMU firmware actually accepts values down to 120 W — only the **kernel** is in the way.
+The toolbox patch reports a 120 W minimum. That floor is what the toolbox validated on Fedora 43 (kernels 6.17.6 and 7.1.7) and Ubuntu 26.04 (`7.0.0-30-generic`). This page has no SMU firmware source for the 120 W number. The kernel is what rejects a lower cap before the patch.
 
 `#general` (17 Oct 2026): that “Invalid argument” story is **not** universal. A **Debian 12.12 /
 kernel 6.1** host accepted `echo 180000000` to `power1_cap` **without** the toolbox patch
@@ -43,14 +46,19 @@ unlock is still this page’s toolbox path.
 
 ## The fix
 
-A tiny patch to `sienna_cichlid_get_power_limit()` in
-`drivers/gpu/drm/amd/pm/swsmu/smu11/sienna_cichlid_ppt.c` clamps the reported minimum to 120 W — but only
+Current mainline sets the Sienna Cichlid PPT range in `sienna_cichlid_init_ppt_limits()` in
+`drivers/gpu/drm/amd/pm/swsmu/smu11/sienna_cichlid_ppt.c`. That function replaced
+`sienna_cichlid_get_power_limit()` in
+[`6c9e0328`](https://github.com/torvalds/linux/commit/6c9e0328d1dee58cd2ebbcc34b43eefc342d6d62)
+(`drm/amd/pm: refactor PPT limits by controller and power source`). The minimum is
+`default_limit * (100 - od_percent_lower) / 100`.
+
+The toolbox patch still names the old function. On a tree that has the refactor, the 120 W clamp belongs in `sienna_cichlid_init_ppt_limits()`, and only
 when the GPU matches the **V620 reference board** by PCI identity:
 
 - PCI device `1002:73a1`, subsystem `1002:0e34`
 
-It does **not** touch the VBIOS, `pp_table`, or `pp_features`, and works on any kernel ≥ 5.15 with any
-number of V620s in the host. The canonical patch is
+It does **not** touch the VBIOS, `pp_table`, or `pp_features`. The published patch still names `sienna_cichlid_get_power_limit()` and was validated on kernels **6.17.6**, **7.1.7**, and Ubuntu **7.0.0-30**. It is not “any kernel ≥ 5.15”: current mainline uses `sienna_cichlid_init_ppt_limits()` instead. The canonical patch is
 [`patches/v620-powercap-min-120W.patch`](https://github.com/blivioniag/v620_toolbox/blob/master/powertuning/patches/v620-powercap-min-120W.patch)
 (portable across pre-7 and post-7 kernels via `noinline`).
 
@@ -62,8 +70,7 @@ number of V620s in the host. The canonical patch is
 +			sienna_cichlid_v620_min_powercap_fix(smu, min_power_limit);
 ```
 
-> **Other gfx1030 boards** (RX 6900 XT / 6800 use device `0x73bf`) have different PCI IDs. To power-tune
-> those, change the identity match in the patch accordingly.
+> **Other gfx1030 boards** use different device IDs ([pci.ids](https://pci-ids.ucw.cz/read/PC/1002)): `0x73bf` RX 6800 / 6800 XT / 6900 XT, `0x73af` RX 6900 XT, `0x73a5` RX 6950 XT, `0x73a3` PRO W6800. Change the identity match before using the patch on those cards.
 
 ## Platform paths
 
@@ -128,36 +135,20 @@ cat /sys/class/hwmon/hwmon*/power1_cap_min
 sudo ./powertuning/scripts/v620-verify.sh
 ```
 
-`v620-verify.sh` confirms both the `V620 powerfix` dmesg marker and `power1_cap_min=120000000`.
-After the override, idle around **~7 W per card** has been reported (Fedora 44, 4× V620). If idle
-is still ~50 W, the floor/cap path is not active — re-run verify.
+`v620-verify.sh` checks two things separately: at least one `V620 powerfix` dmesg line per V620, and `power1_cap_min=120000000` (120 W in µW) on each card. A non-zero exit means one of those checks failed. If the kernel log has rolled the notice off, read `power1_cap_min` itself. The floor is inactive only when that file is not `120000000`. Chat idle-watt figures (~7 W, ~50 W) had no receipt.
 
 ### Token cost vs stock 250 W
 
-`#llamacpp`: at the **stock 250 W** floor, V620 inference can look ~15% more expensive per token than a
-high-end Nvidia reference; with a **180 W** cap after the floor unlock, the same report called V620
-**~20% cheaper** per token, with falloff "undetectable" down to ~200 W and only small percentages below
-that. Cap at **160 / 140 W** mainly for PSU headroom, not because 180 W is slow. `#general` (Sep 2026)
-similarly calls **~120–170 W** the practical sweet spot — little gained above that for the extra watts.
+The toolbox’s supported point is the **120 W floor** and the **180 W** boot cap (`v620-powercap.service` runs `v620-cap-apply.sh 180`). Chat comparisons versus an Nvidia card, and chat tok/s at 125–300 W, named no receipt. They are not repeated. Cap lower than 180 W for PSU headroom, not because this page measured a speed cliff.
 
-`#vllm-rdna` (18 Nov): on one **4× V620** MoE **TP4** host, **decode did not scale with the
-power cap**. Concurrency-1 decode sat at **~30–42 W** and stayed flat (**median ~131 tok/s**)
-from **125 W** upward. Prefill did: **~1724 → ~2495** tok/s from the floor to **250 W**
-(independent pass **~1681 → ~2510**). tok/s per watt peaked at the **120 W** floor. Community
-follow-up: **250 → 300 W** can add ~**10%** prefill only when the kernel is well optimized.
-Matches the **120–170 W** sweet-spot advice for decode-heavy work. **Needs verify.**
-
-Undervolt experiments exist; community: about **−25 mV** was stable for one host, while more aggressive
-settings started emitting **random tokens**. `#vllm-rdna` (27 Oct): looping **`!!!!`** tokens
-reproduced on one host with **undervolt larger than ~20 mV** or **core above ~2479 MHz**.
-Other community clocks that did **not** show that loop: **2350 MHz** core / **1050 MHz**
-memory at stock **250 W**, and **2400 / 1075 MHz** at **160 W**. Treat UV / high-core as
-optional and A/B carefully — [token loops](../troubleshooting/vllm.md#repeating-exclamation-tokens).
+Undervolt and core-clock experiments have been tied to garbage or looping tokens in chat, with no log named here. Leave clocks stock unless you are A/B-ing — [token loops](../troubleshooting/vllm.md#repeating-exclamation-tokens).
 
 ## Slot power and PSU transients
 
-Unlike many gaming cards, a **V620 can reach TDP from the PCIe slot** once it has enumerated.
-That makes the **+12 V rail** and slot power delivery more sensitive than a 3080-class swap-in.
+AMD lists the V620 at **300 W** total board power, with **two 8-pin** connectors, on a PCIe 4.0 x16 card
+([product page](https://www.amd.com/en/products/accelerators/radeon-pro/amd-radeon-pro-v620.html)).
+A PCIe x16 slot supplies at most **75 W** (66 W of that on +12 V at 5.5 A). The card does not reach 300 W from the slot.
+The two 8-pin aux cables carry the rest. Missing aux power is a separate miss from the slot limit.
 **Enumeration is separate:** `#general` (29 Oct): cards with only **one** 6+2 / 8-pin aux
 cable plugged can light LEDs and still **never appear in the OS**. Community: **dual 8-pin**
 (a single 8-pin from the PSU can Y-split) **and** slot power. Missing aux connectors is a
@@ -221,9 +212,7 @@ default.
 
 `#vllm-rdna` / `#general` (7–8 Nov): two dual-PLX **8×** hosts then stayed up
 on **vLLM TP=8** and **TP=4,PP=2** after dropping to **~120 W** and **~1900 MHz**
-core (one host had been crashing with last logs at **~950–970 W** wall). Decode
-barely moved (community ~**900** tok/s prefill / ~**100** t/s decode under that
-cap — **Needs verify**, not a tok/s recipe). A **4×** host at **250 W**, no
+core (one host had been crashing with last logs at **~950–970 W** wall). The tok/s quoted under that cap had no receipt. A **4×** host at **250 W**, no
 undervolt, **2300 MHz** core / **1000 MHz** memory, still saw **~1250–1460 W**
 wall for four cards + PLX + fans. Size 8× for **transients**, not the 4× average.
 `#general` (9 Nov): one **8×** host’s **2100 MHz** burn passed after moving a
@@ -254,7 +243,7 @@ core pstate, and a hard **250 W** power cap.
 |---|---|---|
 | **`v620_toolbox` power floor** (this page) | Kernel reports `power1_cap_min` **120 W**; boot-cap ~**180 W** | Baremetal or guest efficiency — lower watts for inference |
 | **Soft unlock** (`amd-v620-soft-unlock`) | 4-byte PowerPlay OD **capability** patch via QEMU `romfile=` — no flash, **keeps 72 CUs** | VM passthrough: expose OD clocks (core / VRAM) and power range **~232–275 W** |
-| **W6800 VBIOS flash** | Permanent signed cross-flash | **Avoid** — drops V620 CUs (**72 → 54**). See [hardware](../setup/hardware.md) |
+| **W6800 VBIOS flash** | Permanent signed cross-flash | **Avoid.** [Hardware](../setup/hardware.md) lists the W6800 at **60** CUs. A reported V620 flash result is **72 → 54** active CUs, which is not the W6800’s own count. |
 
 How soft unlock works (summary — follow the upstream README):
 

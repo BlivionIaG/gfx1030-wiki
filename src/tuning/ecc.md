@@ -1,24 +1,17 @@
 # Disabling ECC (Pro VRAM)
 
-> **WIP:** Procedure is documented for **Radeon PRO W6800** in
-> [lunnova's guide](https://lunnova.dev/articles/amdgpu-disabling-ecc/). `#vllm-rdna` and `#general`
-> report the same ECC-on-by-default behavior on **V620**. Treat the two-reboot kernel-param path as
-> **community** until you confirm `rocm-smi` on your own cards. See
-> [Verification status](../reference/verification.md).
+This page answers how to turn off on-board ECC on a Pro Navi 21 card so `rocm-smi` shows the full 32 GB.
 
-Workstation/data-center Navi 21 cards (**PRO V620**, **PRO W6800**) ship with **on-board ECC** enabled.
-That costs about **7% of VRAM** (~2 GB on a 32 GB card). Consumer RX 6800 / 6900 cards have **no ECC**
-and already show the full 16 GB.
+The procedure is from [lunnova's W6800 guide](https://lunnova.dev/articles/amdgpu-disabling-ecc/) (updated 2024-09-10): `amdgpu.ras_enable=0` and two reboots. Lunnova’s numbers are **30700 MiB → 32768 MiB**. That is **2068 / 32768 ≈ 6.3%**, which the article calls about 7%. Lunnova tested W6800 on 1–2 cards, not a V620. Treat the same steps on a V620 as something you confirm with `rocm-smi` on your card.
+
+Lunnova’s article is the W6800 measurement: on-board ECC on, about **7%** of VRAM. Consumer RX 6800 / 6900 cards have **no ECC**. A V620 is the same Navi 21 generation; this wiki has not repeated a V620 `rocm-smi` log, so confirm the before/after totals on your card.
 
 | ECC | Typical `rocm-smi` VRAM (32 GB Pro card) |
 |---|---|
 | **On** (factory default) | ~30 700 MiB (~30 GB) |
 | **Off** | ~32 768 MiB (full 32 GB) |
 
-`#vllm-rdna` (pinned): extra **~2 GB per GPU** if you disable it. Some members keep ECC on for bit-flip
-protection; others disable it for long-context KV cache. `#strata` (7 Nov): that extra VRAM
-also held **more MoE experts resident** on one V620 host (community decode bump — **Needs
-verify**, not a tok/s recipe). Still **memtest first** — the next paragraph.
+That is about **2 GB** on a 32 GB card (lunnova’s W6800 numbers). Some people keep ECC on for bit-flip protection. A chat note that the extra VRAM held more MoE experts had no receipt and is not a speed recipe. Stress-test VRAM before you turn ECC off.
 
 `#general` (Sep 23): **stress-test VRAM before turning ECC off.** One returned V620 only showed a
 **single correctable ECC error** in `dmesg`; a Vulkan memtest-class load produced **many** errors in
@@ -35,12 +28,15 @@ passed. Leave ECC **on** when `dmesg` reports errors even if a short 27B smoke l
 
 ```bash
 sudo dmesg | grep -i ecc
-# "MEM ECC is active" / "GECC is enabled"  → ECC is on
-# "MEM ECC is not presented"               → consumer card / no ECC
+# "GECC is enabled"            → ECC is on
+# "GECC is disabled"           → ECC is off (this is the line that matters)
+# "MEM ECC is not presented"   → consumer card / no ECC
 
 rocm-smi --showmeminfo vram
-# ~30.7 GB total on a 32 GB Pro card → ECC is eating the rest
+# lunnova, W6800: ~30700 MiB with ECC on, ~32768 MiB with ECC off
 ```
+
+Lunnova’s second-boot log still contains `MEM ECC is active` **and** `GECC is disabled`, with full VRAM. Do not treat `MEM ECC is active` alone as “ECC is still on” after the second reboot.
 
 ## Linux: `amdgpu.ras_enable=0` (two reboots)
 

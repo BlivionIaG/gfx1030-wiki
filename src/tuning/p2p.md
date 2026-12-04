@@ -1,7 +1,8 @@
 # Multi-GPU PCIe P2P
 
-For multi-card V620 rigs, enabling **GPU↔GPU PCIe Peer-to-Peer (P2P)** lets the GPUs DMA directly to each
-other's VRAM instead of bouncing through system memory — important for tensor/pipeline parallel serving.
+This page answers how the toolbox checks GPU-to-GPU PCIe peer access on V620s, and which bandwidth or tok/s stories are not measurements.
+
+For multi-card V620 rigs, **GPU↔GPU PCIe peer-to-peer (P2P)** lets the GPUs DMA to each other's VRAM instead of bouncing through system memory. Tensor and pipeline parallel need that path when the topology actually has it.
 This page summarizes the
 [`pcie_p2p/`](https://github.com/blivioniag/v620_toolbox/tree/master/pcie_p2p) feature of the
 [`v620_toolbox`](https://github.com/blivioniag/v620_toolbox) repo.
@@ -40,8 +41,8 @@ host trying P2P. BIOS knobs they used match the usual list: **CSM off**, **Above
 
 | Kernel / ROCm | What they saw |
 |---|---|
-| Ubuntu **6.8.0-147** + ROCm **10.1.0** | All **12** GPU↔GPU read/write tests **passed**. After **DeepSeek V4.1** loaded, vLLM workers hit `hipIpcOpenMemHandle: invalid device pointer`. |
-| **7.0.0-42** + ROCm **10** | PCIe **BadTLP** even with P2P **off**. A 4 MiB all-reduce went from ~**3 ms** on 6.8 to ~**884 ms**. About **30 s** after enabling P2P the box **hard-hung** (power cycle). |
+| Ubuntu **6.8.0-147** + ROCm **10.1.0** | Chat: topology tests passed, then `hipIpcOpenMemHandle: invalid device pointer` after a DeepSeek V4.1 load. No log file named. |
+| **7.0.0-42** + ROCm **10** | Chat: PCIe **BadTLP** and a hard hang after P2P was enabled. The millisecond figures had no receipt and are not repeated. |
 
 That is the same **7.0-class gap** as the table above — do **not** treat 7.0.0-42
 as the Post-7 path. The wiki-validated Post-7 kernel is **≥7.1** (7.1.7 on the
@@ -55,14 +56,9 @@ on **different PCIe root complexes** with no board switch (CPU GPP bridges).
 Community follow-up on that host (after discarding an earlier agent-generated
 dump):
 
-| Path | ~256 MB copy (community) |
-|---|---|
-| Same root complex (one pair) | ~**25.5 GB/s** reads **and** writes |
-| Cross-root **writes** | still ~**25.5 GB/s** |
-| Cross-root **reads** | ~**7.5 GB/s** |
+One host reported same-root copies fast in both directions, cross-root writes still fast, and cross-root **reads** much slower. The GB/s figures had no receipt and are not repeated.
 
-Treat that as **Community / Needs verify** — the host was still A/B'ing a
-push-based all-reduce for the slow **read** path. Do **not** paste PCI BDFs.
+Treat that as a single-host note. Do **not** paste PCI BDFs.
 If you want the fast pair for a 2-rank P2P path, put those two ranks on the
 same root complex; otherwise assume cross-root **remote reads** are the tax.
 `numa_node=-1` on the GPUs is **normal** on this board.
@@ -72,10 +68,10 @@ same root complex; otherwise assume cross-root **remote reads** are the tax.
 - **AMD CPU** — the KFD P2P path is **wiki-validated** on AMD (EPYC 7452). Intel Ice Lake can
   enumerate P2P (community) but often does **not** speed up inference — see below.
 - **≥ 2 Radeon PRO V620** for a meaningful P2P topology (bench validated on 4).
-- **No pre-gfx1030 AMD GPU installed alongside the V620.** ROCm 7.x dropped support for older ASIC
-  families (gfx8xx Polaris, gfx900 Vega, …). If any pre-gfx1030 AMD GPU is present at boot, KFD
-  registration fails and `rocminfo` bails with `Failed to map remapped mmio page on gpu_mem 0`. This
-  only matters if your host actually has older AMD cards — remove them first.
+- **ROCm 7.14 still supports some GPUs older than gfx1030.** The
+  [7.14 compatibility matrix](https://rocm.docs.amd.com/en/docs-7.14.0/compatibility/compatibility-matrix.html)
+  lists **gfx908** (Instinct MI100) and **gfx90a** (MI210 / MI250 / MI250X) next to gfx1030.
+  A pre-gfx1030 card on that matrix does not by itself make KFD fail.
 
 Identify your V620 reference boards:
 
@@ -84,8 +80,7 @@ lspci -nn | grep '1002:73a1'    # one line per V620, subsystem 1002:0e34
 ```
 
 The full 4-tuple `1002:73a1:1002:0e34` uniquely identifies the V620 reference board and is what the
-toolbox scripts match on. Other gfx1030 boards (RX 6900 XT / 6800) use device `0x73bf` and different
-subsystem IDs — they'd need the identity match adjusted.
+toolbox scripts match on. Other Navi 21 device IDs ([pci.ids](https://pci-ids.ucw.cz/read/PC/1002)): `0x73bf` RX 6800 / 6800 XT / 6900 XT, `0x73af` RX 6900 XT, `0x73a5` RX 6950 XT, `0x73a3` PRO W6800. Those need a different identity match.
 
 ## Readiness & verification
 
@@ -112,6 +107,8 @@ knowledge base
 [`powertuning/docs/AMD_P2P.md`](https://github.com/blivioniag/v620_toolbox/blob/master/powertuning/docs/AMD_P2P.md).
 
 ## ACS is several bits, not one switch {#acs-bits}
+
+Bit names and the control word at offset `0x06` match [`include/uapi/linux/pci_regs.h`](https://github.com/torvalds/linux/blob/6c9e0328d1dee58cd2ebbcc34b43eefc342d6d62/include/uapi/linux/pci_regs.h) (`PCI_ACS_CTRL`, `PCI_ACS_SV` 0x1, `PCI_ACS_TB` 0x2, `PCI_ACS_RR` 0x4, `PCI_ACS_CR` 0x8, `PCI_ACS_UF` 0x10, `PCI_ACS_EC` 0x20, `PCI_ACS_DT` 0x40). `0x0019` is SV + CR + UF. Relaxed Ordering is `PCI_EXP_DEVCTL_RELAX_EN` (0x0010) in Device Control, not an ACS bit.
 
 Wiki and toolbox prose still say **“ACS off”**. `#general` (25 Oct 2026): that is **not** a
 single enable bit. PCIe **Access Control Services** is a per-port control word (`ACSCtl`).
@@ -169,12 +166,9 @@ VM**. Do not assume SR-IOV is required for guest P2P. Still A/B
 `amd-smi topology` + a TP serve. **Needs verify.**
 
 `#vllm-rdna` (2 Dec): a **CPU upgrade** that **reset BIOS** left **SR-IOV** and
-**ACS** on. Peer traffic then hairpinned through the CPU; Flash-Next TP=4
-prefill looked ~**2000** tok/s @ 16k vs ~**3500** expected on that host until
-the knobs were put back. After the fix they reported ~**3000** tok/s TP=4
-(still short of a ~4200 target). Re-check ACS / SR-IOV after any CMOS, BIOS,
+**ACS** on, and peer traffic hairpinned through the CPU. The tok/s quoted for before and after had no receipt. Re-check ACS / SR-IOV after any CMOS, BIOS,
 or CPU swap — same class of reset as
-[lost BIOS settings](../setup/host-firmware.md). **Community / Needs verify.**
+[lost BIOS settings](../setup/host-firmware.md).
 Do not treat an agent RCCL dump as the diagnosis until those bits are
 confirmed.
 
@@ -186,7 +180,7 @@ confirmed.
 | Host | What people report |
 |---|---|
 | **EPYC (multi-CCD / multi-die)** | P2P is the case that usually **wins** — cards skip Infinity Fabric / cross-die hops. This is the wiki-validated toolbox path. |
-| **Intel Ice Lake (monolithic die)** | P2P can enumerate (`io=1 p2p=3` on all four V620s) and still do **nothing** — or **regress ~4%** — on both llama.cpp (Qwen3.8-27B Q8) and vLLM. Cards already share one CPU PCIe root; GPU↔GPU DMA is not cheaper than going through the CPU. |
+| **Intel Ice Lake (monolithic die)** | P2P can enumerate and still not speed inference. Cards already share one CPU PCIe root. A “~4% regression” figure had no receipt. |
 | **Desktop Ryzen (e.g. 3950X)** | P2P **tanked** when cards trained at gen3 x4. Turn it back off. |
 | **Chipset / southbridge slot** | P2P is **worse** if one card is on the chipset rather than CPU root ports. |
 | **vLLM on RDNA2** | Kernel P2P alone is **not enough**. Fork author: vLLM still needs an RDNA-side patch (these cards are not CDNA). Treat "P2P works in `amd-smi`" as a prerequisite, not a finished vLLM speedup. |
@@ -198,8 +192,7 @@ export NCCL_P2P_DISABLE=1          # llama.cpp / RCCL tensor parallel
 ```
 
 On the RDNA2 fork, the README also documents a flag to disable P2P all-reduce fusion
-(`GGML_HIP_GFX1030_P2P_ALLREDUCE=off`). Verified ~25 GB/s P2P between V620 pairs does not guarantee
-faster token generation if links are narrow or the host is a single monolithic PCIe root.
+(`GGML_HIP_GFX1030_P2P_ALLREDUCE=off`). A chat “~25 GB/s” figure had no receipt. Link width and a single PCIe root can still make peer DMA no faster than the CPU path.
 
 ### Intel: do not disable IOMMU to "help" P2P
 
@@ -251,7 +244,7 @@ until both were restored. Do not disable VT-d to “help” inference, and re-se
   [IOMMU drop](../troubleshooting/general.md#iommu-psu-group-drop).
 - `#vllm-rdna` (7 Nov): on a dual-**PEX88096** **TP=8** host, switch
   **register counters** did **not** show the inter-switch link saturating
-  (single-digit GB/s in steady traffic; short bursts at launch with LMCache).
+  in the note that was posted. The GB/s figure had no receipt.
   Treat remaining TP8 pain as **latency / DMA**, not “the x16 uplink is
   full.” **Needs verify.** `#other` (5 Nov): P2P **config** on those boards
   was the **same** as a no-switch host — the switch does not replace the
@@ -270,8 +263,7 @@ until both were restored. Do not disable VT-d to “help” inference, and re-se
   **Supermicro H12D** POST loop): [Host firmware](../setup/host-firmware.md).
 - **External PCIe expansion** (`#general`, Sep 2026 — e.g. Cubix Xpander–class enclosures): each
   group of cards may get full-width slots **behind the switch**, while only **one x16** (often
-  **PCIe 3.0**) returns to the host. Community: 8× GPU on that pattern was fine at low context but
-  fell to **~3 t/s** around 50–60k context. Prefer **4 GPUs on one switch** + P2P / TP inside the
+  **PCIe 3.0**) returns to the host. A chat “~3 t/s at long context” figure had no receipt. Prefer **4 GPUs on one switch** + P2P / TP inside the
   switch over stretching TP across a narrow host uplink.
 
 ## Host topology
@@ -286,7 +278,7 @@ Community reports, not wiki-benched:
 | **PCIe 3.0 x4** | Throughput often **stops scaling at 3 cards** and can regress at 4. |
 | **PLX / PCIe switch / Xpander** | See [PLX / PCIe switches](#plx--pcie-switches). |
 | **Dual-socket (NUMA)** | TP across sockets can **halve prefill**. Bind workers to the NUMA node of their GPUs. P2P is typically **per socket**. vLLM with NUMA-aware TP workers is less painful than llama.cpp crossing UPI/Infinity Fabric. |
-| **Rome 1P (e.g. EPYC 7402 / ROMED8-2T)** | `#motherboard` (1 Dec): 4× V620 can land on **several PCIe root complexes** even with one socket. Same-RC ~**25.5 GB/s** both ways; cross-root **reads** ~**7.5 GB/s**, **writes** still ~**25.5 GB/s**. **Needs verify**. [ROMED8](#romed8-ubuntu). |
+| **Rome 1P (e.g. EPYC 7402 / ROMED8-2T)** | `#motherboard` (1 Dec): 4× V620 can land on **several PCIe root complexes** even with one socket. One host said cross-root **reads** were the slow direction. No receipt for the GB/s. [ROMED8](#romed8-ubuntu). |
 | **Odd GPU counts (TP3)** | llama.cpp tensor-split on **3** cards has caused driver crashes; prefer 2 or 4 when you can. |
 
 ### Layer split vs tensor split (quick)
