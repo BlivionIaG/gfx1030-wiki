@@ -1,15 +1,15 @@
 # RDNA2 fork — Overview
 
-> **WIP:** See [Verification status](../reference/verification.md#llama-cpp-rdna2).
+This page answers what [`edwinbrowwn/llama.cpp-rdna2`](https://github.com/edwinbrowwn/llama.cpp-rdna2) adds for gfx1030 and how to build it.
+
+> See [Verification status](../reference/verification.md#llama-cpp-rdna2).
 
 [`edwinbrowwn/llama.cpp-rdna2`](https://github.com/edwinbrowwn/llama.cpp-rdna2) is a community fork of
 [llama.cpp](https://github.com/ggml-org/llama.cpp) with RDNA2-specific optimization work, developed on
 **ROCm 7.14 / Ubuntu Server 26** and validated primarily on **four Radeon PRO V620 (`gfx1030`)** GPUs.
 The focus is **tensor parallel (TP)** and **MMQ/MMVQ** (quantized matmul) kernels.
 
-> Actively evolving and experimental. Treat throughput claims as needing your own matched before/after
-> runs. See [Benchmarks](rdna2-benchmarks.md). `#llamacpp` (Sep 2026): **RDNA3 (`gfx11xx`) support**
-> is landing on the fork soon — this wiki still focuses on `gfx1030` / V620 until that path is documented.
+> Throughput claims need your own run. See [Benchmarks](rdna2-benchmarks.md). The fork README already documents a separate **RDNA3 / gfx1100** path (`scripts/build-rdna3-portable.sh`, `GGML_HIP_RDNA3_AUTO=1`). This wiki stays on gfx1030 / V620. Do not set `HSA_OVERRIDE_GFX_VERSION=10.3.0` on native gfx1100; the README says that override is never used there.
 
 ## What it does
 
@@ -23,8 +23,7 @@ topologies fall back to stock llama.cpp. Headline areas:
 
 ### Optimization highlights (author-reported)
 
-- **RCCL tensor-parallel all-reduce** — `GGML_CUDA_ALLREDUCE=nccl`; reported **+10% tgen / +20% prefill**
-  on Qwen 122B.
+- **RCCL tensor-parallel all-reduce** — `scripts/build-rdna2-rocm.sh` prints `GGML_CUDA_ALLREDUCE=nccl` after a successful build. The README’s RDNA2 auto profile turns the qualified P2P/RCCL policy on without a tok/s claim. Old “+10% / +20%” figures had no receipt.
 - **DFlash2** speculative decoding with ngram helpers — see [Speculative decoding](rdna2-speculative.md).
 - **RCCL autotuner**, parallel multi-GPU weight uploads, AMD checkpoint backports for Qwen.
 

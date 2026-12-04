@@ -1,5 +1,7 @@
 # RDNA2 fork — Serving
 
+This page answers which environment and `llama-server` flags the RDNA2 fork README uses on gfx1030.
+
 ## Recommended env stack {#recommended-env-stack}
 
 `HSA_OVERRIDE_GFX_VERSION=10.3.0` is **required** for the tested V620/`gfx1030` native profile.
@@ -16,8 +18,7 @@ GGML_TP_SHARDED_OUTPUT=1   # TP2+ only
 ```
 
 - `GGML_HIP_SAFE_STATE_IO=1` — recommended default; mitigates a known ROCm FA crash class.
-- `GGML_CUDA_ALLREDUCE=nccl` — community reports **+10% tgen / +20% prefill** on Qwen 122B when RCCL
-  is healthy.
+- `GGML_CUDA_ALLREDUCE=nccl` — printed by `scripts/build-rdna2-rocm.sh` after the build. No tok/s claim in that script.
 - Optional TP4 mode: `GGML_HIP_GFX1030_P2P_ALLREDUCE=auto-expanded` (topology-gated).
 - If you see `internal AllReduce init failed (n_devices != 2)` or wild PP variance, strip custom
   `GGML_HIP_GFX1030_*` / P2P knobs back to the short stack and re-test on **ROCm 7.2.0 or 7.14.0**
@@ -184,9 +185,7 @@ HIP_VISIBLE_DEVICES=0,1 ./build/bin/llama-server \
   --host 127.0.0.1 --port 8085
 ```
 
-Community snapshot: PP starts around **~800 t/s** and falls to **~650** by ~30k context; decode
-**~35 → ~20 t/s**. The Sep 30 Swift row used **4k/1k** batch and reported **~400 / ~40** — treat
-both as single-host numbers, not a recipe bake-off.
+Tok/s quoted for this line had no receipt. The command is a community starting point, not a measured default.
 
 The RDNA2 fork's recent HIP/RCCL work is validated primarily against **ROCm 7.14** (`#llamacpp`,
 Sep 2026). Mid-7.2.x (e.g. 7.2.4) is not a confident target — upgrade or pin per
@@ -196,16 +195,9 @@ Sep 2026). Mid-7.2.x (e.g. 7.2.4) is not a confident target — upgrade or pin p
 
 `#llamacpp` (Sep 2026), **1× V620**, RDNA2 fork, short env stack — treat as single-host snapshots:
 
-| Quant | Decode (community) | Notes |
-|---|---|---|
-| **Q4_0** | ~39–49 t/s | Fastest native MMVQ path on the fork |
-| **Q5_K_XL** | ~24 t/s | Slower unpack path |
-| **Q8_0** | often ≥ Q5 | Less unpacking/shuffling; needs the VRAM (easier on TP2+) |
-| **MXFP4** (~14.5 GB) | ≈ Q4_0 (slightly slower in one report) | Fits 1× 32 GB with reduced context |
+The README marks **Q4_0 DOT8 MMVQ** and **MXFP4/NVFP4** as automatic for qualified shapes. Chat decode rates for Q4_0 / Q5_K_XL / Q8_0 on 1× V620 had no receipt and are not listed. Q8_0 needs more VRAM than Q4_0. A/B on your card.
 
-On **4× V620**, long-context MTP benches (community suite) saw decode hold ~60–65 t/s at 32k on coding
-prompts but drop harder by 64k — ngram / sidecar MTP work aims to lift acceptance; A/B with
-[`llm-context-bench`](https://github.com/GeorgeMA-Strong/llm-context-bench).
+Long-context sweeps: [`llm-context-bench`](https://github.com/GeorgeMA-Strong/llm-context-bench).
 
 ### Idle power with embedded servers
 
@@ -215,9 +207,7 @@ needed if you care about power.
 
 ### Concurrent slots / multi-agent (V620) {#concurrent-slots}
 
-`#llamacpp` (Sep 2026): on V620 (no matrix cores), **`--parallel` > 1** can crush per-stream decode —
-community report of **~35–50 t/s → ~5–9 t/s** when two generations overlap, and prefill of a second
-request can stall the first. Prefer **one stream per process** and scale out with separate instances
+On V620 (no matrix cores), **`--parallel` > 1** shares one decode step across streams. A chat report of a large per-stream drop had no receipt, so no tok/s are listed. Prefer **one stream per process** and scale out with separate instances
 (different GPUs / aliases) if you need multi-agent throughput. KV-aware load balancers (e.g.
 [paddler](https://github.com/intentee/paddler)) and shared KV layers ([LMCache](https://github.com/LMCache/LMCache)
 on the vLLM side) are discussed in `#llamacpp` / `#lmcache` but are not wiki-validated recipes yet.
@@ -225,8 +215,8 @@ on the vLLM side) are discussed in `#llamacpp` / `#lmcache` but are not wiki-val
 ### Faster GGUF loads (upstream WIP)
 
 Community (`#vllm-rdna` / `#llamacpp`, Sep 2026): upstream
-[llama.cpp PR #22466](https://github.com/ggml-org/llama.cpp/pull/22466) (async pinned upload for
-`-sm tensor` loads) dropped a **122B-Q4** load from **>2 min to <35 s** on one host. Watch that PR /
+[llama.cpp PR #22466](https://github.com/ggml-org/llama.cpp/pull/22466) is an async pinned upload for
+`-sm tensor` loads. A chat “>2 min to <35 s” figure had no receipt. Watch that PR /
 fork merges if cold-start time matters.
 
 ## Notable limits
@@ -239,8 +229,7 @@ fork merges if cold-start time matters.
 - **KV checkpoints** crash on tensor split — use `--ctx-checkpoints 0`.
 - `GGML_TP_SHARDED_OUTPUT` and `GGML_TP_VOCAB_SHARDED_OUTPUT` are incompatible modes.
 - **Tensor-split prefill spikes current** — layer split can look fine while TP shuts the PSU off at
-  prefill start (transient on the +12 V rail, classic with old miner PSUs). Try **160 W** (~2–4%
-  slower) or **140 W** (~8–10% slower vs unlocked) before blaming the fork. See
+  prefill start. Try a lower cap (**160 W** or **140 W**) before blaming the fork. The old “2–4% / 8–10% slower” figures had no receipt. See
   [Power Tuning](../tuning/power.md).
 - **TP3** (three cards) has caused driver crashes; stick to 2 or 4 when possible. On boards with
   **three** full CPU x16 slots, community still prefers trying **tensor split** first if the links

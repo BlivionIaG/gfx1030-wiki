@@ -1,5 +1,7 @@
 # RDNA2 fork — Speculative decoding
 
+This page answers how the RDNA2 fork turns on MTP and DFlash sidecars, and which Flash-Next GGUF lines are community recipes rather than measured defaults.
+
 > **WIP:** Community-tested configs. See [Verification status](../reference/verification.md#llama-cpp-rdna2).
 
 ## DFlash / MTP basics
@@ -59,11 +61,8 @@ Community benches (4× V620, layer vs tensor split) show Flash-Next **layer-spli
 deferred dedicated Flash-Next work until upstream settles — expect **experimental** support via
 upstream merges only, not a polished gfx1030 profile.
 
-`#llamacpp` / forum (Sep 2026): Flash-Next on llama.cpp often lands around **~15–30 t/s** on multi-V620
-hosts and is widely called out as weaker than the
-[vLLM Flash-Next recipe](../vllm/flash-next.md#qwen38-flash-next-on-vllm) (**~60–100+ t/s** decode class
-after the Sep prefill campaign). Prefer stable Qwen3.8-27B / MoE recipes for production TP on llama.cpp;
-use vLLM for Flash-Next until upstream/fork gaps close.
+Flash-Next on llama.cpp is the offload / GGUF path. Resident 4× serving is the vLLM recipe
+[Flash-Next](../vllm/flash-next.md#qwen38-flash-next-on-vllm). Chat tok/s comparing the two had no receipt and are not repeated.
 
 **MTP load:** `#llamacpp` / `#general` (Sep 16–18): **Unsloth Studio** and some **RDNA2 forks**
 often **refused Flash-Next MTP** until you built a tree with the **upstream MTP PR**, or used
@@ -81,26 +80,16 @@ multi-GPU). **3× V620 + 32 GB host RAM** was not enough; community later loaded
 about **64 GB** host RAM (SSD offload untested). **4× + 128 GB** with Q4 weights / Q8 KV / Q8 MTP
 is the class that got a larger server up.
 
-`#llamacpp` (Sep 10–11 2026) community snapshots — still **not** a polished gfx1030 profile:
+Chat snapshots from Sep–Oct 2026 (LocalAI, APEX, IQ4_XS, Swift, 3× and 4×) quoted prefill and decode tok/s with no named log. Those numbers are removed. The packs people named are still useful as pointers, not as a leaderboard:
 
-| Setup | Quant / backend | Prefill | Decode | Notes |
-|---|---|---|---|---|
-| **2× V620**, LocalAI `rocm-llama-cpp-development` | Qwen3.8 Flash-Next **Q4** | low | **~6 t/s** | n-gram offloaded to NVMe; 64 GB host RAM |
-| **2× V620**, 64 GB VRAM | [`mudler/Qwen3.8-Flash-Next-APEX-GGUF`](https://huggingface.co/mudler/Qwen3.8-Flash-Next-APEX-GGUF) compact (~85 GB GGUF) | **~370+ t/s** | **~26 t/s** | n-gram table on NVMe (no extra host RAM); **156k** KV at **q8** |
-| **2× V620**, layer split + CPU MoE | Flash-Next **UD-IQ4_XS** + F16 mmproj | **~150–200 t/s** | **~25 t/s** | `#vllm-rdna` / `#llamacpp` Sep 14–15 — see recipe below; vLLM not recommended on 2 cards |
-| **2× V620**, official llama.cpp **ROCm** server | Unsloth Flash-Next **UD-IQ3_XXS** + F16 mmproj, n-gram in host RAM | **~530 t/s** (lower `-ub`; **600+** if it fits) | **~30 t/s** empty / **~10 t/s** at **80k+** ctx | `#general` / `#forum` Sep 15 — **stock** ROCm server, not the RDNA2 fork; Vulkan A/B was **~25% slower** |
-| **2× V620**, llama.cpp Flash-Next | UD-IQ4_XS class (layer split) | **~300 t/s** | **~25 t/s** | `#llamacpp` Sep 16 — called **normal** for llama.cpp Flash-Next; drops toward **~200 PP / ~15 t/s** on long agentic ctx |
-| **2× V620**, llama.cpp (no MTP) | [`Navin-Models/Qwen3.8-Flash-Next-Uncensored-AD-4.27-GGUF`](https://huggingface.co/Navin-Models/Qwen3.8-Flash-Next-Uncensored-AD-4.27-GGUF) | **~550 t/s** | **~29–30 t/s** (about **half** on long/heavy) | `#llamacpp` Sep 28–29 — weights minus n-gram in **64 GB** VRAM; **262k** KV at **q8**. MTP headers still failed. Host was PCIe **3.0** / DDR4 (HP Z4 G4 class). Same thread also cited [`ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-Coder-GGUF`](https://huggingface.co/ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-Coder-GGUF) as sitting between Unsloth **Q3_XL** and **Q4_XS** (no tok/s). `#llamacpp` Sep 30: another 2× host used the ISTA-DASLab coder pack and preferred it over **27B Q8** for one coding task (**Needs verify**). LocalAI YAML: [serving](rdna2-serving.md#localai-flash-next-yaml) |
-| **2× V620**, llama.cpp **MTP** | [`ukisai/Swift-1.5-Qwen3.8-Flash-Next-GSQ-RCO-GGUF`](https://huggingface.co/ukisai/Swift-1.5-Qwen3.8-Flash-Next-GSQ-RCO-GGUF) IQ3_xs-class + q4_0 ngrams | **~400 t/s** | **~40 t/s** | `#llamacpp` Sep 30 — **~48 GB** host RAM. `--batch-size 4096 --ubatch-size 1024` helped PP a little. Shorter-reasoning Swift; quality **Needs verify** |
-| **2× V620**, llama.cpp **MTP**, IQ3_XXS | Same Swift GSQ-RCO **IQ3_XXS** + BF16 mmproj + Q4_0 MTP | **~800 → ~650 t/s** at ~30k | **~35 → ~20 t/s** | `#llamacpp` Oct 2 — tensor split `1,1.1`, `-ot 'per_layer_token_embd\\.weight=CPU'`, `--lazy-mode off --load-mode none`, `-c 71680`, `-b 2048 -ub 1024`. Community: **VRAM-bound**. Recipe: [serving](rdna2-serving.md#swift-iq3-xxs-2x) |
-| **3× V620**, llama.cpp + MTP | Flash-Next | — | loaded | `#llamacpp` Sep 17 — **~64 GB** host RAM; 32 GB did not load. SSD offload untested. |
-| **4× V620**, patched llama.cpp MTP | Q4 + Q8 KV + Q8 MTP | **~400 t/s** | **~27–45 t/s** | `#llamacpp` Sep 17 — MTP needed a compiled PR; others call **400 PP low** vs **~700–800 PP** on 2× at low ctx. Layer split can **halve TG**. |
-| **4× V620**, n-gram in host RAM | Flash-Next (non-APEX) | **~200–400 t/s** | **~20–35 t/s** | Context-dependent; PP/tg still below 27B on the same rig |
+Packs named in those threads, without speeds:
 
-**Host RAM for Flash-Next n-gram:** keeping the n-gram table off storage is on the order of
-**~50 GB** of system RAM (community, 4× V620). Budget that on top of OS + any CPU offload — or
-keep the table on fast NVMe and accept the slower path (APEX report: NVMe-resident n-gram was
-fine).
+- 2× layer-split IQ4_XS: [recipe below](#flash-next-2x-iq4).
+- 2× Swift IQ3_XXS + MTP: [serving line](rdna2-serving.md#swift-iq3-xxs-2x).
+- LocalAI YAML: [serving](rdna2-serving.md#localai-flash-next-yaml).
+- Other packs mentioned, not re-benched here: [`mudler/Qwen3.8-Flash-Next-APEX-GGUF`](https://huggingface.co/mudler/Qwen3.8-Flash-Next-APEX-GGUF), [`Navin-Models/Qwen3.8-Flash-Next-Uncensored-AD-4.27-GGUF`](https://huggingface.co/Navin-Models/Qwen3.8-Flash-Next-Uncensored-AD-4.27-GGUF), [`ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-Coder-GGUF`](https://huggingface.co/ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-Coder-GGUF).
+
+N-gram tables are large. The IQ4_XS recipe pins `ple_ngram_embd` to CPU. A size in GB was chat-only and is not repeated.
 
 `#vllm-rdna` (Sep 14): if you **must** CPU/RAM-offload Flash-Next (2× V620, or 4× with a too-small
 KV pool), **llama.cpp is the better offload engine** than Hub / resident vLLM. HEAD after
@@ -133,7 +122,7 @@ ROCBLAS_USE_HIPBLASLT=1 ./build/bin/llama-server \
   --host 0.0.0.0 --port 8081 --jinja --load-mode none
 ```
 
-Community snapshot on that host: **~25 t/s** decode, **~150–200 t/s** prefill. Prefer the
+The tok/s quoted for this host had no receipt. Prefer the
 [RDNA2 fork](rdna2-overview.md) over a random ROCm build. `--load-mode none` avoids
 [DAX mmap](../troubleshooting/llama-cpp.md#dax-backed-mmap-oopses-amdgpu-svm) issues if the GGUF
 sits on a special mount.

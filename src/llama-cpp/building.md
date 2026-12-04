@@ -1,6 +1,8 @@
 # llama.cpp on gfx1030
 
-> **WIP:** Tips marked community-validated in this page come from `#llamacpp` — see
+This page answers how to build stock llama.cpp with HIP or Vulkan on gfx1030.
+
+> The Ubuntu 7.14 flag set matches [`scripts/build-rdna2-rocm.sh`](https://github.com/edwinbrowwn/llama.cpp-rdna2/blob/master/scripts/build-rdna2-rocm.sh) in the RDNA2 fork (default `ROCM_PATH=/opt/rocm/core-7.14`, `TARGET_ARCH=gfx1030`). The Fedora 7.2 block was not re-checked against the current Radeon repo in this pass. See
 > [Verification status](../reference/verification.md#llama-cpp).
 
 [llama.cpp](https://github.com/ggml-org/llama.cpp) is a fast, low-dependency way to run GGUF LLMs on
@@ -72,10 +74,8 @@ HIPCXX="$(hipconfig -l)/clang" HIP_PATH="$(hipconfig -R)" \
 
 ### Ubuntu + ROCm 7.14 (community, Oct 2026) {#ubuntu-rocm-714-stock-hip}
 
-`#llamacpp` (13 Oct) and `#general`: stock `ggml-org/llama.cpp` on **Ubuntu** with **ROCm 7.14**.
-Community: llama.cpp's default HIP cmake flags are **not enough** on gfx1030 — this extra set was
-reported **~3–6%** faster than a default mainline build on **2× V620**. The
-[RDNA2 fork](./rdna2-overview.md) is still faster than even this tuned stock build.
+Stock `ggml-org/llama.cpp` on **Ubuntu** with **ROCm 7.14**. The extra HIP flags below are the same ones `scripts/build-rdna2-rocm.sh` passes (`GGML_HIP_RCCL`, `GGML_HIP_GRAPHS`, `GGML_HIP_NO_VMM`, `AMDGPU_TARGETS=gfx1030`). A chat claim of **~3–6%** versus default flags had no receipt and is not repeated. The
+[RDNA2 fork](./rdna2-overview.md) is still the multi-GPU path.
 
 Community host class: **Dell Precision 5820**, Xeon W-2155, 128 GB quad-channel, each GPU
 **PCIe 3.0 x16**, Proxmox passthrough into a dedicated Ubuntu VM.
