@@ -1,6 +1,6 @@
 # RDNA2 fork — Serving
 
-This page answers which environment and `llama-server` flags the RDNA2 fork README uses on gfx1030.
+This page answers which environment and `llama-server` flags the RDNA2 fork README uses on gfx1030. README pin: [`e194cbdd`](https://github.com/edwinbrowwn/llama.cpp-rdna2/blob/e194cbddce45178467cef4afab0e3400ea357406/README.md).
 
 ## Recommended env stack {#recommended-env-stack}
 
@@ -19,7 +19,7 @@ GGML_TP_SHARDED_OUTPUT=1   # TP2+ only
 
 - `GGML_HIP_SAFE_STATE_IO=1` — recommended default; mitigates a known ROCm FA crash class.
 - `GGML_CUDA_ALLREDUCE=nccl` — printed by `scripts/build-rdna2-rocm.sh` after the build. No tok/s claim in that script.
-- Optional TP4 mode: `GGML_HIP_GFX1030_P2P_ALLREDUCE=auto-expanded` (topology-gated).
+- Optional TP4 mode: `GGML_HIP_GFX1030_P2P_ALLREDUCE=auto-expanded` (topology-gated). That name is in the README at `e194cbdd`. This pass did not open the kernel that reads it.
 - If you see `internal AllReduce init failed (n_devices != 2)` or wild PP variance, strip custom
   `GGML_HIP_GFX1030_*` / P2P knobs back to the short stack and re-test on **ROCm 7.2.0 or 7.14.0**
   (not mid-7.2.x such as 7.2.4). See [Installing ROCm](../setup/installing-rocm.md#multi-gpu-pin-rocm-720-or-7140).
@@ -195,7 +195,7 @@ Sep 2026). Mid-7.2.x (e.g. 7.2.4) is not a confident target — upgrade or pin p
 
 `#llamacpp` (Sep 2026), **1× V620**, RDNA2 fork, short env stack — treat as single-host snapshots:
 
-The README marks **Q4_0 DOT8 MMVQ** as automatic for qualified shapes. **MXFP4/NVFP4** on gfx1030 are software-decoded. The chip has no FP4 or FP8 instructions. Chat decode rates for Q4_0 / Q5_K_XL / Q8_0 on 1× V620 had no receipt and are not listed. Q8_0 needs more VRAM than Q4_0. A/B on your card.
+The README at `e194cbdd` marks **Q4_0 DOT8 MMVQ** and **MXFP4/NVFP4** as automatic for qualified shapes. gfx1030 has no FP4 or FP8 instructions, so MXFP4/NVFP4 are software-decoded. This pass did not find a `v_dot8_i32_i4` cite in the fork, so “DOT8” here is the README’s name. The ISA does have `v_dot8_i32_i4` on gfx10.3. Chat decode rates for Q4_0 / Q5_K_XL / Q8_0 on 1× V620 had no receipt and are not listed. Q8_0 needs more VRAM than Q4_0. A/B on your card.
 
 Long-context sweeps: [`llm-context-bench`](https://github.com/GeorgeMA-Strong/llm-context-bench).
 

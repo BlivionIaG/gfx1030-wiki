@@ -2,6 +2,19 @@
 
 This page answers how the RDNA2 fork turns on MTP and DFlash sidecars, and which Flash-Next GGUF lines are community recipes rather than measured defaults.
 
+Flash-Next’s shape, from [`config.json`](https://huggingface.co/Qwen/Qwen3.8-Flash-Next/blob/main/config.json). The n-gram tensor is `per_layer_token_embd.weight`, not `ple_ngram_embd`.
+
+```mermaid
+flowchart TB
+  tok["embed, hidden 2560, 4 hyper-connection streams"] --> g
+  subgraph g["12 groups, 48 layers"]
+    a["3 GDN layers then MoE"]
+    b["1 QSA layer then MoE. 12 of these hold KV"]
+    a --> b
+  end
+  ple["n-gram table at layer 2"] -.-> g
+```
+
 > **WIP:** Community-tested configs. See [Verification status](../reference/verification.md#llama-cpp-rdna2).
 
 ## DFlash / MTP basics
@@ -23,10 +36,13 @@ agent/coding sessions (~47 t/s with 700+ t/s prefill).
 **Draft model quant:** use **Q4_K_M** for the DFlash2 draft GGUF — do **not** use Q8_0 for the drafter
 (same acceptance, slower).
 
-**Recommended draft GGUFs** (Aug 2026):
+**Recommended draft GGUF** (Aug 2026):
 
-- [`incoai/Qwen3.8-27B-DFlash2-GGUF`](https://huggingface.co/incoai/Qwen3.8-27B-DFlash2-GGUF)
-- [`webhie/Qwen3.8-27B-Q4-AutoRound-Code-GGUF`](https://huggingface.co/webhie/Qwen3.8-27B-Q4-AutoRound-Code-GGUF)
+- [`incoai/Qwen3.8-27B-DFlash2-GGUF`](https://huggingface.co/incoai/Qwen3.8-27B-DFlash2-GGUF) — this card says it is a draft, not a standalone model.
+
+**Target GGUF, not a draft:**
+
+- [`webhie/Qwen3.8-27B-Q4-AutoRound-Code-GGUF`](https://huggingface.co/webhie/Qwen3.8-27B-Q4-AutoRound-Code-GGUF) — full Qwen3.8-27B Q4_0 AutoRound target (15.72 GB plus a 1.84 GB mmproj). The MTP layer is retained in the target file.
 
 **Coding / ngram-map-k4v**:
 
@@ -87,9 +103,9 @@ Packs named in those threads, without speeds:
 - 2× layer-split IQ4_XS: [recipe below](#flash-next-2x-iq4).
 - 2× Swift IQ3_XXS + MTP: [serving line](rdna2-serving.md#swift-iq3-xxs-2x).
 - LocalAI YAML: [serving](rdna2-serving.md#localai-flash-next-yaml).
-- Other packs mentioned, not re-benched here: [`mudler/Qwen3.8-Flash-Next-APEX-GGUF`](https://huggingface.co/mudler/Qwen3.8-Flash-Next-APEX-GGUF), [`Navin-Models/Qwen3.8-Flash-Next-Uncensored-AD-4.27-GGUF`](https://huggingface.co/Navin-Models/Qwen3.8-Flash-Next-Uncensored-AD-4.27-GGUF), [`ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-Coder-GGUF`](https://huggingface.co/ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-Coder-GGUF).
+- Other packs mentioned, not re-benched here: [`mudler/Qwen3.8-Flash-Next-APEX-GGUF`](https://huggingface.co/mudler/Qwen3.8-Flash-Next-APEX-GGUF), [`Navin-Models/Qwen3.8-Flash-Next-Uncensored-AD-4.27-GGUF`](https://huggingface.co/Navin-Models/Qwen3.8-Flash-Next-Uncensored-AD-4.27-GGUF), [`ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-Coder-GGUF`](https://huggingface.co/ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-Coder-GGUF). The ISTA card removes half the routed experts (512 down to 256) and keeps the rest at 3.5 bpw. It is not a same-shape quant of the full model.
 
-N-gram tables are large. The IQ4_XS recipe pins `ple_ngram_embd` to CPU. A size in GB was chat-only and is not repeated.
+N-gram tables are the tensor `per_layer_token_embd.weight` ([Unsloth engram README](https://huggingface.co/unsloth/Qwen3.8-Flash-Next-GGUF/blob/main/engram/README.md)). There is no tensor named `ple_ngram_embd`. The IQ4_XS recipe should pin that weight to CPU. A size in GB was chat-only and is not repeated. The BF16 table is 102.4 GB (10^9 bytes), which is 95.4 GiB.
 
 `#vllm-rdna` (Sep 14): if you **must** CPU/RAM-offload Flash-Next (2× V620, or 4× with a too-small
 KV pool), **llama.cpp is the better offload engine** than Hub / resident vLLM. HEAD after
@@ -112,7 +128,7 @@ ROCBLAS_USE_HIPBLASLT=1 ./build/bin/llama-server \
   --cache-type-k f16 --cache-type-v f16 \
   --n-cpu-moe 6 \
   --mmproj /path/to/mmproj-F16.gguf \
-  -ot "ple_ngram_embd=CPU" \
+  -ot 'per_layer_token_embd\.weight=CPU' \
   -t 8 --threads-batch 14 -b 2048 -ub 512 \
   --spec-type ngram-mod \
   --spec-ngram-mod-n-match 24 \
@@ -182,5 +198,5 @@ above.
 | **Draft GGUF identity mismatch** | Sidecar probe fails with `target GGUF model identity differs`; falls back to native MTP / no sidecar | Prefer the **same publisher family** for target + draft (community: **Unsloth** Qwen3.8-27B Q8_0 loaded sidecar; some Bartowski / AtomicChat Q8_0 builds did not). Re-pull fork after identity-matching fixes |
 | **DFlash2 `MEMORY_APERTURE_VIOLATION`** | Crash in `gemv_mmvq2_*` / `[dflash-sidecar] illegal memory access`; server may enter target-only then abort | Reboot / clean env, pull latest DFlash sidecar fixes, A/B MTP instead of DFlash2; report host + quant on `#llamacpp` |
 | **`--spec-draft-p-min` ≠ 0** | Community: non-zero `p-min` can effectively **disarm MTP** acceptance | Keep `--spec-draft-p-min 0` (or `0.0`) unless you have measured otherwise |
-| **Quark / MXFP4 lockups** | Quark-AWQ-MXFP4 GGUFs can look great then wedge after long ctx | Prefer **Q6+** / **Q8** for long sessions; community: sub-Q6 feels unusable over long context |
+| **MXFP4 lockups** | [`quark75/Qwen3.8-27B-MXFP4-GGUF`](https://huggingface.co/quark75/Qwen3.8-27B-MXFP4-GGUF) is an MXFP4 GGUF made with `llama-quantize` from BF16. `quark75` is the uploader’s name, not AMD Quark and not AWQ. Chat said some MXFP4 runs wedge after long context | Prefer **Q6+** / **Q8** for long sessions; that preference is chat, not the card |
 | **MTP + LCP slot reuse** | HTTP **200**, no tokens; `inconsistent sequence positions` / `llama_decode(ctx_dft)` after `find_slot: non-consecutive` | Disable MTP, force a fresh slot, or see [MTP LCP position desync](../troubleshooting/llama-cpp.md#mtp-lcp-position-desync). `--ctx-checkpoints 0` does **not** prevent this |
