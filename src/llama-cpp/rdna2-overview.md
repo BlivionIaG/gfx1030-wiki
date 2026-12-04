@@ -1,30 +1,29 @@
 # RDNA2 fork — Overview
 
-> **WIP:** See [Verification status](../reference/verification.md#llama-cpp-rdna2).
+This page answers what [`edwinbrowwn/llama.cpp-rdna2`](https://github.com/edwinbrowwn/llama.cpp-rdna2) adds for gfx1030 and how to build it.
+
+> See [Verification status](../reference/verification.md#llama-cpp-rdna2).
 
 [`edwinbrowwn/llama.cpp-rdna2`](https://github.com/edwinbrowwn/llama.cpp-rdna2) is a community fork of
 [llama.cpp](https://github.com/ggml-org/llama.cpp) with RDNA2-specific optimization work, developed on
 **ROCm 7.14 / Ubuntu Server 26** and validated primarily on **four Radeon PRO V620 (`gfx1030`)** GPUs.
 The focus is **tensor parallel (TP)** and **MMQ/MMVQ** (quantized matmul) kernels.
 
-> Actively evolving and experimental. Treat throughput claims as needing your own matched before/after
-> runs. See [Benchmarks](rdna2-benchmarks.md). `#llamacpp` (Sep 2026): **RDNA3 (`gfx11xx`) support**
-> is landing on the fork soon — this wiki still focuses on `gfx1030` / V620 until that path is documented.
+> Throughput claims need your own run. See [Benchmarks](rdna2-benchmarks.md). The fork README already documents a separate **RDNA3 / gfx1100** path (`scripts/build-rdna3-portable.sh`, `GGML_HIP_RDNA3_AUTO=1`). This wiki stays on gfx1030 / V620. Do not set `HSA_OVERRIDE_GFX_VERSION=10.3.0` on native gfx1100; the README says that override is never used there.
 
 ## What it does
 
 A **native RDNA2 profile activates automatically at runtime** — unsupported models, shapes, quants, and
 topologies fall back to stock llama.cpp. Headline areas:
 
-- **MMQ / MMVQ:** RDNA2 expert-width MMQ, Q4_0 DOT8 MMVQ, MXFP4/NVFP4 native arithmetic, MTP/DFlash paths.
+- **MMQ / MMVQ:** RDNA2 expert-width MMQ. The README at [`e194cbdd`](https://github.com/edwinbrowwn/llama.cpp-rdna2/blob/e194cbddce45178467cef4afab0e3400ea357406/README.md) also names Q4_0 DOT8 MMVQ. gfx10.3 has `v_dot8_i32_i4`, but this pass did not find that opcode in the fork, so DOT8 stays the README’s name. MXFP4/NVFP4 are decoded in software. gfx1030 has no FP4 or FP8 instructions. MTP/DFlash paths are separate.
 - **FlashAttention:** native tiled RDNA2 arithmetic/reductions.
 - **Tensor parallel:** RCCL tuner + P2P all-reduce schedules, embedding-sharded LM head, TP4 P2P fusion.
 - **Graph fusion:** ADD/RMSNorm, Q8_1 reuse, SwiGLU→Q8_1, GDN sibling projection (Qwen3.5/3.6 MoE).
 
 ### Optimization highlights (author-reported)
 
-- **RCCL tensor-parallel all-reduce** — `GGML_CUDA_ALLREDUCE=nccl`; reported **+10% tgen / +20% prefill**
-  on Qwen 122B.
+- **RCCL tensor-parallel all-reduce** — `scripts/build-rdna2-rocm.sh` prints `GGML_CUDA_ALLREDUCE=nccl` after a successful build. The README’s RDNA2 auto profile turns the qualified P2P/RCCL policy on without a tok/s claim. Old “+10% / +20%” figures had no receipt.
 - **DFlash2** speculative decoding with ngram helpers — see [Speculative decoding](rdna2-speculative.md).
 - **RCCL autotuner**, parallel multi-GPU weight uploads, AMD checkpoint backports for Qwen.
 
