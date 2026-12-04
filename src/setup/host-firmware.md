@@ -1,5 +1,18 @@
 # Host firmware (MMIO High / large BAR / SR-IOV)
 
+**What this page answers:** what to try when a host hangs in firmware with large-BAR V620s, before
+you treat it as a ROCm bug.
+
+```mermaid
+flowchart TD
+  post{"Host POSTs and Linux sees every GPU?"}
+  post -->|yes| skip["Skip this page. Continue with P2P or Getting Started."]
+  post -->|no| one{"Same cards POST with fewer GPUs or no PLX switch?"}
+  one -->|no| hw["Reseat power and cards. A dead card can look like a firmware hang."]
+  one -->|yes| bios["Dump this board's own UEFI variables. A/B MMIO High, Above 4G, ReBAR, CSM, and SR-IOV."]
+  bios --> keep["After a working boot, do not clear CMOS. That can turn SR-IOV back on and ReBAR off."]
+```
+
 > **WIP / community:** Workstation BIOS work for 4× V620 + PLX. Reports are from `#motherboard` and
 > `#general` (Sep 2026). Treat every offset as **your dump**, not a copy-paste from a PDF. See
 > [Verification status](../reference/verification.md#setuphost-firmwaremd).

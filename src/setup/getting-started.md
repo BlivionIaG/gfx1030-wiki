@@ -1,7 +1,7 @@
 # Getting Started
 
-This page gets you from a bare Linux install to a working ROCm + PyTorch stack on a gfx1030 card, and
-explains how to preview this wiki locally.
+**What this page answers:** how to go from a Linux host with a gfx1030 card to a ROCm install you can
+check, then which inference page to open next.
 
 ## 1. Confirm your hardware
 
@@ -19,24 +19,39 @@ chasing ROCm.
 
 ## 2. Install ROCm
 
-Follow [Installing ROCm](./installing-rocm.md). At a high level:
+Follow [Installing ROCm](./installing-rocm.md). As of the
+[ROCm 7.14.0 install guide](https://rocm.docs.amd.com/en/docs-7.14.0/install/rocm.html)
+(published 2026-09-02), the gfx1030 userspace package is `amdrocm7.14-gfx1030`, not a package named
+`rocm`. After install, GPU access is the `render` and `video` groups:
 
 ```sh
-# Add the amdgpu repo, then:
-sudo apt install rocm
 sudo usermod -aG render,video "$LOGNAME"
 # Reboot, then verify:
 rocminfo
 clinfo | grep -i 'gfx\|Board'
 ```
 
+The live vLLM image pin, from
+[`vllm-rdna-docker` `base-rocm714`](https://github.com/opengfx1030/vllm-rdna-docker/blob/master/docker-bake.hcl),
+is **ROCm 7.14.0 / torch 2.12.0+rocm7.14.0 / Triton 3.7.1**. Triton **3.9** drops gfx1030; 3.8 still
+has it
+([Triton 3.9.0 release notes](https://github.com/triton-lang/triton/releases/tag/v3.9.0), 2026-10-27).
+Stay on the 3.7.1 pin unless you are deliberately testing 3.8.
+
 ## 3. (Optional) Tune the card
 
 If you run one or more **Radeon PRO V620** (or **PRO W6800**) cards, these tweaks are worth doing
-before you load models (Fedora or Ubuntu 26.04 for power cap; P2P is Fedora + AMD-validated — A/B
-on Intel, see [When P2P helps](../tuning/p2p.md#when-p2p-helps--and-when-it-does-not)):
+before you load models. Power cap and P2P validation in
+[`v620_toolbox`](https://github.com/blivioniag/v620_toolbox) is Fedora 43 (kernels 6.17.6 and 7.1.7)
+and, for the power cap only, Ubuntu 26.04 kernel `7.0.0-30-generic`. P2P on Intel is an A/B — see
+[When P2P helps](../tuning/p2p.md#when-p2p-helps--and-when-it-does-not).
 
-- [Power Tuning](../tuning/power.md) — drop the VBIOS-locked 250 W floor to 120 W and boot-cap at 180 W.
+AMD lists V620 total board power as **300 W**
+([product page](https://www.amd.com/en/products/accelerators/radeon-pro/amd-radeon-pro-v620.html)).
+The toolbox is a different number: the VBIOS minimum the kernel will accept is **250 W**, and the
+patch lowers that floor to **120 W** with a **180 W** boot cap.
+
+- [Power Tuning](../tuning/power.md) — that 250 W floor → 120 W, then a 180 W boot cap.
   Passthrough VM and need OD clocks instead? See
   [Soft unlock](../tuning/power.md#soft-unlock-passthrough-vms)
   ([`amd-v620-soft-unlock`](https://github.com/Tamalero/amd-v620-soft-unlock)).

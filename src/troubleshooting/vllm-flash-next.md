@@ -1,5 +1,8 @@
 # Flash-Next troubleshooting
 
+**What this page answers:** Flash-Next / `rdna_extras` failures — stalls, PP3, INT4 KV, graphs, PLE,
+and 8-card bring-up — and which pull or flag the report used.
+
 Symptoms that show up on the Qwen3.8 Flash-Next / `rdna_extras` path. Startup failures that also hit
 Hub `-extras` (CUDA graphs, AMDSMI, RCCL version pin, first-boot compile) stay on
 [vLLM troubleshooting](./vllm.md).
@@ -117,9 +120,10 @@ fork’s assumption that the last-stage drafter could share the target embedding
 gives `Qwen4ExpMTP` its own on-GPU embeddings under `PP>1` and stops copying a
 ~1.2 GiB CPU `lm_head` placeholder onto the last stage.
 
-**What to do:** pull HEAD **after `#225`** (current tip after `#232` is
-`b473bbad84b8`), or wait for GHCR `nightly` / `:nightly-0.34.0-rocm7.14.0` past
-that merge.
+**What to do:** pull `rdna_extras` **after `#225`**. As of 2026-12-04 that branch tip is
+[`32d4cd85`](https://github.com/opengfx1030/vllm-rdna/commit/32d4cd8589dc655794d33ea8959e54f16069f123)
+(`#256`). `b473bbad84b8` was an older "tip after `#232`" and is not HEAD. Or wait for GHCR
+`nightly` / `:nightly-0.34.0-rocm7.14.0` built past `#225`.
 `flashnext-pp3` (MTP=0) was not the reported failure. Do not stay on `#217`
 for 3-card MTP. Hub **`v0.31.0-extras`** never had these recipes.
 
@@ -143,7 +147,7 @@ The writer’s stride gate did not accept QSA’s per-slot interleaved (`BLNHC` 
 PP3 boot before the merge: ~**399k → 1.25M**, PPL **+0.2%**, decode **~−8%**.
 
 **What to do:** pull HEAD **after `#226`**. For concurrent INT4 KV on HEAD
-**after `#238`** (29 Nov; current tip after `#232` is `b473bbad84b8`), set **`MAXBAT=4096`** (`block_size`
+**after `#238`** (29 Nov), set **`MAXBAT=4096`** (`block_size`
 2048; the earlier ≥2560 floor still serializes). Default FP16 does not need that
 bump. This dtype remains opt-in
 ([INT4 KV](../vllm/flash-next-serve.md#flash-next-int4-kv)).

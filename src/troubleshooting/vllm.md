@@ -1,5 +1,8 @@
 # vLLM troubleshooting
 
+**What this page answers:** vLLM startup and runtime failures on gfx1030 that are not specific to
+one Flash-Next recipe: graph capture, TunableOp, AMDSMI, RCCL, and KV offload.
+
 ## CUDA graph capture crashes {#cuda-graph-capture-crashes}
 
 Symptom: crash at `GDN _output_projection all-reduce` / `_SimpleCData.__new__`, or OOM during graph capture.
@@ -94,7 +97,10 @@ Confirm `-extras` image from current extras. See [Fork kernel dispatch](../vllm/
 **locked to one `librocblas.so.5` build**. Reusing them across a different rocBLAS, even when the
 version string matches, is unsafe.
 
-Current registry (`profiles.json` on `rdna_extras`):
+Current registry (`profiles.json` on `rdna_extras`). The **5.5** in `rocm7.14-rocblas5.5` matches
+rocBLAS **5.5.0** in the [ROCm 7.14.0 component table](https://rocm.docs.amd.com/en/docs-7.14.0/compatibility/compatibility-matrix.html)
+(2026-09-02). ROCr on that same table is **1.21.0**, which is the runtime the idle-CPU note below
+calls ROCR 1.21.
 
 | Profile | sha256[:12] | Rows / rank | Role |
 |---|---|---:|---|

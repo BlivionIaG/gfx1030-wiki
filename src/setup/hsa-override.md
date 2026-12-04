@@ -1,13 +1,20 @@
 # HSA_OVERRIDE for RDNA2 Cousins
 
-Only **Navi 21** cards report as `gfx1030`. The smaller RDNA2 dies use different LLVM targets:
+**What this page answers:** when a smaller RDNA2 GPU should pretend to be gfx1030, and when that
+override is the wrong tool.
+
+Only **Navi 21** cards report as `gfx1030`. The smaller RDNA2 dies use different LLVM targets
+([LLVM AMDGPU processors](https://llvm.org/docs/AMDGPUUsage.html),
+[RDNA chip table](https://en.wikipedia.org/wiki/RDNA_(microarchitecture))):
 
 | Card family | LLVM target | Die |
 | --- | --- | --- |
 | RX 6700 XT / 6750 XT / 6700 | `gfx1031` | Navi 22 |
 | RX 6600 / 6600 XT / 6650 XT | `gfx1032` | Navi 23 |
 | RX 6500 XT / 6400 | `gfx1034` | Navi 24 |
-| RDNA2 iGPUs (Ryzen 6000/7000) | `gfx1035` / `gfx1036` | Rembrandt / Phoenix |
+| Ryzen 6000 iGPU / Ryzen 7000 desktop iGPU | `gfx1035` / `gfx1036` | Rembrandt / Raphael |
+
+Ryzen 7040 **Phoenix** is RDNA3 **`gfx1103`**. `HSA_OVERRIDE_GFX_VERSION=10.3.0` does not apply to it.
 
 Many ROCm libraries only ship precompiled kernels for a subset of targets. Because every RDNA2 card
 shares the same instruction set family, you can tell ROCm to treat your card as gfx1030 and reuse the
@@ -34,12 +41,17 @@ echo 'export HSA_OVERRIDE_GFX_VERSION=10.3.0' >> ~/.bashrc
 
 ## Why this works (and its limits)
 
-- RDNA2 GPUs (gfx1030–gfx1036) are binary-compatible enough that gfx1030 kernels execute correctly on
-  the smaller dies for the vast majority of ML ops.
-- It is still a **workaround**. AMD does not officially validate it, and you may hit edge cases —
-  particularly in hand-tuned assembly kernels or libraries that query the exact arch at runtime.
-- Performance-tuned kernels (e.g. in rocBLAS/Tensile) were tuned for Navi 21's CU count and cache; on a
-  smaller die they run correctly but may be sub-optimal.
+`10.3.0` is the Linux workaround ROCm engineers have pointed gfx1031 (and the other gfx103x dies they
+named) at when a library only shipped gfx1030 code objects
+([ROCm#2353](https://github.com/ROCm/ROCm/issues/2353),
+[rocBLAS#1251](https://github.com/ROCm/rocBLAS/pull/1251)). A later TheRock change added the missing
+gfx103x targets and checked gfx1030 kernels on gfx1031 and gfx1036 with this variable
+([TheRock#1629](https://github.com/ROCm/TheRock/pull/1629)). It does not work on Windows
+([ROCm#2654](https://github.com/ROCm/ROCm/issues/2654), cited from llama.cpp's build notes).
+
+- It is still a **workaround**. Those threads do not claim AMD validates every ML op on every die.
+- rocBLAS / Tensile kernels tuned for Navi 21's CU count and cache can run and still be a poor fit
+  on a smaller die. The rocBLAS#1251 comments show some shapes matching and some not.
 
 ## Building instead of overriding
 

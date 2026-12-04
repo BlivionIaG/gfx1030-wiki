@@ -1,6 +1,24 @@
 # Troubleshooting
 
-Common errors on gfx1030 / RDNA2 and how to fix them. Pick the section that matches your stack:
+**What this page answers:** which troubleshooting page matches the stack you are actually running.
+
+```mermaid
+flowchart TD
+  start["Something failed"]
+  start --> post{"Machine never POSTs, or lspci never runs?"}
+  post -->|yes| fw["Host firmware"]
+  post -->|no| gpu{"rocminfo shows gfx1030?"}
+  gpu -->|other gfx103x| hsa["HSA_OVERRIDE 10.3.0"]
+  gpu -->|yes| torch{"torch.cuda.is_available is True?"}
+  torch -->|no| groups["ROCm build of PyTorch, and user in render and video"]
+  torch -->|yes| which{"Which stack?"}
+  which --> general["General: hipBLASLt, BF16, cooling, card drop"]
+  which --> vllm["vLLM"]
+  which --> fn["vLLM Flash-Next"]
+  which --> llama["llama.cpp"]
+```
+
+Common errors on gfx1030 / RDNA2 and where the write-up lives:
 
 | Stack | Page |
 |---|---|

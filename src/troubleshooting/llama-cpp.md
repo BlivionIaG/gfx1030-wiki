@@ -1,5 +1,9 @@
 # llama.cpp troubleshooting
 
+**What this page answers:** llama.cpp failures reported on gfx1030 — KV checkpoints, FlashAttention
+occupancy, DAX mmap, RCCL, power trips, Vulkan, and MTP slot wedges — and the workaround each
+report used.
+
 ## KV checkpoint crash on tensor split
 
 Symptom: fatal error in `ggml-backend-meta.cpp` during warmup with tensor split.
