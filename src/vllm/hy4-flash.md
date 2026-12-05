@@ -38,7 +38,7 @@ MODEL=/path/to/Hy4-flash-HI2-v4.1-3.5bpw VENV=/path/to/venv \
 | Spec | **DFly** `N=5` (`MTP=0`) | `DFLY=0` for plain decode |
 | Frontend | Rust (`vllm-rs`) | **`language-model-only`** — no vision |
 | Dense INT8 | **on** (`ONLY` + W8A8 prefill) | `kv_b_proj` / `lm_head` / `dfly` stay FP16 |
-| Host RAM | Engram in page cache | Recipe comments ~**60 GiB** INT8 tables. Tight DRAM hosts should A/B something else |
+| Host RAM | Engram in page cache | Recipe comments ~**60 GiB** INT8 tables. `#vllm-rdna` (3 Dec): community plan **~96 GB** host DRAM (OS + tables + load). One **128 GB** host called it tight. Disk ngram load is **not** in this recipe yet. |
 | Hub | **No** | Clone HEAD / GHCR `nightly` after `#258` |
 
 Do **not** copy another host’s `HIP_VISIBLE_DEVICES` list. The launcher default

@@ -76,6 +76,10 @@ maintainer still **has not switched** the day-to-day vLLM box to ROCm 10
 10 improvement — not a vLLM pin. Same thread: a **10.1** from-source **PP3**
 serve spit **gibberish**. Day-to-day gfx1030 multi-GPU advice is still:
 **prefer 7.14.0** (or 7.2.0) unless you are deliberately lab-testing 10.x.
+`#vllm-rdna` (4 Dec): a host asked whether to stay on **7.14** or move to
+**ROCm 10.2**. Community: the gfx1030 vLLM pin is still **7.14**. One host was
+installing 10.2 for C++ experiments with **no tok/s yet**. Treat **10.2** as the
+same 10.x lab bucket — not a new pin.
 
 ## Notes & gotchas
 

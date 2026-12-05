@@ -412,7 +412,18 @@ test SSD.
 **`--kv-offloading-size <GiB>`** (optional `--kv-offloading-backend native`). Community parked
 unused sessions with **`--kv-offloading-size 64`** (64 GiB **total** across TP ranks, not per
 GPU — see [upstream cache config](https://github.com/vllm-project/vllm/blob/main/vllm/config/cache.py)).
-RAM-tier only; storage offload still **untested** on gfx1030. Hybrid Qwen may still need
+RAM-tier only. `#vllm-rdna` (4 Dec): community also posted a **filesystem**
+secondary tier on current extras / 0.34 trees:
+
+```sh
+--kv-offloading-size 16 \
+--kv-transfer-config '{"kv_connector":"OffloadingConnector","kv_role":"kv_both","kv_connector_extra_config":{"spec_name":"TieringOffloadingSpec","secondary_tiers":[{"type":"fs","root_dir":"/path/to/kvfs","n_read_threads":8,"n_write_threads":8,"enable_kv_events":true}]}}'
+```
+
+That is **Community / Needs verify**, not a recipe default. Put the spill
+directory on fast storage you accept wearing; do **not** copy another host’s
+home path. Custom backpressure detectors from that thread are **not** in-tree.
+Hybrid Qwen may still need
 `--disable-hybrid-kv-cache-manager` if the connector refuses HMA — that is a **compatibility**
 trade, not a speed win.
 

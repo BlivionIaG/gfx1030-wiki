@@ -2,7 +2,7 @@
 
 > **WIP snapshot:** Readable status of
 > [`opengfx1030/vllm-rdna`](https://github.com/opengfx1030/vllm-rdna) `rdna_extras`.
-> Dated **3 Dec 2026** from public merges + `#vllm-rdna` / `#hi2` / `#forum` /
+> Dated **5 Dec 2026** from public merges + `#vllm-rdna` / `#hi2` / `#forum` /
 > `#llamacpp` / `#motherboard` / `#announcements` / `#benchmarks` / `#general`.
 > Kernel file lists and older chronicle rows stay on [Fork landscape](fork.md).
 > See [Verification status](../reference/verification.md#vllm-fork-progressmd).
@@ -12,7 +12,7 @@
 | Layer | What you get |
 |---|---|
 | **Hub `v0.31.0-extras`** (11 Oct 2026) | Day-to-day Docker — [Running](running.md), [Onboard](onboarding.md) |
-| **`rdna_extras` HEAD** | **v0.34.0** as of 3 Dec — clone + [host venv](host-venv.md) + [`serve_rdna.sh`](serve-scripts.md) |
+| **`rdna_extras` HEAD** | **v0.34.0** as of 4 Dec — clone + [host venv](host-venv.md) + [`serve_rdna.sh`](serve-scripts.md) |
 | **Org GHCR `nightly`** | Source CI snapshot of HEAD — [Running](running.md#ghcr-nightly). Not a Hub bake. |
 | **Open drafts** | Backlog / WIP — not a recipe until merged |
 
@@ -242,6 +242,47 @@ after those PRs merged, plus a BIOS-reset ACS/SR-IOV P2P miss that looked like
 tok/s @ 16k until those knobs were restored —
 [ACS after BIOS reset](../tuning/p2p.md#acs-bits). **Community / Needs verify.**
 
+## On HEAD since 3–4 Dec (FITQ v1 + FA prefill)
+
+[`#261`](https://github.com/opengfx1030/vllm-rdna/pull/261) merged 3 Dec 11:09 UTC
+(`b71ef50a`). `#general` / `#vllm-rdna` (3 Dec) pointed at the PR. Follow-ups
+[`#263`](https://github.com/opengfx1030/vllm-rdna/pull/263) (FITQ DFlash2) and
+[`#256`](https://github.com/opengfx1030/vllm-rdna/pull/256) (`fa_rdna2` prefill)
+landed the same window. Tip after `#256` was **`32d4cd85`**; `#257` then
+`315fcb70`. **Not** Hub. Day-to-day Flash-Next stays `RECIPE=flashnext-mtp2`.
+Open `#250` / `#262` are still **not** recipes.
+
+| Landed | What | Notes |
+|---|---|---|
+| [`#261`](https://github.com/opengfx1030/vllm-rdna/pull/261) (3 Dec 11:09 UTC) | Native FITQ v1 kernels + `.fitq` loader + `RECIPE=flashnext-fitq-mtp0` | Pack [`Morrowmake/Qwen3.8-Flash-Next-FITQ-3.90bpw-Morrowmake`](https://huggingface.co/Morrowmake/Qwen3.8-Flash-Next-FITQ-3.90bpw-Morrowmake). Spec [`Morrowmake/fitq`](https://github.com/Morrowmake/fitq). TP=4, expert-parallel, **MTP=0** (checkpoint has 0 MTP tensors), `language-model-only`, `--load-format fitq`. Author-host 4× WikiText-2 PPL **4.71**, 1k/512 c=1 **49.31** tok/s, c=8 agg **214.16**. **Fork-source**. **Not** Hub. [FITQ](flash-next-serve.md#flash-next-fitq). |
+| [`#263`](https://github.com/opengfx1030/vllm-rdna/pull/263) (3 Dec 16:11 UTC) | FITQ dense-packed DFlash2 drafters + `RECIPE=flashnext-fitq-dflash2` | Default drafter [`Morrowmake/Qwen3.8-Flash-Next-DFlash2-FITQ-6.00bpw-Morrowmake`](https://huggingface.co/Morrowmake/Qwen3.8-Flash-Next-DFlash2-FITQ-6.00bpw-Morrowmake); `DFLASH_MODEL=incoai/Qwen3.8-Flash-Next-DFlash2` for BF16. `--load-format auto`. Author-host 4× 1k/512 c=1 decode **71.56** tok/s, c=8 agg **216.34**. **Fork-source**. **Not** Hub. |
+| [`#256`](https://github.com/opengfx1030/vllm-rdna/pull/256) (4 Dec 06:21 UTC) | `fa_rdna2` prefill 2D tiling / ping-pong / sdot4 PV / L3 swizzle | No new env-var defaults. Author-host standalone FP16 D=128 **3.48 → 12.21** TF/s; `27b-hi2-tp2` 2× 128k/512 c=1 PP **+63.6%**. Tip `32d4cd85`. **Not** Hub. |
+| [`#257`](https://github.com/opengfx1030/vllm-rdna/pull/257) (4 Dec 11:39 UTC) | `fa_rdna2` TU split + `KVStorageTraits` (zero D=256 spills) | Stacked on `#256`. Author-host `27b-hi2-tp2` extra **+3.2% to +10.5%** PP (16k–128k). Merge `315fcb70`. **Not** Hub. |
+
+## On HEAD since 5 Dec (Qwen4-35B-A3B)
+
+[`#264`](https://github.com/opengfx1030/vllm-rdna/pull/264) merged 5 Dec 07:31 UTC
+(`b13917f1`). `#general` / `#vllm-rdna` (4–5 Dec) discussed first-day Qwen4
+llama.cpp numbers; the vLLM recipes landed the next morning. **Not** Hub.
+Day-to-day Flash-Next stays `RECIPE=flashnext-mtp2`. Open `#250` / `#262` are
+still **not** recipes. Draft `#265` (HI2 v5) is stacked on this branch — **not**
+a recipe.
+
+| Landed | What | Notes |
+|---|---|---|
+| [`#264`](https://github.com/opengfx1030/vllm-rdna/pull/264) (5 Dec 07:31 UTC) | `RECIPE=qwen4-35b-mtp2` / `qwen4-35b-mtp0` + gfx1030 GEMV stagger / MoE `-1` skip / QSA stride / conv1d null-block | Stock [`Qwen/Qwen4-35B-A3B`](https://huggingface.co/Qwen/Qwen4-35B-A3B) BF16 as FP16, TP=4, `PLE=bf16`, `--tokenizer …/tokenizer-compat`. Author-host 4× MTP=2 1k c=1 **127.0** tok/s / c=8 **380.0**; MTP=0 **78.0** / **299.9**. `VLLM_RDNA_HIP_PREFILL_GEMM` on in these recipes only. Tip `b13917f1`. **Fork-source**. **Not** Hub. [Qwen4](qwen4.md). |
+
+`#vllm-rdna` (4 Dec): community KV **VRAM→RAM→disk** used native
+`--kv-offloading-size` plus `--kv-transfer-config` `OffloadingConnector` /
+`TieringOffloadingSpec` with an `fs` secondary tier. **Needs verify.** Disk KV
+wear and restore-loop caveats still apply —
+[KV offload](../troubleshooting/vllm.md#upstream-kv-offload-tanks-decode).
+
+`#vllm-rdna` (4 Dec): on the still-open `#250` / `#262` tree (not `rdna_extras`
+tip), community Flash-Next reported ~**4000** tok/s prefill and **>140** tok/s
+decode, with a second agent staying **40–80** tok/s while another prefills
+(was **<15**). Author: not merged yet. **Not** a recipe.
+
 ## Open backlog (selected)
 
 Do **not** treat drafts as recipes. Full list:
@@ -263,9 +304,10 @@ Do **not** treat drafts as recipes. Full list:
 | Tiered expert budgets + hybrid KV paging | Draft [`#148`](https://github.com/opengfx1030/vllm-rdna/pull/148) | `#vllm-rdna` (30 Oct): follow-up to merged `#146`. Live paging **stalls**; PR stays **draft** until mixed-workload gaps look acceptable. **Not** a recipe. |
 | RidgeFill late-layer cache fill | Open [`#155`](https://github.com/opengfx1030/vllm-rdna/pull/155) | `#vllm-rdna` (4–6 Nov) + PR verdict **6 Nov**: opt-in `VLLM_RDNA_RIDGEFILL` **defaults off**. Fill path is exact; **no map set met the quality gate**. **Not** a recipe. |
 | Native oQ6e kernels | Draft [`#178`](https://github.com/opengfx1030/vllm-rdna/pull/178) | `#vllm-rdna` (16 Nov): still **not** a serve path. Public HF packs exist; HIP recipe does not. [Quantization](quantization.md). |
-| Flash-Next prefill kernels | Open [`#250`](https://github.com/opengfx1030/vllm-rdna/pull/250) | `#vllm-rdna` (30 Nov–3 Dec). Author-host W8A8 MTP4 prefill **+15–24%** on that tree. Still **open**. **Not** a recipe. |
-| Mixed-step / adaptive MTP concurrency | Open [`#262`](https://github.com/opengfx1030/vllm-rdna/pull/262) | `#vllm-rdna` (3 Dec). Stacked on open `#250`. **Not** a recipe. |
-| QSA KV layerwise / FA follow-ups | Drafts [`#255`](https://github.com/opengfx1030/vllm-rdna/pull/255) / [`#256`](https://github.com/opengfx1030/vllm-rdna/pull/256) / [`#257`](https://github.com/opengfx1030/vllm-rdna/pull/257) | Follow-ups to merged `#254`. **Not** recipes. |
+| Flash-Next prefill kernels | Open [`#250`](https://github.com/opengfx1030/vllm-rdna/pull/250) | `#vllm-rdna` (30 Nov–4 Dec). Author-host W8A8 MTP4 prefill **+15–24%** on that tree. Still **open**. **Not** a recipe. |
+| Mixed-step / adaptive MTP concurrency | Open [`#262`](https://github.com/opengfx1030/vllm-rdna/pull/262) | `#vllm-rdna` (3–4 Dec). Stacked on open `#250`. Community sub-agent decode **40–80** tok/s while another prefills — **Needs verify**. **Not** a recipe. |
+| QSA KV ping-pong | Open [`#255`](https://github.com/opengfx1030/vllm-rdna/pull/255) | Follow-up to merged `#254`. **Not** a recipe. |
+| Qwen4 HI2 v5 | Draft [`#265`](https://github.com/opengfx1030/vllm-rdna/pull/265) | Stacked on merged `#264`. **Not** a recipe. |
 
 `#vllm-rdna` (21 Oct): community DeepSeek-V4-Flash correctness write-up on a fork of
 `rdna_extras` (bf16→fp16 cast, logits all-gather, EP routing). HEAD
@@ -277,17 +319,18 @@ Flash stack (decode **31–43** tok/s, 30k PP **~466**; DSpark on the IQ2 pack) 
 **Needs verify**, not those in-tree recipes. Same thread: an **8×** full-weight
 try was ~**470** PP / ~**30** decode — still **Needs verify**.
 
-## Practical defaults (3 Dec)
+## Practical defaults (5 Dec)
 
 | Goal | Prefer |
 |---|---|
 | Docker / least friction | Hub **`v0.31.0-extras`** (still the published bake) |
-| HEAD / 0.34 kernels in Docker | Org GHCR **`nightly`** / `:nightly-0.34.0-rocm7.14.0` — pull a digest **after `#258`** (3 Dec; includes Hy4-flash `#253`/`#258`, QSA KV `#254`, W8A8 scratch `#259`), or clone tip `01ff11c860`. Do **not** use `:v0.34.0` for Inkling (19 Nov). Anonymous GHCR pull **Needs verify**. |
+| HEAD / 0.34 kernels in Docker | Org GHCR **`nightly`** / `:nightly-0.34.0-rocm7.14.0` — pull a digest **after `#264`** (5 Dec; includes Hy4-flash `#253`/`#258`, QSA KV `#254`, W8A8 scratch `#259`, FITQ `#261`/`#263`, FA prefill `#256`/`#257`, Qwen4 `#264`), or clone tip `b13917f1`. Do **not** use `:v0.34.0` for Inkling (19 Nov). Anonymous GHCR pull **Needs verify**. |
 | 4× Flash-Next day-to-day on HEAD | `RECIPE=flashnext-mtp2` (+ HIP defaults from `#130`; `#227` decode kernels are **on**). W8A8 prefill stays **off** unless you pick `flashnext-w8a8-mtp2`. `#vllm-rdna` (27 Nov): one 4× host **>3k** tok/s PP and **100–170** tok/s TG with MTP; two agents **~80** tok/s with [`#36`](https://github.com/opengfx1030/vllm-rdna/pull/36) `VLLM_RDNA_DYNAMIC_PREFILL=1`. **Community**. Leapdragon-era images still sit around **~1900** PP / **~68** TG. |
 | Faster Flash-Next decode experiment | HEAD `#227` is already the default HIP decode path. `EXTRA_ARGS="--monokernel"` remains an ITL A/B. Set `VLLM_RDNA_DECODE_I8_MAX=8` and `VLLM_RDNA_HC_I8_MAX=8` to roll `#227` back. |
 | 3× Flash-Next | `RECIPE=flashnext-pp3` or `flashnext-pp3-mtp2` — HEAD **after `#225`**. `#217` / `93c59de2` MTP2 does **not** boot. Prefer `nightly-rocm7.14.0` after that merge. |
 | Opt-in W8A8 Flash-Next prefill | `RECIPE=flashnext-w8a8-mtp2` (`#228` + `#237` + `#243` rotation / `lm_head` exempt). MTP=4 sibling `flashnext-w8a8-mtp4`. Lossy. Pull **after `#259`**. `#vllm-rdna` (27–28 Nov): W8A8 vs W4A16 **felt similar** (no paired bench). **Needs verify**. **Not** Hub. |
 | Flash-Next GGUF (HEAD) | `RECIPE=flashnext-gguf-mtp0` + `GGUF_DIR=` (plugin fork, not PyPI). **Not** Hub. |
+| Flash-Next FITQ (HEAD) | `RECIPE=flashnext-fitq-mtp0` (`#261`). DFlash2 sibling `flashnext-fitq-dflash2` (`#263`). Pack [`Morrowmake/Qwen3.8-Flash-Next-FITQ-3.90bpw-Morrowmake`](https://huggingface.co/Morrowmake/Qwen3.8-Flash-Next-FITQ-3.90bpw-Morrowmake). **Not** Hub. [FITQ](flash-next-serve.md#flash-next-fitq). |
 | Longer KV on QSA path | HEAD **after `#238`**: `--kv-cache-dtype int4_fp16_block` (v2 RHT) or `int8_fp16_block`. Concurrent INT4: **`MAXBAT=4096`**. Default FP16 is still the day-to-day dtype. Opt-in host streaming: `#254` `qsa_kv_resident_tokens` (default **off**). |
 | Long-context TP prefill (RCCL-bound) | Opt-in `VLLM_RDNA_TP_DBO=1` (`#251`). Default **off**. Leave off for short concurrent 1k batches. |
 | 2× Flash-Next (weights do not fit) | HEAD `tools/rdna/mono/serve_offload.sh` (`#146`) or opt-in `RECIPE=flashnext-tp2-w8a8-offload-rust` (`#244` + `#247` W4A8 ping-pong, keep `MAXBAT=4096`). **Needs verify** on a second host. llama.cpp RAM/MoE offload remains the non-HEAD path. |
@@ -297,6 +340,7 @@ try was ~**470** PP / ~**30** decode — still **Needs verify**.
 | 2× 27B HI2 (HEAD) | `RECIPE=27b-hi2-tp2` (or `-mtp2` for c=1). **Not** Hub. |
 | Inkling-2-Mini (HEAD, 0.34) | Native NVFP4: `RECIPE=inkling2-mini-tp1` (1× 32 GB) / `-tp1-dspark` / `-tp1-offload` (16 GB) / `-tp2` / `-tp4`. HI2 3.5 bpw: `inkling2-hi2-tp1` / `-tp1-dspark` / `-tp2` (`#240`; Rust siblings `#242` are text-only). **8×:** `inkling2-hi2-tp8-rust` (`#248`/`#249`). TP=2/4 DSpark **on by default**. **Not** Hub. |
 | Hy4-flash HI2 (HEAD, 4×) | `RECIPE=hy4-flash-hi2-tp4-rust` (`#253` + `#258`). Pack [`BlivionIaG/Hy4-flash-HI2-3.5bpw`](https://huggingface.co/BlivionIaG/Hy4-flash-HI2-3.5bpw). Rust / **`language-model-only`**. **Not** Hub. [Hy4-flash](hy4-flash.md). |
+| Qwen4-35B-A3B (HEAD, 4×) | `RECIPE=qwen4-35b-mtp2` (or `qwen4-35b-mtp0`) (`#264`). Stock [`Qwen/Qwen4-35B-A3B`](https://huggingface.co/Qwen/Qwen4-35B-A3B). `PLE=bf16`, `--tokenizer …/tokenizer-compat`. **Not** Hub. [Qwen4](qwen4.md). |
 
 ## Related
 
