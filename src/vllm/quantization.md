@@ -344,8 +344,10 @@ fixed VRAM ring / 1-layer stage. **Default off.** Not a day-to-day recipe.
 (default **8.0**), `qsa_kv_max_host_gb_per_rank`, `qsa_kv_share_replicated_host`
 (default **true**). Author-host 4× `flashnext-mtp2` + `int4_fp16_block`: usable
 KV **~3.93×** at 262k vs resident INT4. Median ITL **+0.6–2.4 ms**. Pair W8A8
-serves with HEAD **after `#259`**. **Fork-source**. **Not** Hub. Sibling drafts
-`#255`–`#257` are still **not** recipes.
+serves with HEAD **after `#259`**. **Fork-source**. **Not** Hub. Sibling
+[`#255`](https://github.com/opengfx1030/vllm-rdna/pull/255) is still **not** a
+recipe. [`#257`](https://github.com/opengfx1030/vllm-rdna/pull/257) **merged**
+4 Dec (FA split; not this KV path).
 
 ## LeapQuant (GDN recurrent state, HEAD `#168`) {#leapquant}
 

@@ -25,6 +25,7 @@
 - [Recipes (Hub and presets)](./vllm/recipes.md)
 - [Inkling-2-Mini](./vllm/inkling.md)
 - [Hy4-flash](./vllm/hy4-flash.md)
+- [Qwen4-35B-A3B](./vllm/qwen4.md)
 - [Flash-Next](./vllm/flash-next.md)
     - [Serve lines](./vllm/flash-next-serve.md)
 - [Configuration](./vllm/configuration.md)

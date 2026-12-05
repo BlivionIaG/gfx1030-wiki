@@ -24,7 +24,8 @@ gfx1030. This section covers stock builds and the community RDNA2-optimized fork
   **not enough** (`#general` / `#llamacpp`, Oct 2026). `#general` (4 Dec): official
   [`Qwen/Qwen4-35B-A3B`](https://huggingface.co/Qwen/Qwen4-35B-A3B) (**Apache-2.0**) ran on
   **stock** llama.cpp on V620 — [choose a stack](../choose-a-stack.md#what-fits-well-on-v620).
-  **Needs verify.**
+  **4×** vLLM HEAD is [`#264`](https://github.com/opengfx1030/vllm-rdna/pull/264) —
+  [Qwen4](../vllm/qwen4.md). **Needs verify.**
 - **`edwinbrowwn/llama.cpp-rdna2`** — multi-GPU V620 rigs, tensor parallel, RCCL all-reduce, DFlash2.
   Most `#llamacpp` performance work happens here. A matched A/B on Qwen3.8-27B Q6_K + MTP reported
   **+57%** vs stock with identical outputs — see [Benchmarks](rdna2-benchmarks.md#stock-llamacpp-vs-this-fork-community-ab).

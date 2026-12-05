@@ -82,6 +82,7 @@ they were written against (`recipes.md`, `overview.md`, `configuration.md`).
 | 8× Flash-Next community production snapshot | **Community / Needs verify** | `#benchmarks` 22 Nov (recorded 13 Nov) — 8× V620 dual-PLX, TP=4×PP=2 (26,22), KV 15 GiB, DENSE_INT8 on, 150 W / 1900 MHz. Not the in-tree `24,24` / 13 GiB file |
 | 8× Flash-Next 29 Nov retune | **Community / Needs verify** | `#forum` 29 Nov — same host class after `#237`/`#238`/`#239`; W8A8+INT8-only, Triton conv1d, AR 256 KiB. 16k c=1 TTFT ~2.39 s. Not wiki-tested |
 | Flash-Next FITQ `#261` / `#263` | **Fork-source / Needs verify** | Merged 3 Dec. `RECIPE=flashnext-fitq-mtp0` + DFlash2 sibling `flashnext-fitq-dflash2`. Pack `Morrowmake/Qwen3.8-Flash-Next-FITQ-3.90bpw-Morrowmake`. `#general` / `#vllm-rdna` 3 Dec. Not Hub. Discord tok/s not wiki-tested |
+| Qwen4-35B-A3B `#264` | **Fork-source / Needs verify** | Merged 5 Dec. `RECIPE=qwen4-35b-mtp2` / `qwen4-35b-mtp0`. `#general` / `#vllm-rdna` 4–5 Dec. Not Hub. Discord tok/s not wiki-tested. [qwen4.md](../vllm/qwen4.md) |
 
 ### `configuration.md`
 
@@ -286,7 +287,9 @@ they were written against (`recipes.md`, `overview.md`, `configuration.md`).
 | Dense INT8 scratch `#259` | **Fork-source** | Merged 2 Dec. Required after `#252` for `flashnext-w8a8-*` (`ONLY=1`). Not Hub |
 | ACS/SR-IOV after CPU/BIOS reset | **Community / Needs verify** | `#vllm-rdna` 2 Dec — hairpinned P2P; Flash-Next TP4 prefill ~2000 tok/s @16k until restored |
 | Flash-Next FITQ `#261` / `#263` | **Fork-source / Needs verify** | Merged 3 Dec 11:09 UTC `b71ef50a` then 16:11 UTC `f860168a`. Recipes `flashnext-fitq-mtp0` / `flashnext-fitq-dflash2`. Not Hub |
-| FA RDNA2 prefill `#256` | **Fork-source / Needs verify** | Merged 4 Dec 06:21 UTC `32d4cd85`. Standalone FP16 D=128 3.48→12.21 TF/s. `27b-hi2-tp2` 2× 128k PP +63.6%. Draft `#257` is the split. Not Hub |
+| FA RDNA2 prefill `#256` | **Fork-source / Needs verify** | Merged 4 Dec 06:21 UTC `32d4cd85`. Standalone FP16 D=128 3.48→12.21 TF/s. `27b-hi2-tp2` 2× 128k PP +63.6%. Not Hub |
+| FA RDNA2 split `#257` | **Fork-source / Needs verify** | Merged 4 Dec 11:39 UTC `315fcb70`. Zero D=256 spills. Extra `27b-hi2-tp2` +3.2–10.5% PP. Not Hub |
+| Qwen4-35B-A3B `#264` | **Fork-source / Needs verify** | Merged 5 Dec 07:31 UTC `b13917f1`. Recipes `qwen4-35b-mtp2` / `qwen4-35b-mtp0`. Author-host MTP=2 1k c=1 127.0 / c=8 380.0. Draft `#265` not a recipe. Not Hub |
 | INT4 KV + MonoKernel | **Needs verify** | `#138` documents non-mono QSA; mono combo not claimed |
 | INT8 KV restore `#71` | **Needs verify** | Draft; different track from merged `#238` `int8_fp16_block` |
 | 27B AWQ W8A8 + Rust recipes `#231` | **Fork-source / Needs verify** | Merged 28 Nov 22:29 UTC. `VLLM_RDNA2_AWQ_W8A8`, `27b-awq-tp2-w8a8` / `27b-*-rust`. Author-host 2× 1k c=1 PP 748.7→1444.6. Not Hub |
@@ -357,6 +360,18 @@ they were written against (`recipes.md`, `overview.md`, `configuration.md`).
 | Host DRAM ~96 GB for Hy4 Engram | **Community / Needs verify** | `#vllm-rdna` 3 Dec — plan ~96 GB (tables ~60 GiB + OS + load). 128 GB host called it tight. Disk ngram load not in recipe |
 | Not a 4-card Flash-Next replacement | **Community** | Same bar as Inkling — keep QFN as 4× default |
 
+### `qwen4.md`
+
+| Statement | Status | Verify how |
+|---|---|---|
+| Native HIP Qwen4-35B-A3B on HEAD | **Fork-source** | [`#264`](https://github.com/opengfx1030/vllm-rdna/pull/264) 5 Dec; recipes `qwen4-35b-mtp2` / `qwen4-35b-mtp0` |
+| Author-host tok/s table | **Fork-source / Needs verify** | PR receipt. MTP=2 1k c=1 127.0 / c=8 380.0. Discord tok/s not wiki-tested |
+| `PLE=bf16` ~41 GB host RAM | **Fork-source** | Recipe file comments (16×10M table). Not the Flash-Next ~95 GB class |
+| `--tokenizer …/tokenizer-compat` | **Fork-source** | Recipe comments + PR how-to-reproduce |
+| Text only / MonoKernel off / not Hub | **Fork-source** | Recipes set `language-model-only`; K2 is Flash-Next shaped |
+| Not a 4-card Flash-Next replacement | **Community** | `#general` / `#vllm-rdna` 4–5 Dec |
+| Draft `#265` HI2 v5 | **Needs verify** | Open draft stacked on `#264`. Not a recipe |
+
 ### `host-venv.md`
 
 | Statement | Status | Verify how |
@@ -381,7 +396,7 @@ they were written against (`recipes.md`, `overview.md`, `configuration.md`).
 | Statement | Status | Verify how |
 |---|---|---|
 | `tools/rdna/serve_rdna.sh` is the single entry point; old `serve_gfx1030_*.sh` names are aliases | **Fork-source** | `tools/rdna/` on `rdna_extras` and `rdna_extra/v0.31.0` (moved from `scripts/`) |
-| Recipe deltas (`flashnext-mtp2` / `mtp0` / `flashnext` / `flashnext-dflash2` / `flashnext-leapquant-mtp2` / `flashnext-gguf-mtp0` / `flashnext-fitq-mtp0` / `flashnext-fitq-dflash2` / `flashnext-w8a8-mtp2` / `flashnext-w8a8-mtp4` / `flashnext-tp4-w8a8-rust` / `flashnext-tp2-w8a8-offload-rust` / `flashnext-tp4pp2-mtp2` / `flashnext-tp8-mtp2` / `27b-awq` / `27b-awq-tp2-*` / `27b-awq-tp1-rust` / `27b-hi2-tp2*` / `27b-hi2-tp1-rust` / `27b-exl3` / `dsv4-flash` / `inkling2-mini-tp*` / `inkling2-hi2-tp*` / `hy4-flash-hi2-tp4-rust` / `full`) | **Fork-source** | `tools/rdna/recipes/*.env`. `flashnext-dflash2` is `#132` (21 Oct); `flashnext-leapquant-mtp2` is `#168`/`#170` (14–15 Nov); HI2 `#171` (15 Nov); Inkling `#195`–`#216` (22–25 Nov); `#217` 27B AWQ switches; `flashnext-w8a8-mtp2` is `#228`/`#237`/`#243`; `flashnext-w8a8-mtp4` is `#243`; `#231` 27B rust/W8A8 TP=1/2 files; `#239`/`#244`/`#247` Flash-Next rust/offload; `#240`/`#242`/`#248` Inkling HI2; Hy4-flash `#253`/`#258`; FITQ `#261`/`#263`; 8× files need host `PCI_BUSES`. Hub lags |
+| Recipe deltas (`flashnext-mtp2` / `mtp0` / `flashnext` / `flashnext-dflash2` / `flashnext-leapquant-mtp2` / `flashnext-gguf-mtp0` / `flashnext-fitq-mtp0` / `flashnext-fitq-dflash2` / `flashnext-w8a8-mtp2` / `flashnext-w8a8-mtp4` / `flashnext-tp4-w8a8-rust` / `flashnext-tp2-w8a8-offload-rust` / `flashnext-tp4pp2-mtp2` / `flashnext-tp8-mtp2` / `27b-awq` / `27b-awq-tp2-*` / `27b-awq-tp1-rust` / `27b-hi2-tp2*` / `27b-hi2-tp1-rust` / `27b-exl3` / `dsv4-flash` / `inkling2-mini-tp*` / `inkling2-hi2-tp*` / `hy4-flash-hi2-tp4-rust` / `qwen4-35b-mtp*` / `full`) | **Fork-source** | `tools/rdna/recipes/*.env`. `flashnext-dflash2` is `#132` (21 Oct); `flashnext-leapquant-mtp2` is `#168`/`#170` (14–15 Nov); HI2 `#171` (15 Nov); Inkling `#195`–`#216` (22–25 Nov); `#217` 27B AWQ switches; `flashnext-w8a8-mtp2` is `#228`/`#237`/`#243`; `flashnext-w8a8-mtp4` is `#243`; `#231` 27B rust/W8A8 TP=1/2 files; `#239`/`#244`/`#247` Flash-Next rust/offload; `#240`/`#242`/`#248` Inkling HI2; Hy4-flash `#253`/`#258`; FITQ `#261`/`#263`; Qwen4 `#264`; 8× files need host `PCI_BUSES`. Hub lags |
 | MTP=2 wins at 8×16k/1k c=8; MTP=0 wins at 8×1k/512 c=8 | **Fork-source** | Recipe file comments dated 2026-09-27. Tok/s tables stay on [Flash-Next serve lines](../vllm/flash-next-serve.md) |
 | Flash-Next PLE `bf16` / `int4` / `int4-disk` | **Fork-source** | `#announcements` 11 Oct + `serve_rdna.sh` `PLE=`. INT4 table ~30 GB; `#vllm-rdna` Oct 11 corrected inflated ~90 GB host-RAM figure (~35 GB working set). Disk mmap via `VLLM_PLE_CPU_OFFLOAD=1`. Speed at parity on author 4× V620. `#vllm-rdna` 5 Nov: 8× / ~128 GB needed `int4-disk` for TP8 / TP=4,PP=2 — **Community / Needs verify** |
 | Drop `VLLM_USE_BREAKABLE_CUDAGRAPH=1` / do not force `VLLM_RDNA_FUSED_HC=0` on Flash-Next | **Community** | `#vllm-rdna` Oct 10 (agent pastes). `dsv4-flash` still sets breakable graphs. |
@@ -585,7 +600,7 @@ they were written against (`recipes.md`, `overview.md`, `configuration.md`).
 | `vllm/fork.md` / `fork-progress.md` / `inkling.md` `#240`/`#242`/`#236`/`#232` | **Fork-source** | 29–30 Nov. HI2 Inkling recipes; `#236` merged; `#232`/`#234` EP |
 | `vllm/fork.md` / `fork-progress.md` / `inkling.md` `#243`/`#247`–`#249`/`#251` | **Fork-source** | 30 Nov. W8A8 MTP4; 2× offload ping-pong; TP=8 HI2; hier AR auto; TP DBO. Open `#250` is not a recipe |
 | `vllm/fork.md` / `fork-progress.md` / `flash-next-serve.md` FITQ `#261`/`#263` | **Fork-source / Needs verify** | Merged 3 Dec. Recipes `flashnext-fitq-mtp0` / `flashnext-fitq-dflash2`. `#general` / `#vllm-rdna` 3 Dec. Not Hub |
-| `vllm/fork.md` / `fork-progress.md` FA prefill `#256` | **Fork-source / Needs verify** | Merged 4 Dec 06:21 UTC `32d4cd85`. No new env defaults. Draft `#257` still open |
+| `vllm/fork.md` / `fork-progress.md` FA prefill `#256` / `#257` | **Fork-source / Needs verify** | `#256` merged 4 Dec 06:21 UTC `32d4cd85`. `#257` merged 4 Dec 11:39 UTC `315fcb70`. No new env defaults |
 | `tuning/p2p.md` / `troubleshooting/vllm.md` ROMED8 `hipIpc` | **Community / Needs verify** | `#motherboard` 30 Nov–2 Dec |
 | `tuning/p2p.md` Rome 1P multi-root-complex | **Community / Needs verify** | `#motherboard` 1 Dec — EPYC 7402 / ROMED8-2T; same-RC ~25.5 GB/s; cross-root reads ~7.5 GB/s. No PCI BDFs |
 | `troubleshooting/general.md` single-card PCI drop | **Community / Needs verify** | `#vllm-rdna` 1–2 Dec — PCI lock / “dead” card may be PSU or overheat; isolate one card |
@@ -594,7 +609,7 @@ they were written against (`recipes.md`, `overview.md`, `configuration.md`).
 | `vllm/fork-progress.md` dense INT8 `#259` | **Fork-source** | Merged 2 Dec. W8A8 `ONLY` path |
 | `tuning/p2p.md` / `troubleshooting/vllm.md` ACS after BIOS reset | **Community / Needs verify** | `#vllm-rdna` 2 Dec |
 | `tuning/p2p.md` / `setup/host-firmware.md` Huananzhi H12D-8D | **Community** | `#general` 2 Dec — not Super Micro dual-SP3 |
-| `vllm/fork-progress.md` snapshot | **Fork-source / Community** | 4 Dec Hub vs 0.34 HEAD vs GHCR `#198` vs Inkling `#205`–`#216`/`#240`/`#248` vs `#217` 27B vs `#221`/`#222`/`#227` kernels vs `#226`/`#238` KV vs `#225` PP3 vs `#228`/`#237`/`#243` W8A8 vs `#231`/`#239`/`#244`/`#247` rust vs `#245` Docker vs `#236` dequant vs `#232` EP vs `#251` DBO vs `#252`–`#254`/`#258`/`#259` Hy4/QSA/scratch vs FITQ `#261`/`#263` vs FA `#256` vs `#224`/`#229` CI vs GGUF `#189` vs EPLB `#175` vs TunableOp `#173` vs drafts `#223`/`#250`/`#262`/`#255`/`#257` |
+| `vllm/fork-progress.md` snapshot | **Fork-source / Community** | 5 Dec Hub vs 0.34 HEAD vs GHCR `#198` vs Inkling `#205`–`#216`/`#240`/`#248` vs `#217` 27B vs `#221`/`#222`/`#227` kernels vs `#226`/`#238` KV vs `#225` PP3 vs `#228`/`#237`/`#243` W8A8 vs `#231`/`#239`/`#244`/`#247` rust vs `#245` Docker vs `#236` dequant vs `#232` EP vs `#251` DBO vs `#252`–`#254`/`#258`/`#259` Hy4/QSA/scratch vs FITQ `#261`/`#263` vs FA `#256`/`#257` vs Qwen4 `#264` vs `#224`/`#229` CI vs GGUF `#189` vs EPLB `#175` vs TunableOp `#173` vs drafts `#223`/`#250`/`#262`/`#255`/`#265` |
 | `vllm/running.md` / `images.md` GHCR nightly | **Fork-source / Needs verify** | `#vllm-rdna` 1 Nov + CI `#151`/`#154`; `#198` 24 Nov `:nightly-0.34.0-rocm7.14.0`; git-tag `:v0.34.0` is 19 Nov pre-Inkling. Anonymous GHCR pull not confirmed |
 | `troubleshooting/vllm.md` 0.33 PLE CUDA graphs | **Fork-source** | `#vllm-rdna` 1–2 Nov + public PLE FULL/PIECEWISE fix |
 | `troubleshooting/vllm.md` 0.33 long-run crash | **Community / Needs verify** | `#vllm-rdna` 24 Nov — one ~18 h crash on 0.33 Qwen3.8-27B; HEAD is now 0.34 |
@@ -635,7 +650,9 @@ they were written against (`recipes.md`, `overview.md`, `configuration.md`).
 | `choose-a-stack.md` / `meta/resources.md` Strata 2× QFN ballpark | **Community / Needs verify** | `#strata` 10 Nov — 2× V620 IQ3-class Qwen Flash-Next clustered ~1200–1600 PP / ~40–70 TG with 128 GB DRAM; one Q3 host ~800/40. 11 Nov: OS-level 2 MiB hugepages (`vm.nr_hugepages`) required for stability on one 2× host (Strata 0.2.7 DeepSeek note; not a JSON flag; container untested); that IQ3_S host ~1200–2000 PP / ~50–70 TG. Prefer QFN / q3.8fn over Mix-128G-class DeepSeek packs. 16 Nov: 0.2.14.1 vs 0.2.12 on one 2× V620 POWER8 S822LC IQ4_XS host — 16k PP ~1199→~1286 (2×), ~962→~1043 (1×); decode noise. Not a recipe |
 | `choose-a-stack.md` / `meta/resources.md` Strata/Maya Hy4 + Inkling | **Community / Needs verify** | `#strata` 23–26 Nov — Hy4 (quant unspecified) decode ~QFN, prefill ~250 PP 2× / ~525 4×, decode ~45–50 on Maya; hipBLAS ROCm 10 tables no PP gain. 26 Nov: `--layer-split 0` ~350→~475–500 PP on one 4-card host; conversation cache on tmpfs; load stayed on one card. Inkling-2-Mini on Strata still 2-GPU locked |
 | `choose-a-stack.md` / `meta/resources.md` Cilla-v620 Maya fork | **Community / Needs verify** | `#general` 9 Nov + public `crispyging/cilla-v620` `release/cilla-v620`. README: DeepSeek-V4.1-Flash-1017, ROCm 7.2.4, Python 3.11, four-V620 opt-in LAUNCHING.md. No wiki serve recipe. Mixed first-tries; 8× untested. `#strata` 10 Nov: 2× V620 + 128 GB DDR4 Maya DeepSeek ~30 t/s / ~200 PP vs ~1.5k Qwen Flash PP on the same host. 11 Nov: Mix-128G-class DeepSeek packs a poor 2× fit; Engram on NVMe can drop decode to single digits |
-| `choose-a-stack.md` / `llama-cpp/overview.md` Qwen4-35B-A3B | **Community / Needs verify** | `#general` 4 Dec + public `Qwen/Qwen4-35B-A3B` Apache-2.0. Stock llama.cpp 1× V620 Q4_K_M MTP-2 ~1951 PP / 84.1 tok/s; 4× Q8_K_XL ~3000 PP / ~130 tok/s. n-gram ~11.5 GB host RAM. No gfx1030 vLLM recipe |
+| `choose-a-stack.md` / `llama-cpp/overview.md` Qwen4-35B-A3B llama.cpp | **Community / Needs verify** | `#general` 4 Dec + public `Qwen/Qwen4-35B-A3B` Apache-2.0. Stock llama.cpp 1× V620 Q4_K_M MTP-2 ~1951 PP / 84.1 tok/s; 4× Q8_K_XL ~3000 PP / ~130 tok/s. n-gram ~11.5 GB host RAM |
+| `vllm/qwen4.md` / `fork-progress.md` Qwen4 `#264` | **Fork-source / Needs verify** | Merged 5 Dec. Recipes `qwen4-35b-mtp2` / `qwen4-35b-mtp0`. `#general` / `#vllm-rdna` 4–5 Dec. Not Hub |
+| `troubleshooting/vllm.md` fs KV secondary tier | **Community / Needs verify** | `#vllm-rdna` 4 Dec — `--kv-offloading-size` + `OffloadingConnector` / `TieringOffloadingSpec` `fs` tier. Disk wear/loop caveats still apply |
 | `vllm/fork.md` / `fork-progress.md` RidgeFill `#155` | **Fork-source** | Public `#155` + `#vllm-rdna` 4–6 Nov. `VLLM_RDNA_RIDGEFILL` defaults off; quality gate not met 6 Nov; not a recipe |
 | `troubleshooting/vllm-flash-next.md` 8× PLE disk / vision TP8 | **Community / Needs verify** | `#vllm-rdna` / `#general` 5 Nov — Tyan S8030 ~128 GB needed `PLE=int4-disk`; vision-on crashed TP8. 6 Nov: TP8 expected better decode, TP=4,PP=2 better prefill. HEAD now ships `flashnext-tp8-mtp2` / `flashnext-tp4pp2-mtp2` (replace `PCI_BUSES`). 7–8 Nov: two hosts held both layouts at ~120 W / ~1900 MHz; `--enable-eplb` 64 redundant experts ate ~200–250k KV. 9 Nov: 8 and 32 replicas still not worth the KV loss (~1M tokens; one card ~24% busier). 10 Nov: freeze-after-soak to reclaim KV; linear layout ~20–25% imbalanced. 12 Nov: 400B traces still ~22% linear rank delta (drafter ~27%); local rebalance evened per-card power — local WIP. 22 Nov `#benchmarks` (recorded 13 Nov): community production TP=4×PP=2 (26,22) KV 15 GiB DENSE_INT8 150 W/1900 MHz numbers — **Community / Needs verify** |
 | `tuning/p2p.md` dual-PEX88096 counters | **Community / Needs verify** | `#vllm-rdna` 7 Nov — inter-switch uplink not saturating; latency/DMA lead. `#other` 5 Nov — P2P config same as no-switch |
