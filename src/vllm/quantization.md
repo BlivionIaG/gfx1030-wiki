@@ -217,6 +217,14 @@ on **1–2×** V620 (`RECIPE=inkling2-hi2-tp1` / `-tp2`; Rust siblings `#242` ar
 text-only). Default `VLLM_RDNA2_HI2_ACT_MODE=a8`. **Not** Hub. This is a
 different checkpoint from native NVFP4 `inkling2-mini-*` — [Inkling HI2](inkling.md#hi2-35bpw).
 
+`#vllm-rdna` (5–6 Dec): merged
+[`#265`](https://github.com/opengfx1030/vllm-rdna/pull/265) / [`#266`](https://github.com/opengfx1030/vllm-rdna/pull/266)
+serves Qwen4-35B-A3B **HI2 v5.0**
+([`BlivionIaG/Qwen4-35B-A3B-HI2-4bpw`](https://huggingface.co/BlivionIaG/Qwen4-35B-A3B-HI2-4bpw),
+`format_version="5.0"`, `gauss_lm_i8`) on **1–2×** V620
+(`RECIPE=qwen4-35b-hi2-tp1` / `-tp2`, vision-on). **Not** Hub. Different runtime
+from HI2 v4.1 Inkling / 27B packs — [Qwen4 HI2](qwen4.md#hi2-v5).
+
 `#vllm-rdna` (12–15 Nov): **oQ6e** Flash-Next packs are public on Hugging Face (search
 [`Qwen3.8-Flash-Next-oQ6e`](https://huggingface.co/models?search=Qwen3.8-Flash-Next-oQ6e);
 one listed pack is

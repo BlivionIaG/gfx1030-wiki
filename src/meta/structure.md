@@ -30,7 +30,7 @@ src/
     recipes.md             # Hub -extras and recipe-container presets
     inkling.md             # Inkling-2-Mini HEAD recipes (`#195` / `#196`)
     hy4-flash.md           # Hy4-flash HI2 TP=4 (`#253` / `#258`)
-    qwen4.md               # Qwen4-35B-A3B HEAD recipes (`#264`)
+    qwen4.md               # Qwen4-35B-A3B HEAD recipes (`#264` / HI2 `#265`/`#266`)
     flash-next.md          # Flash-Next status, card counts, AutoRound
     flash-next-serve.md    # Flash-Next serve lines (FULL_AND_PIECEWISE, #17, PP3)
     configuration.md       # Env vars, CUDA graphs, compose
