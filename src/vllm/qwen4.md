@@ -5,7 +5,8 @@
 > ([`#264`](https://github.com/opengfx1030/vllm-rdna/pull/264) merged 5 Dec 2026;
 > HI2 v5 [`#265`](https://github.com/opengfx1030/vllm-rdna/pull/265) 5 Dec 16:35 UTC;
 > 1×/2× vision recipes [`#266`](https://github.com/opengfx1030/vllm-rdna/pull/266)
-> 5 Dec 20:55 UTC). **Not** in Hub **`v0.31.0-extras`**. See
+> 5 Dec 20:55 UTC; HI2 codebook [`#268`](https://github.com/opengfx1030/vllm-rdna/pull/268)
+> 6 Dec 14:35 UTC). **Not** in Hub **`v0.31.0-extras`**. See
 > [Verification status](../reference/verification.md#qwen4md).
 
 Official [`Qwen/Qwen4-35B-A3B`](https://huggingface.co/Qwen/Qwen4-35B-A3B)
@@ -21,10 +22,11 @@ HEAD has two families:
 3.5 **35B / 27B**, **not** a Flash-Next replacement. Day-to-day Flash-Next stays
 `RECIPE=flashnext-mtp2`.
 
-Pull HEAD **after `#266`** (tip `6f64da6d`) or org GHCR `nightly` from that merge.
-Draft [`#268`](https://github.com/opengfx1030/vllm-rdna/pull/268) (HI2 v5
-`gauss_lm_i8` codebook alignment) is **not** a recipe. Open Flash-Next drafts
-`#250` / `#262` / `#267` are also **not** Qwen4 recipes.
+Pull HEAD **after `#268`** (merge `b31f9a6e`; tip after `#269` is `e7dce791`)
+or org GHCR `nightly` from that merge. Flash-Next prefill / mixed-step
+[`#267`](https://github.com/opengfx1030/vllm-rdna/pull/267) /
+[`#269`](https://github.com/opengfx1030/vllm-rdna/pull/269) are **not** Qwen4
+recipes — they change `flashnext-w8a8-mtp*` on the same HEAD.
 
 Stock llama.cpp on 1× V620 remains a community first-day path for the **BF16**
 checkpoint — [choose a stack](../choose-a-stack.md#what-fits-well-on-v620). HEAD
@@ -58,7 +60,7 @@ native Qwen4 renderer is **not** ported. Pass that directory as `--tokenizer`.
 | PLE | **`bf16`** | Recipe comments: ~**41 GB** 16×10M n-gram table in **host RAM** (not VRAM). Backbone ~**18 GB** FP16 per card at TP=4 |
 | HIP prefill GEMM | **on** (`VLLM_RDNA_HIP_PREFILL_GEMM=1`) | Code default is **0**. These recipes turn it on |
 | MonoKernel | **off** | K2 kernel is Flash-Next H=2560 / E=512 |
-| Hub | **No** | Clone HEAD / GHCR `nightly` after `#266` |
+| Hub | **No** | Clone HEAD / GHCR `nightly` after `#268` |
 
 Do **not** copy another host’s `HIP_VISIBLE_DEVICES` list. The launcher default
 on a 4-card box is `0,1,2,3`. `PRINT=1` dumps the exact argv.
@@ -86,6 +88,13 @@ runtime (`--quantization hi2`, `format_version="5.0"`, `gauss_lm_i8` codebooks).
 [`#266`](https://github.com/opengfx1030/vllm-rdna/pull/266) adds the 1× / 2×
 recipe files plus native gfx1030 HIP ViT (`VLLM_RDNA_VIT_HIP=1`,
 `Qwen4MoeProcessor`).
+[`#268`](https://github.com/opengfx1030/vllm-rdna/pull/268) (6 Dec) aligns the
+default `_GAUSS_LM_I8` codebook with the HI2 v5 spec — **no new flags**.
+Layers that omit per-tensor `cb*_i8` tables no longer over-scale
+(+2.3% to +5.6% on the old 4-bit fallback). Author-host 2×
+`qwen4-35b-hi2-tp2` WikiText-2 PPL **6.70 → 6.53** (−2.51%); ITL / TTFT stay
+flat. `#vllm-rdna` / `#general` (6 Dec): same speed, better results.
+**Fork-source.** Pull HEAD **after `#268`**.
 
 Public pack:
 [`BlivionIaG/Qwen4-35B-A3B-HI2-4bpw`](https://huggingface.co/BlivionIaG/Qwen4-35B-A3B-HI2-4bpw)
@@ -130,14 +139,22 @@ yourself.
 Author-host multimodal (384×384 and 1024×768) **PASS**. Weights ~**21.2 GiB** on
 1× / ~**11.3 GiB**/GPU on 2×. Treat those as **Fork-source**.
 
-`#vllm-rdna` (6 Dec) posted a public BetterBench 0.6.1 run of
-`RECIPE=qwen4-35b-hi2-tp1` on **1×** V620 (tree `6f64da6d`, MTP=2, vision on):
-combined decode ~**101** tok/s, c=8 aggregate ~**165** tok/s, 64k-class prefill
-median ~**2575** tok/s. **Community / Needs verify** — not wiki-tested, not the
-author-host `serve_validate.sh` table.
+`#general` / `#vllm-rdna` (6 Dec) published a BetterBench 0.6.1 report of the
+HI2 recipes on **1× / 2× / 4×** V620 (tree `6f64da6d`, MTP=2, vision on,
+**before** `#268`):
+[Qwen4-35B-A3B HI2 on V620](https://blivioniag.github.io/benchmarks/qwen4-35b-a3b-hi2-v620/REPORT.html).
 
-Draft `#268` may change the **default** `gauss_lm_i8` codebook to match the
-normative spec. Stay on merged `#266` until that lands.
+| Arm | Launch | Combined decode (c=1) | c=8 agg | ~47k prefill |
+|---|---|---:|---:|---:|
+| TP=1 | `RECIPE=qwen4-35b-hi2-tp1` | 100.9 | 164.9 | 2575 tok/s |
+| TP=2 | `RECIPE=qwen4-35b-hi2-tp2` | 131.1 | 326.7 | 3804 tok/s |
+| TP=4 | `RECIPE=qwen4-35b-hi2-tp2 TP=4` | 155.5 | 459.0 | 4300 tok/s |
+
+TP=4 is **not** a shipped recipe — it is `-tp2` with `TP=4` (EP=4). The 1-card
+arm saturates by c=4; a concurrency-only `MAXBAT=2048` rerun cut c=8 TTFT p50
+**4521 → 1628** ms. **Community / Needs verify** — not wiki-tested, not the
+author-host `serve_validate.sh` table, and the pin is pre-`#268` so quality
+(not the speed table) may differ after the codebook fix.
 
 ## Related
 

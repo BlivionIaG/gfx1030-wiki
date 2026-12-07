@@ -293,18 +293,19 @@ Community notes (`#vllm-rdna`):
   untrustworthy vs live agentic. **`--max-num-batched-tokens 2048`** slightly helped ITL on that
   host.
 - **Merged** [`opengfx1030/vllm-rdna#36`](https://github.com/opengfx1030/vllm-rdna/pull/36) (5 Oct
-  2026) is the public landing of that work: opt-in
+  2026) is the public landing of that work on Hub **`v0.31.0-extras`**: opt-in
   `VLLM_RDNA_DYNAMIC_PREFILL=1` self-tunes the same two knobs (chunk cap + step cadence) from
-  live traffic. Default **off** — the static CLI path is unchanged. `#vllm-rdna` (Oct 4–5): the
+  live traffic. Default **off**. `#vllm-rdna` (Oct 4–5): the
   earlier static pair still **paused decode** while a prefill ran; the dynamic controller kept
   decode moving (**~25 t/s** burst with pauses at 3 decode + 1 prefill). Author follow-up (Oct 5):
   recovered about **half** of the mixed-prefill cliff (**below 500 → ~1100** tok/s PP) and auto-adjusts
-  with load. Author: synthetic benches will not show much (slight tok/s drop, better inter-token
-  latency). Still **Needs verify** on a second host; **not** in Hub `-extras`.
-  When chasing **max single-stream PP**, leave the dynamic flag **off** and **unset** the static
-  interval / threshold — they trade PP for mixed decode. Same Sep 29 thread: a ~**2k → ~1450** PP
-  drop on latest extras was **resident MoE off** (`VLLM_RDNA_MOE_RESIDENT=1` recovered ~2k), not
-  the scheduler flags.
+  with load. **HEAD after [`#269`](https://github.com/opengfx1030/vllm-rdna/pull/269) (7 Dec)
+  removed** `dynamic_prefill.py` and that env. Mixed-load on `RECIPE=flashnext-w8a8-mtp4`
+  now defaults `DECODE_STALL_MS=285` / `DECODE_SHARE=0.20` (set `DECODE_STALL_MS=0` to opt
+  out). Hub bake still has `#36`. When chasing **max single-stream PP** on Hub, leave the
+  dynamic flag **off** and **unset** the static interval / threshold. Same Sep 29 thread: a
+  ~**2k → ~1450** PP drop on latest extras was **resident MoE off**
+  (`VLLM_RDNA_MOE_RESIDENT=1` recovered ~2k), not the scheduler flags.
 - Concurrent MTP **9–16 token rows** (three chats × MTP-2) used to fall back to tile Triton. Merged
   [`#26`](https://github.com/opengfx1030/vllm-rdna/pull/26) opts in
   `VLLM_ROCM_MOE_SKINNY_MAX_M=16` (default stays **8**). PR regular-text c=3: **~47 → ~52 t/s**

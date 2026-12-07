@@ -243,6 +243,10 @@ until both were restored. Do not disable VT-d to “help” inference, and re-se
 - **Do not tensor-split across a daisy-chained pair of switches** — that single inter-switch link
   is a TP bottleneck. Prefer TP **inside** one switch and pipeline-parallel **between** switches
   (vLLM can do TP+PP that way; llama.cpp generally cannot).
+- `#general` (5–7 Dec): on a **Tyan S8030** class host with **two 5-GPU PLX88096** switches on
+  separate CPU x16 slots, the **motherboard↔PLX** cabling would not hold **PCIe 4** without
+  errors — community **pinned the uplink to gen3**. Intra-switch card↔card can still be gen4.
+  **Community / Needs verify.**
 - `#general` (4–5 Nov): **dual PLX88096** **8× V620** still **Needs verify**.
   `NCCL_P2P_LEVEL=pix` only enables **intra-switch** P2P; **TP8** or **TP=4,PP=2**
   across the two switches forced host-staged DMA (community: KFD **userptr

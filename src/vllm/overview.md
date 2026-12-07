@@ -19,7 +19,7 @@ Not sure whether to use vLLM or llama.cpp? Start with [llama.cpp or vLLM](../cho
 | Which image / model / card count (27B, presets) | [Recipes](./recipes.md) |
 | Inkling-2-Mini (1–4×, HEAD `#195`–`#216`; HI2 3.5 bpw `#240`) | [Inkling-2-Mini](./inkling.md) |
 | Hy4-flash HI2 (`RECIPE=hy4-flash-hi2-tp4-rust`, HEAD `#253`/`#258`) | [Hy4-flash](./hy4-flash.md) |
-| Qwen4-35B-A3B (`RECIPE=qwen4-35b-mtp*` 4× `#264`; HI2 `qwen4-35b-hi2-tp*` 1–2× `#266`) | [Qwen4-35B-A3B](./qwen4.md) |
+| Qwen4-35B-A3B (`RECIPE=qwen4-35b-mtp*` 4× `#264`; HI2 `qwen4-35b-hi2-tp*` 1–2× `#266`/`#268`) | [Qwen4-35B-A3B](./qwen4.md) |
 | GLM-5.3-Flash on 8× (local 0.30 fork) | [Recipes — GLM-5.3-Flash](./recipes.md#glm-53-flash) |
 | Qwen3.8 Flash-Next (benchmarks and serve lines) | [Flash-Next](./flash-next.md) |
 | Flash-Next MonoKernel (`--monokernel`, HEAD) | [MonoKernel](./flash-next-serve.md#flash-next-monokernel) |

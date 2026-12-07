@@ -222,8 +222,10 @@ different checkpoint from native NVFP4 `inkling2-mini-*` — [Inkling HI2](inkli
 serves Qwen4-35B-A3B **HI2 v5.0**
 ([`BlivionIaG/Qwen4-35B-A3B-HI2-4bpw`](https://huggingface.co/BlivionIaG/Qwen4-35B-A3B-HI2-4bpw),
 `format_version="5.0"`, `gauss_lm_i8`) on **1–2×** V620
-(`RECIPE=qwen4-35b-hi2-tp1` / `-tp2`, vision-on). **Not** Hub. Different runtime
-from HI2 v4.1 Inkling / 27B packs — [Qwen4 HI2](qwen4.md#hi2-v5).
+(`RECIPE=qwen4-35b-hi2-tp1` / `-tp2`, vision-on). **Merged**
+[`#268`](https://github.com/opengfx1030/vllm-rdna/pull/268) (6 Dec) aligns the
+default `gauss_lm_i8` codebook with the v5 spec (PPL down, same speed). **Not**
+Hub. Different runtime from HI2 v4.1 Inkling / 27B packs — [Qwen4 HI2](qwen4.md#hi2-v5).
 
 `#vllm-rdna` (12–15 Nov): **oQ6e** Flash-Next packs are public on Hugging Face (search
 [`Qwen3.8-Flash-Next-oQ6e`](https://huggingface.co/models?search=Qwen3.8-Flash-Next-oQ6e);
@@ -297,9 +299,10 @@ fp16 for `M≥64`). Optional `VLLM_RDNA_W8A8_SHIFT=/path/to/calib` after a
 one-shot `VLLM_RDNA_W8A8_CALIB=capture:<dir>` boot. Author-host 16×2048 docs vs
 exact FP16: KL **0.05686 → 0.03730** (zero-calib) / **0.03486** (shift). Recipe
 `flashnext-w8a8-mtp4` sources `flashnext-w8a8-mtp2` with **MTP=4** and KV **4 GiB**.
-Decode GEMV is unchanged. **Not** Hub. Open
-[`#250`](https://github.com/opengfx1030/vllm-rdna/pull/250) is a further
-prefill-kernel tree — **not** a recipe.
+Decode GEMV is unchanged. **Not** Hub. **Merged**
+[`#267`](https://github.com/opengfx1030/vllm-rdna/pull/267) (6 Dec) is the
+prefill-kernel follow-up (rebased `#250`); [`#269`](https://github.com/opengfx1030/vllm-rdna/pull/269)
+(7 Dec) adds MixedStepController / adaptive MTP defaults on that recipe.
 
 ## INT4 KV cache (`int4_fp16_block`, HEAD)
 

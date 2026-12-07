@@ -188,8 +188,9 @@ Concurrent streams still split decode (community: **decode-only** two streams of
 **mixed prefill + decode** drops decode to **~1–6 t/s** and PP **below 500**). Prefer **one
 stream** plus prefix / radix cache unless you have measured overflow on `#24`. Merged
 [`#36`](https://github.com/opengfx1030/vllm-rdna/pull/36) (5 Oct) adds opt-in
-`VLLM_RDNA_DYNAMIC_PREFILL=1` so those interval / threshold knobs self-tune for mixed load —
-**Needs verify**, not a default serve recipe
+`VLLM_RDNA_DYNAMIC_PREFILL=1` on Hub **`v0.31.0-extras`**. **HEAD after
+[`#269`](https://github.com/opengfx1030/vllm-rdna/pull/269) (7 Dec) removed that
+controller** — mixed-load on `flashnext-w8a8-mtp4` uses `DECODE_STALL_MS=285`
 ([troubleshooting](../troubleshooting/vllm.md#prefill-blocks-decode)).
 `#vllm-rdna` (27 Nov): still the pointer for **more than one agent**; one 4× HEAD host
 reported **~80** tok/s with two agents. Same thread: HEAD **>3k** tok/s PP and
