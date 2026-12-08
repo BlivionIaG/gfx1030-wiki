@@ -156,6 +156,24 @@ arm saturates by c=4; a concurrency-only `MAXBAT=2048` rerun cut c=8 TTFT p50
 author-host `serve_validate.sh` table, and the pin is pre-`#268` so quality
 (not the speed table) may differ after the codebook fix.
 
+`#vllm-rdna` (7 Dec): a **1× 32 GB** host serving the published HI2 pack from
+GHCR `:nightly-0.34.0-rocm7.14.0` with **FP8 E4M3** KV saw weights ~**21–22 GiB**
+and KV ~**3–4 GiB**, leaving little room for two **128k** pools. Recipe default
+is still `KV=auto` / `MAXLEN=65536` (author-host comment: ~**5.25 GiB** KV at
+~124k tokens). Disk PLE (`PLE=engram-disk` / `hi2-disk`) is the documented
+host-RAM cut. Author pointed at **INT8 KV** as a possible follow-up — **not** a
+shipped `qwen4-35b-hi2-tp1` flag. Same thread: swapping Unsloth's official Qwen4
+MTP weights onto the pack was reported to help decode; the published HF card is
+already QAD. **Community / Needs verify.**
+
+Draft [`#270`](https://github.com/opengfx1030/vllm-rdna/pull/270) (8 Dec) is HI2
+**v6.0** (`u24_trellis`) runtime — **not** a recipe. Qualification (remote
+gfx1030 build, pytest, `serve_validate.sh` on a v6 pack) is unchecked. Stay on
+v5 `#268` until it merges.
+
+A separate experimental engine, not this vLLM path: [hix2](../choose-a-stack.md)
+(`#hix2`).
+
 ## Related
 
 - [Serve scripts](serve-scripts.md) — launcher hygiene

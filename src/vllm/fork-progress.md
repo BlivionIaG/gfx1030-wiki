@@ -2,7 +2,7 @@
 
 > **WIP snapshot:** Readable status of
 > [`opengfx1030/vllm-rdna`](https://github.com/opengfx1030/vllm-rdna) `rdna_extras`.
-> Dated **7 Dec 2026** from public merges + `#vllm-rdna` / `#hi2` / `#forum` /
+> Dated **8 Dec 2026** from public merges + `#vllm-rdna` / `#hi2` / `#hix2` / `#forum` /
 > `#llamacpp` / `#motherboard` / `#announcements` / `#benchmarks` / `#general`.
 > Kernel file lists and older chronicle rows stay on [Fork landscape](fork.md).
 > See [Verification status](../reference/verification.md#vllm-fork-progressmd).
@@ -332,6 +332,7 @@ Do **not** treat drafts as recipes. Full list:
 | RidgeFill late-layer cache fill | Open [`#155`](https://github.com/opengfx1030/vllm-rdna/pull/155) | `#vllm-rdna` (4–6 Nov) + PR verdict **6 Nov**: opt-in `VLLM_RDNA_RIDGEFILL` **defaults off**. Fill path is exact; **no map set met the quality gate**. **Not** a recipe. |
 | Native oQ6e kernels | Draft [`#178`](https://github.com/opengfx1030/vllm-rdna/pull/178) | `#vllm-rdna` (16 Nov): still **not** a serve path. Public HF packs exist; HIP recipe does not. [Quantization](quantization.md). |
 | QSA KV ping-pong | Open [`#255`](https://github.com/opengfx1030/vllm-rdna/pull/255) | Follow-up to merged `#254`. **Not** a recipe. |
+| HI2 v6.0 `u24_trellis` | Draft [`#270`](https://github.com/opengfx1030/vllm-rdna/pull/270) | `#vllm-rdna` (7–8 Dec): QAD v6 pack still in flight. Qualification unchecked. **Not** a recipe. Stay on `#268` v5. |
 
 `#vllm-rdna` (21 Oct): community DeepSeek-V4-Flash correctness write-up on a fork of
 `rdna_extras` (bf16→fp16 cast, logits all-gather, EP routing). HEAD
@@ -343,7 +344,7 @@ Flash stack (decode **31–43** tok/s, 30k PP **~466**; DSpark on the IQ2 pack) 
 **Needs verify**, not those in-tree recipes. Same thread: an **8×** full-weight
 try was ~**470** PP / ~**30** decode — still **Needs verify**.
 
-## Practical defaults (7 Dec)
+## Practical defaults (8 Dec)
 
 | Goal | Prefer |
 |---|---|
