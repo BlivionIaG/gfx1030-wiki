@@ -2,7 +2,7 @@
 
 > **WIP snapshot:** Readable status of
 > [`opengfx1030/vllm-rdna`](https://github.com/opengfx1030/vllm-rdna) `rdna_extras`.
-> Dated **8 Dec 2026** from public merges + `#vllm-rdna` / `#hi2` / `#hix2` / `#forum` /
+> Dated **9 Dec 2026** from public merges + `#vllm-rdna` / `#hi2` / `#hix2` / `#forum` /
 > `#llamacpp` / `#motherboard` / `#announcements` / `#benchmarks` / `#general`.
 > Kernel file lists and older chronicle rows stay on [Fork landscape](fork.md).
 > See [Verification status](../reference/verification.md#vllm-fork-progressmd).
@@ -310,6 +310,17 @@ stays `RECIPE=flashnext-mtp2`; W8A8 MTP4 is the recipe that picks up `#267` /
 TP=4 is `-tp2` + `TP=4`, **not** a shipped recipe. Combined decode **100.9 /
 131.1 / 155.5** tok/s. **Community / Needs verify.**
 
+## On HEAD since 8 Dec (HI2 v6)
+
+[`#270`](https://github.com/opengfx1030/vllm-rdna/pull/270) merged 8 Dec 12:49 UTC
+(`c534871d`). Same `qwen4-35b-hi2-tp*` recipes auto-dispatch on
+`format_version="6.0"`. **Not** Hub. Day-to-day Flash-Next stays
+`RECIPE=flashnext-mtp2`.
+
+| Landed | What | Notes |
+|---|---|---|
+| [`#270`](https://github.com/opengfx1030/vllm-rdna/pull/270) (8 Dec 12:49 UTC) | HI2 v6.0 `u24_trellis` runtime + gfx1030 HIP kernels | Pack [`BlivionIaG/Qwen4-35B-A3B-HI2-v6-4bpw`](https://huggingface.co/BlivionIaG/Qwen4-35B-A3B-HI2-v6-4bpw). Author-host 2× `qwen4-35b-hi2-tp2` 1k c=1 **154.26** tok/s / **3959** PP; 16k c=1 **149.49** / **3999** PP; served PPL **6.85** vs **7.20** v5. Merge `c534871d`. `#vllm-rdna` (9 Dec): roughly on par with Unsloth UD-Q4_K_XL; not a Flash-Next/AWQ quality claim. hix2 still **v5 only**. **Fork-source**. **Not** Hub. [Qwen4 HI2 v6](qwen4.md#hi2-v6). |
+
 ## Open backlog (selected)
 
 Do **not** treat drafts as recipes. Full list:
@@ -332,7 +343,6 @@ Do **not** treat drafts as recipes. Full list:
 | RidgeFill late-layer cache fill | Open [`#155`](https://github.com/opengfx1030/vllm-rdna/pull/155) | `#vllm-rdna` (4–6 Nov) + PR verdict **6 Nov**: opt-in `VLLM_RDNA_RIDGEFILL` **defaults off**. Fill path is exact; **no map set met the quality gate**. **Not** a recipe. |
 | Native oQ6e kernels | Draft [`#178`](https://github.com/opengfx1030/vllm-rdna/pull/178) | `#vllm-rdna` (16 Nov): still **not** a serve path. Public HF packs exist; HIP recipe does not. [Quantization](quantization.md). |
 | QSA KV ping-pong | Open [`#255`](https://github.com/opengfx1030/vllm-rdna/pull/255) | Follow-up to merged `#254`. **Not** a recipe. |
-| HI2 v6.0 `u24_trellis` | Draft [`#270`](https://github.com/opengfx1030/vllm-rdna/pull/270) | `#vllm-rdna` (7–8 Dec): QAD v6 pack still in flight. Qualification unchecked. **Not** a recipe. Stay on `#268` v5. |
 
 `#vllm-rdna` (21 Oct): community DeepSeek-V4-Flash correctness write-up on a fork of
 `rdna_extras` (bf16→fp16 cast, logits all-gather, EP routing). HEAD
@@ -344,12 +354,12 @@ Flash stack (decode **31–43** tok/s, 30k PP **~466**; DSpark on the IQ2 pack) 
 **Needs verify**, not those in-tree recipes. Same thread: an **8×** full-weight
 try was ~**470** PP / ~**30** decode — still **Needs verify**.
 
-## Practical defaults (8 Dec)
+## Practical defaults (9 Dec)
 
 | Goal | Prefer |
 |---|---|
 | Docker / least friction | Hub **`v0.31.0-extras`** (still the published bake) |
-| HEAD / 0.34 kernels in Docker | Org GHCR **`nightly`** / `:nightly-0.34.0-rocm7.14.0` — pull a digest **after `#269`** (7 Dec; includes Qwen4 `#264`/`#265`/`#266`/`#268`, Flash-Next prefill `#267`, mixed-step `#269`), or clone tip `e7dce791`. Do **not** use `:v0.34.0` for Inkling (19 Nov). Anonymous GHCR pull **Needs verify**. |
+| HEAD / 0.34 kernels in Docker | Org GHCR **`nightly`** / `:nightly-0.34.0-rocm7.14.0` — pull a digest **after `#270`** (8 Dec; includes Qwen4 `#264`/`#265`/`#266`/`#268`/`#270`, Flash-Next prefill `#267`, mixed-step `#269`), or clone merge `c534871d`. Do **not** use `:v0.34.0` for Inkling (19 Nov). Anonymous GHCR pull **Needs verify**. |
 | 4× Flash-Next day-to-day on HEAD | `RECIPE=flashnext-mtp2` (+ HIP defaults from `#130`; `#227` decode kernels are **on**). W8A8 prefill stays **off** unless you pick `flashnext-w8a8-mtp2`. HEAD after `#269`: `#36` `VLLM_RDNA_DYNAMIC_PREFILL` is **gone**; mixed-load on `flashnext-w8a8-mtp4` uses `DECODE_STALL_MS=285`. `#vllm-rdna` (27 Nov): one 4× host **>3k** tok/s PP and **100–170** tok/s TG with MTP. **Community**. Leapdragon-era images still sit around **~1900** PP / **~68** TG. |
 | Faster Flash-Next decode experiment | HEAD `#227` is already the default HIP decode path. `EXTRA_ARGS="--monokernel"` remains an ITL A/B. Set `VLLM_RDNA_DECODE_I8_MAX=8` and `VLLM_RDNA_HC_I8_MAX=8` to roll `#227` back. |
 | 3× Flash-Next | `RECIPE=flashnext-pp3` or `flashnext-pp3-mtp2` — HEAD **after `#225`**. `#217` / `93c59de2` MTP2 does **not** boot. Prefer `nightly-rocm7.14.0` after that merge. |
@@ -365,7 +375,7 @@ try was ~**470** PP / ~**30** decode — still **Needs verify**.
 | 2× 27B HI2 (HEAD) | `RECIPE=27b-hi2-tp2` (or `-mtp2` for c=1). **Not** Hub. |
 | Inkling-2-Mini (HEAD, 0.34) | Native NVFP4: `RECIPE=inkling2-mini-tp1` (1× 32 GB) / `-tp1-dspark` / `-tp1-offload` (16 GB) / `-tp2` / `-tp4`. HI2 3.5 bpw: `inkling2-hi2-tp1` / `-tp1-dspark` / `-tp2` (`#240`; Rust siblings `#242` are text-only). **8×:** `inkling2-hi2-tp8-rust` (`#248`/`#249`). TP=2/4 DSpark **on by default**. **Not** Hub. |
 | Hy4-flash HI2 (HEAD, 4×) | `RECIPE=hy4-flash-hi2-tp4-rust` (`#253` + `#258`). Pack [`BlivionIaG/Hy4-flash-HI2-3.5bpw`](https://huggingface.co/BlivionIaG/Hy4-flash-HI2-3.5bpw). Rust / **`language-model-only`**. **Not** Hub. [Hy4-flash](hy4-flash.md). |
-| Qwen4-35B-A3B (HEAD, 4× stock / 1–2× HI2) | Stock BF16: `RECIPE=qwen4-35b-mtp2` (or `qwen4-35b-mtp0`) (`#264`). HI2: `qwen4-35b-hi2-tp1` / `-tp2` (`#266` + codebook `#268`) + [`BlivionIaG/Qwen4-35B-A3B-HI2-4bpw`](https://huggingface.co/BlivionIaG/Qwen4-35B-A3B-HI2-4bpw). **Not** Hub. [Qwen4](qwen4.md). |
+| Qwen4-35B-A3B (HEAD, 4× stock / 1–2× HI2) | Stock BF16: `RECIPE=qwen4-35b-mtp2` (or `qwen4-35b-mtp0`) (`#264`). HI2 v5: `qwen4-35b-hi2-tp1` / `-tp2` (`#266` + codebook `#268`) + [`BlivionIaG/Qwen4-35B-A3B-HI2-4bpw`](https://huggingface.co/BlivionIaG/Qwen4-35B-A3B-HI2-4bpw). HI2 v6: same recipes + [`BlivionIaG/Qwen4-35B-A3B-HI2-v6-4bpw`](https://huggingface.co/BlivionIaG/Qwen4-35B-A3B-HI2-v6-4bpw) (`#270`). **Not** Hub. [Qwen4](qwen4.md). |
 
 ## Related
 

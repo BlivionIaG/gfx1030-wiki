@@ -6,25 +6,27 @@
 > HI2 v5 [`#265`](https://github.com/opengfx1030/vllm-rdna/pull/265) 5 Dec 16:35 UTC;
 > 1×/2× vision recipes [`#266`](https://github.com/opengfx1030/vllm-rdna/pull/266)
 > 5 Dec 20:55 UTC; HI2 codebook [`#268`](https://github.com/opengfx1030/vllm-rdna/pull/268)
-> 6 Dec 14:35 UTC). **Not** in Hub **`v0.31.0-extras`**. See
+> 6 Dec 14:35 UTC; HI2 v6 [`#270`](https://github.com/opengfx1030/vllm-rdna/pull/270)
+> 8 Dec 12:49 UTC). **Not** in Hub **`v0.31.0-extras`**. See
 > [Verification status](../reference/verification.md#qwen4md).
 
 Official [`Qwen/Qwen4-35B-A3B`](https://huggingface.co/Qwen/Qwen4-35B-A3B)
 (**Apache-2.0**) is a **35B / 3B-active** MoE (`qwen4_moe`, Qwen4Exp architecture).
-HEAD has two families:
+HEAD has three families:
 
 | Family | Cards | Recipe | Weights |
 |---|---|---|---|
 | Stock BF16 served as FP16 | **4×** V620 (`TP=4` / `EP=4`) | `qwen4-35b-mtp2` / `qwen4-35b-mtp0` | [`Qwen/Qwen4-35B-A3B`](https://huggingface.co/Qwen/Qwen4-35B-A3B) |
 | HI2 v5.0 ~4 bpw | **1×** or **2×** | `qwen4-35b-hi2-tp1` / `qwen4-35b-hi2-tp2` | [`BlivionIaG/Qwen4-35B-A3B-HI2-4bpw`](https://huggingface.co/BlivionIaG/Qwen4-35B-A3B-HI2-4bpw) |
+| HI2 v6.0 ~4 bpw (`u24_trellis`) | **1×** or **2×** | same `qwen4-35b-hi2-tp*` (auto-dispatch) | [`BlivionIaG/Qwen4-35B-A3B-HI2-v6-4bpw`](https://huggingface.co/BlivionIaG/Qwen4-35B-A3B-HI2-v6-4bpw) |
 
 `#general` / `#vllm-rdna` (4–6 Dec): this is an option for hosts that were on
 3.5 **35B / 27B**, **not** a Flash-Next replacement. Day-to-day Flash-Next stays
 `RECIPE=flashnext-mtp2`.
 
-Pull HEAD **after `#268`** (merge `b31f9a6e`; tip after `#269` is `e7dce791`)
-or org GHCR `nightly` from that merge. Flash-Next prefill / mixed-step
-[`#267`](https://github.com/opengfx1030/vllm-rdna/pull/267) /
+Pull HEAD **after `#270`** (merge `c534871d`) for HI2 v6, or **after `#268`**
+(merge `b31f9a6e`) for HI2 v5 only. Org GHCR `nightly` from that merge. Flash-Next
+prefill / mixed-step [`#267`](https://github.com/opengfx1030/vllm-rdna/pull/267) /
 [`#269`](https://github.com/opengfx1030/vllm-rdna/pull/269) are **not** Qwen4
 recipes — they change `flashnext-w8a8-mtp*` on the same HEAD.
 
@@ -166,13 +168,51 @@ shipped `qwen4-35b-hi2-tp1` flag. Same thread: swapping Unsloth's official Qwen4
 MTP weights onto the pack was reported to help decode; the published HF card is
 already QAD. **Community / Needs verify.**
 
-Draft [`#270`](https://github.com/opengfx1030/vllm-rdna/pull/270) (8 Dec) is HI2
-**v6.0** (`u24_trellis`) runtime — **not** a recipe. Qualification (remote
-gfx1030 build, pytest, `serve_validate.sh` on a v6 pack) is unchecked. Stay on
-v5 `#268` until it merges.
+## HI2 v6 4 bpw (1× / 2×) {#hi2-v6}
+
+[`#270`](https://github.com/opengfx1030/vllm-rdna/pull/270) merged **8 Dec
+12:49 UTC** (`c534871d`). It is the HI2 **v6.0** runtime
+(`--quantization hi2`, `format_version="6.0"`, `u24_trellis` 33-codec SoA
+tiles + `int8row` PLE). `HI2Config` auto-dispatches on `format_version`, so
+the same `qwen4-35b-hi2-tp1` / `-tp2` recipe files serve v5 or v6 — point
+`MODEL` at the matching pack. v5 `#268` is **not** retracted.
+
+Public pack:
+[`BlivionIaG/Qwen4-35B-A3B-HI2-v6-4bpw`](https://huggingface.co/BlivionIaG/Qwen4-35B-A3B-HI2-v6-4bpw)
+(~**40.55 GiB**, measured **4.41 bpw**, QAD). Quantizer
+[`BlivionIaG/hi2`](https://github.com/BlivionIaG/hi2) v6.0. `#vllm-rdna` (8–9
+Dec). Pull HEAD **after `#270`**. **Not** Hub.
+
+```sh
+MODEL=/path/to/Qwen4-35B-A3B-HI2-v6-4bpw VENV=/path/to/venv \
+  bash tools/rdna/serve_rdna.sh RECIPE=qwen4-35b-hi2-tp2
+```
+
+`#270` author-host 2× V620 (`RECIPE=qwen4-35b-hi2-tp2`, TP=2 / EP=2, MTP=2,
+vision-on, Fork-source, not wiki-tested):
+
+| Cell | Prefill tok/s | Decode tok/s/req |
+|---|---:|---:|
+| 1k × 512, c=1 | 3959 | 154.26 |
+| 1k × 512, c=4 | — | 71.05 (252.42 agg) |
+| 1k × 512, c=8 | — | 50.56 (345.99 agg) |
+| 16k × 1k, c=1 | 3999 | 149.49 |
+
+Weights ~**10.68 GiB**/GPU, KV **15.56 GiB** (~885k tokens). Served PPL probe
+**6.85** vs **7.20** on the v5 pack. Prefix-cache TTFT **2.36×**. Stall probe
+**PASS**. Treat those as **Fork-source**. Discord tok/s stays **Needs verify**.
+
+`#vllm-rdna` (9 Dec): HI2 v6 4bpw is **roughly on par** with Unsloth
+**UD-Q4_K_XL** (HF card: Unsloth KLD **0.028** vs HI2 v6 QAD **0.036** on the
+same 18-window BF16 teacher). Same thread: do **not** treat it as near-lossless
+vs Flash-Next / AWQ until an A/B lands. vLLM **GGUF** for this model is
+plugin-supported on the image but **not** the recommended Qwen4 path (HI2 is).
+**Community / Needs verify.**
 
 A separate experimental engine, not this vLLM path: [hix2](../choose-a-stack.md)
-(`#hix2`).
+(`#hix2`). That engine still packs **HI2 v5** Qwen4 — a v6 pack raises
+`MissingHi2Tensor` (`u24_trellis` not yet supported). Use vLLM HEAD after
+`#270` for v6. **Not** a wiki default.
 
 ## Related
 

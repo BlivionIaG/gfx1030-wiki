@@ -224,8 +224,13 @@ serves Qwen4-35B-A3B **HI2 v5.0**
 `format_version="5.0"`, `gauss_lm_i8`) on **1–2×** V620
 (`RECIPE=qwen4-35b-hi2-tp1` / `-tp2`, vision-on). **Merged**
 [`#268`](https://github.com/opengfx1030/vllm-rdna/pull/268) (6 Dec) aligns the
-default `gauss_lm_i8` codebook with the v5 spec (PPL down, same speed). **Not**
-Hub. Different runtime from HI2 v4.1 Inkling / 27B packs — [Qwen4 HI2](qwen4.md#hi2-v5).
+default `gauss_lm_i8` codebook with the v5 spec (PPL down, same speed).
+**Merged** [`#270`](https://github.com/opengfx1030/vllm-rdna/pull/270) (8 Dec)
+adds HI2 **v6.0** (`u24_trellis`) and
+[`BlivionIaG/Qwen4-35B-A3B-HI2-v6-4bpw`](https://huggingface.co/BlivionIaG/Qwen4-35B-A3B-HI2-v6-4bpw);
+same recipes auto-dispatch on `format_version`. **Not** Hub. Different runtime
+from HI2 v4.1 Inkling / 27B packs — [Qwen4 HI2](qwen4.md#hi2-v5) /
+[v6](qwen4.md#hi2-v6).
 
 `#vllm-rdna` (12–15 Nov): **oQ6e** Flash-Next packs are public on Hugging Face (search
 [`Qwen3.8-Flash-Next-oQ6e`](https://huggingface.co/models?search=Qwen3.8-Flash-Next-oQ6e);
