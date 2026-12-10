@@ -210,9 +210,11 @@ plugin-supported on the image but **not** the recommended Qwen4 path (HI2 is).
 **Community / Needs verify.**
 
 A separate experimental engine, not this vLLM path: [hix2](../choose-a-stack.md)
-(`#hix2`). That engine still packs **HI2 v5** Qwen4 — a v6 pack raises
-`MissingHi2Tensor` (`u24_trellis` not yet supported). Use vLLM HEAD after
-`#270` for v6. **Not** a wiki default.
+(`#hix2`). Morning **9 Dec** `MissingHi2Tensor` on a v6 pack is **historical** —
+HEAD after [`hix2#89`](https://github.com/BlivionIaG/hix2/pull/89) packs HI2
+v5/v6 `index_qk_proj`; the README lists Qwen4 HI2 **v5 / v6.0**. Wave 2
+prefill is [`hix2#77`](https://github.com/BlivionIaG/hix2/pull/77). Day-to-day
+vLLM v6 is still HEAD after `#270`. **Not** a wiki default.
 
 ## Related
 

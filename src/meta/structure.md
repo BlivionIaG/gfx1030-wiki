@@ -109,6 +109,7 @@ src/
 | llama.cpp vs vLLM | `choose-a-stack.md` |
 | Cilla / Maya HIP (not vLLM) | `choose-a-stack.md` + `meta/resources.md` |
 | hix2 (Zig, not ROCm/vLLM) | `choose-a-stack.md` + `meta/resources.md` |
+| Radiance gfx1030 HIP fork (not vLLM) | `choose-a-stack.md` + `meta/resources.md` |
 | Kernel source, fork branches | `vllm/fork.md` |
 | Hub vs HEAD vs backlog progress | `vllm/fork-progress.md` |
 | Docker image build (vllm-rdna-docker) | `vllm/images.md` |
