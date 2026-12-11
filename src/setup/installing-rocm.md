@@ -47,7 +47,7 @@ and Rocky 9 as ROCm RDNA2 targets was ahead of this matrix and is removed.
 Community hosts, not matrix rows:
 
 - Fedora 43, kernels 6.17.6 and 7.1.7, for the V620 power cap and P2P in
-  [`v620_toolbox`](https://github.com/blivioniag/v620_toolbox).
+  [`v620_toolbox`](https://github.com/opengfx1030/v620_toolbox).
 - Ubuntu 26.04 kernel `7.0.0-30-generic` for that repo's Ubuntu power-cap path.
 - `#llamacpp` (Sep 17): a distro Ubuntu 26.04 install can ship **ROCm/HIP 7.1**. That is not the
   multi-GPU pin below.
@@ -101,7 +101,7 @@ sudo usermod -aG render,video "$LOGNAME"
 sudo reboot
 ```
 
-The [`v620_toolbox` README](https://github.com/blivioniag/v620_toolbox) notes that Secure Boot
+The [`v620_toolbox` README](https://github.com/opengfx1030/v620_toolbox) notes that Secure Boot
 refuses its unsigned `amdgpu` override. Sign the module or turn Secure Boot off before relying on
 that patch. The stock ROCm installer is a separate package path.
 
@@ -143,6 +143,7 @@ maintainer still **has not switched** the day-to-day vLLM box to ROCm 10
 10 improvement — not a vLLM pin. Same thread: a **10.1** from-source **PP3**
 serve spit **gibberish**. Day-to-day gfx1030 multi-GPU advice is still:
 **prefer 7.14.0** (or 7.2.0) unless you are deliberately lab-testing 10.x.
+`#vllm-rdna` (4 Dec): **10.2** is the same lab bucket. The vLLM pin stays **7.14**.
 
 ## Notes & gotchas
 

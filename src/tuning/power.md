@@ -7,8 +7,8 @@ AMD lists the V620 at **300 W** total board power
 The toolbox’s 250 W figure is the driver floor, not that board-power number.
 That's wasteful for inference, where the card spends most of its time memory-bound. This page summarizes
 how to unlock a **120 W floor** and apply a **180 W boot cap**, following the
-[`powertuning/`](https://github.com/blivioniag/v620_toolbox/tree/master/powertuning) feature of the
-[`v620_toolbox`](https://github.com/blivioniag/v620_toolbox) repo.
+[`powertuning/`](https://github.com/opengfx1030/v620_toolbox/tree/master/powertuning) feature of the
+[`v620_toolbox`](https://github.com/opengfx1030/v620_toolbox) repo.
 
 > Validated on **Fedora 43** (kernels **6.17.6** pre-7 / **7.1.7** post-7) and **Ubuntu 26.04 LTS**
 > (kernel `7.0.0-30-generic`). Community confirmation: **Fedora Server 44** + kernel **6.19**, 4× V620,
@@ -59,7 +59,7 @@ when the GPU matches the **V620 reference board** by PCI identity:
 - PCI device `1002:73a1`, subsystem `1002:0e34`
 
 It does **not** touch the VBIOS, `pp_table`, or `pp_features`. The published patch still names `sienna_cichlid_get_power_limit()` and was validated on kernels **6.17.6**, **7.1.7**, and Ubuntu **7.0.0-30**. It is not “any kernel ≥ 5.15”: current mainline uses `sienna_cichlid_init_ppt_limits()` instead. The canonical patch is
-[`patches/v620-powercap-min-120W.patch`](https://github.com/blivioniag/v620_toolbox/blob/master/powertuning/patches/v620-powercap-min-120W.patch)
+[`patches/v620-powercap-min-120W.patch`](https://github.com/opengfx1030/v620_toolbox/blob/master/powertuning/patches/v620-powercap-min-120W.patch)
 (portable across pre-7 and post-7 kernels via `noinline`).
 
 ```diff
@@ -76,19 +76,19 @@ It does **not** touch the VBIOS, `pp_table`, or `pp_features`. The published pat
 
 | Platform | Toolbox path | How the patch lands |
 |---|---|---|
-| **Fedora 43** | [`powertuning/`](https://github.com/blivioniag/v620_toolbox/tree/master/powertuning) | Kernel RPM bake or out-of-tree `amdgpu.ko` override |
-| **Ubuntu 26.04** | [`ubuntu_powertuning/`](https://github.com/blivioniag/v620_toolbox/tree/master/ubuntu_powertuning) | `v620-rebuild-amdgpu` — patches Ubuntu `amdgpu` source and installs to `/lib/modules/.../updates/` |
+| **Fedora 43** | [`powertuning/`](https://github.com/opengfx1030/v620_toolbox/tree/master/powertuning) | Kernel RPM bake or out-of-tree `amdgpu.ko` override |
+| **Ubuntu 26.04** | [`ubuntu_powertuning/`](https://github.com/opengfx1030/v620_toolbox/tree/master/ubuntu_powertuning) | `v620-rebuild-amdgpu` — patches Ubuntu `amdgpu` source and installs to `/lib/modules/.../updates/` |
 
 Both platforms share the same **120 W floor** patch logic, the same
-[`v620-cap-apply.sh`](https://github.com/blivioniag/v620_toolbox/blob/master/powertuning/scripts/v620-cap-apply.sh)
+[`v620-cap-apply.sh`](https://github.com/opengfx1030/v620_toolbox/blob/master/powertuning/scripts/v620-cap-apply.sh)
 runtime script, and the same
-[`v620-powercap.service`](https://github.com/blivioniag/v620_toolbox/blob/master/powertuning/systemd/v620-powercap.service)
+[`v620-powercap.service`](https://github.com/opengfx1030/v620_toolbox/blob/master/powertuning/systemd/v620-powercap.service)
 boot cap. Follow the README in the folder for your distro.
 
 ### Ubuntu quick path
 
 ```bash
-git clone https://github.com/blivioniag/v620_toolbox.git
+git clone https://github.com/opengfx1030/v620_toolbox.git
 cd v620_toolbox/ubuntu_powertuning
 
 # Install deps (see ubuntu_powertuning/README.md), then:
@@ -103,14 +103,14 @@ sudo reboot
 After reboot: `sudo dmesg | grep -i 'V620 powerfix'` and
 `../powertuning/scripts/v620-verify.sh`. Install the systemd unit and optional
 `kernel/postinst.d/v620-amdgpu` hook so future kernel updates rebuild the module —
-see [`ubuntu_powertuning/README.md`](https://github.com/blivioniag/v620_toolbox/blob/master/ubuntu_powertuning/README.md).
+see [`ubuntu_powertuning/README.md`](https://github.com/opengfx1030/v620_toolbox/blob/master/ubuntu_powertuning/README.md).
 
 > **Secure Boot:** disable it or sign the rebuilt module — unsigned overrides won't load with SB on.
 
 ## Two ways to apply it (Fedora)
 
 The toolbox provides scripts under
-[`powertuning/scripts/`](https://github.com/blivioniag/v620_toolbox/tree/master/powertuning/scripts):
+[`powertuning/scripts/`](https://github.com/opengfx1030/v620_toolbox/tree/master/powertuning/scripts):
 
 1. **Bake a kernel RPM** — `v620-kernel-bake.sh` builds a Fedora dist-git kernel RPM with the patch (and
    the P2P kernel-config delta) baked in. Survives cleanly across reboots.
@@ -228,7 +228,7 @@ still not a wiki default —
 [8× TP vs PP](../troubleshooting/vllm-flash-next.md#flash-next-8x-tp-vs-pp).
 
 See the full recipe, prerequisites, and the deep-dive docs
-([`docs/POWERCAP.md`](https://github.com/blivioniag/v620_toolbox/blob/master/powertuning/docs/POWERCAP.md))
+([`docs/POWERCAP.md`](https://github.com/opengfx1030/v620_toolbox/blob/master/powertuning/docs/POWERCAP.md))
 in the repo.
 
 ## Soft unlock (passthrough VMs) {#soft-unlock-passthrough-vms}
@@ -242,16 +242,18 @@ core pstate, and a hard **250 W** power cap.
 | Approach | What it changes | Typical use |
 |---|---|---|
 | **`v620_toolbox` power floor** (this page) | Kernel reports `power1_cap_min` **120 W**; boot-cap ~**180 W** | Baremetal or guest efficiency — lower watts for inference |
-| **Soft unlock** (`amd-v620-soft-unlock`) | 4-byte PowerPlay OD **capability** patch via QEMU `romfile=` — no flash, **keeps 72 CUs** | VM passthrough: expose OD clocks (core / VRAM) and power range **~232–275 W** |
+| **Soft unlock** (`amd-v620-soft-unlock`) | 4-byte PowerPlay OD **capability** patch via QEMU `romfile=` — no flash, **keeps 72 CUs** | VM passthrough: OD clocks and power range **232–275 W**. `--power-floor` accepts **125–232 W**. Only **170 W** is tested |
 | **W6800 VBIOS flash** | Permanent signed cross-flash | **Avoid.** [Hardware](../setup/hardware.md) lists the W6800 at **60** CUs. A reported V620 flash result is **72 → 54** active CUs, which is not the W6800’s own count. |
 
 How soft unlock works (summary — follow the upstream README):
 
 1. Guest kernel: `amdgpu.ppfeaturemask=0xffffffff`
 2. Dump the card's own VBIOS from the guest (`/sys/kernel/debug/dri/*/amdgpu_vbios`)
-3. Patch with `make_odcaps_rom.py` (sets OD caps 0–3 + ATOM checksum; **no ROMs shipped**)
+3. Patch with `make_odcaps_rom.py` (sets OD caps 0–3 + ATOM checksum; **no ROMs shipped**). `--power-floor W` accepts **125–232**. The script rejects values outside that range. Only a **170 W** floor is tested.
 4. Attach as QEMU `romfile=` / Proxmox `hostpci…,romfile=` / libvirt `<rom file=…/>`
 5. Verify `pp_od_clk_voltage` shows an `OD_RANGE`, then tune with sysfs / [`tools/v620`](https://github.com/Tamalero/amd-v620-soft-unlock/blob/main/tools/v620) / [LACT](https://github.com/ilya-zlobintsev/LACT)
+
+The **120 W** floor on this page is the `v620_toolbox` **kernel** path (`power1_cap_min`), not the soft-unlock OD range. `#general` (10 Dec): a **4×** host at **150 W** was using this wiki’s limiter, not the 170 W OD floor. `#general` (11 Dec): the toolbox repo is [`opengfx1030/v620_toolbox`](https://github.com/opengfx1030/v620_toolbox). `github.com/blivioniag/v620_toolbox` redirects there.
 
 **Warnings from upstream (do not skip):**
 

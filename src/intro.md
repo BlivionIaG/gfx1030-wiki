@@ -19,14 +19,14 @@ kernels) takes a bit of extra work. That's what this wiki documents.
 
 1. [Getting started](./setup/getting-started.md) — hardware check, ROCm, optional V620 tuning, first container.
 2. [llama.cpp or vLLM](./choose-a-stack.md) — which stack matches the model and card count.
-3. The matching section: [vLLM onboard (V620)](./vllm/onboarding.md) / [vLLM overview](./vllm/overview.md), or [llama.cpp](./llama-cpp/overview.md).
+3. The matching section: [vLLM onboard (V620)](./vllm/onboarding.md) / [vLLM overview](./vllm/overview.md), or [llama.cpp](./llama-cpp/overview.md). Experimental HIP: [Radiance](./radiance.md).
 4. [Troubleshooting](./troubleshooting/index.md) when a command fails. [Verification status](./reference/verification.md) says which numbers are solid.
 
 Host firmware (the machine never POSTs) and Flash-Next serve lines are specialist pages. Skip them until you need them.
 
 ## What this wiki focuses on
 
-- **[Tuning](./tuning/power.md)** — the [`v620_toolbox`](https://github.com/blivioniag/v620_toolbox)
+- **[Tuning](./tuning/power.md)** — the [`v620_toolbox`](https://github.com/opengfx1030/v620_toolbox)
   recipes: lowering the V620's VBIOS-locked 250 W floor to **120 W**, enabling **GPU↔GPU PCIe
   Peer-to-Peer** between multiple V620s (Fedora + AMD hosts; power tuning also on **Ubuntu 26.04**;
   Intel Ice Lake often sees no P2P win — [A/B it](./tuning/p2p.md#when-p2p-helps--and-when-it-does-not)),
@@ -53,7 +53,7 @@ and multi-GPU benches land there first.
 - **Server:** gfx1030 club
 - **Join:** [https://discord.gg/mESex2aBp](https://discord.gg/mESex2aBp)
 - Useful channels: `#vllm-rdna`, `#llamacpp`, `#general`, `#benchmarks`, `#harnesses`, `#lmcache`,
-  `#motherboard`
+  `#motherboard`, `#hix2`, `#radiance`
 
 When turning Discord threads into docs, follow the privacy rules in [Contributing](./meta/contributing.md#privacy-discord--wiki).
 

@@ -31,7 +31,8 @@ flowchart TD
 | Flash-Next on **2×** when experts do not fit | **vLLM** `tools/rdna/mono/serve_offload.sh` or `flashnext-tp2-w8a8-offload-rust`, or llama.cpp RAM offload | Offload script is in the tree. llama.cpp remains the GGUF offload path. |
 | Inkling-2-Mini | **vLLM** `inkling2-mini-tp1` (32 GB) or `-tp1-offload` (16 GB) | Recipes in `tools/rdna/recipes/`. |
 | Hy4-flash HI2 on **4×** | **vLLM** `hy4-flash-hi2-tp4-rust` | [Hy4-flash](./vllm/hy4-flash.md). |
-| Strata, Cilla, or other HIP engines | **Experimental** | Not a recipe in `rdna_extras`. See [resources](./meta/resources.md). |
+| Qwen4-35B-A3B | **vLLM** after the 4 Dec pin | `qwen4-35b-mtp2` on **4×** (BF16 served as FP16). HI2 v5/v6: `qwen4-35b-hi2-tp1` / `-tp2`. **Not** Hub. [Qwen4](./vllm/qwen4.md). |
+| Strata, Cilla, hix2, Radiance | **Experimental** | Not `rdna_extras` recipes. [Radiance](./radiance.md). [hix2](./meta/resources.md). Strata and Cilla notes: [verification](./reference/verification.md). |
 
 New to the cards? [RDNA2 serving](./llama-cpp/rdna2-serving.md), then [vLLM onboard](./vllm/onboarding.md) when you need the recipe launcher. Multi-GPU tensor parallel wants [PCIe P2P](./tuning/p2p.md).
 
@@ -40,6 +41,7 @@ New to the cards? [RDNA2 serving](./llama-cpp/rdna2-serving.md), then [vLLM onbo
 | Workload | What the tree supports |
 |---|---|
 | **MoE** (Qwen3.6 35B-A3B class, Flash-Next, Inkling) | The recipes above. Dense prefill stays on vector ALUs (`v_dot2_f32_f16` / `v_dot4` sdot4), not matrix cores. |
+| **Qwen4-35B-A3B** | Official [`Qwen/Qwen4-35B-A3B`](https://huggingface.co/Qwen/Qwen4-35B-A3B). vLLM recipes are after the 4 Dec pin — [Qwen4](./vllm/qwen4.md). Stock llama.cpp tok/s are **Community / Needs verify**. |
 | **Inkling-2-Mini** | `inkling2-mini-tp1` and the HI2 siblings `inkling2-hi2-tp1` / `-tp2`. Not a Hub `v0.31.0-extras` image. |
 | Dense **27B** | `27b-awq` (TP=4) and the TP=1 / TP=2 siblings. Prefill is the slow side of the step. |
 | **Flash-Next** | TP=4 recipe. Not a 1-card file. |
@@ -51,3 +53,4 @@ New to the cards? [RDNA2 serving](./llama-cpp/rdna2-serving.md), then [vLLM onbo
 - [Getting started](./setup/getting-started.md)
 - [vLLM recipes](./vllm/recipes.md)
 - [llama.cpp overview](./llama-cpp/overview.md)
+- [Radiance](./radiance.md) — experimental gfx1030 HIP fork

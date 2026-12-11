@@ -174,7 +174,7 @@ also returns **401**. Do not treat either link as a public download.
 `#vllm-rdna` (27 Oct): **EXL3 vs AWQ** on current gfx1030 kernels — EXL3 wins
 **size and quality**; AWQ wins **speed and complexity**. Day-to-day testing still
 uses **AWQ**. EXL3 kernel work is **paused** in favor of a new RDNA-oriented
-weight format ([`BlivionIaG/hi2`](https://github.com/BlivionIaG/hi2)). Public
+weight format ([`BlivionIaG/hi2`](https://github.com/BlivionIaG/hi2)).
 The published HI2 v4.1 packs use a 1-D **FWHT-128** rotation and **INT3 or INT4** rows
 (`bit_widths: [3, 4]`, `rotation: 1d_fwht_128` on
 [Inkling-2-Mini-HI2-3.5bpw](https://huggingface.co/BlivionIaG/Inkling-2-Mini-HI2-3.5bpw)).
@@ -209,6 +209,7 @@ Pack author: a same-size quality pass is still in flight. — [community table](
 on **1–2×** V620 (`RECIPE=inkling2-hi2-tp1` / `-tp2`; Rust siblings `#242` are
 text-only). Default `VLLM_RDNA2_HI2_ACT_MODE=a8`. **Not** Hub. This is a
 different checkpoint from the NVFP4/MXFP8 `inkling2-mini-*` recipes (software decode onto fdot2, not FP4/FP8 instructions) — [Inkling HI2](inkling.md#hi2-35bpw).
+Qwen4 HI2 v5/v6 (`#265`–`#270`) is [Qwen4](qwen4.md), after the 4 Dec pin.
 
 `#vllm-rdna` (12–15 Nov): **oQ6e** Flash-Next packs are public on Hugging Face (search
 [`Qwen3.8-Flash-Next-oQ6e`](https://huggingface.co/models?search=Qwen3.8-Flash-Next-oQ6e);

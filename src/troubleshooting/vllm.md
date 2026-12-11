@@ -306,8 +306,11 @@ Community notes (`#vllm-rdna`):
   decode moving (**~25 t/s** burst with pauses at 3 decode + 1 prefill). Author follow-up (Oct 5):
   recovered about **half** of the mixed-prefill cliff (**below 500 → ~1100** tok/s PP) and auto-adjusts
   with load. Author: synthetic benches will not show much (slight tok/s drop, better inter-token
-  latency). Still **Needs verify** on a second host; **not** in Hub `-extras`.
-  When chasing **max single-stream PP**, leave the dynamic flag **off** and **unset** the static
+  latency). Hub **`v0.31.0-extras`** still has the opt-in flag. `rdna_extras` after
+  [`#269`](https://github.com/opengfx1030/vllm-rdna/pull/269) (7 Dec) removed `dynamic_prefill.py`.
+  Mixed-load on `RECIPE=flashnext-w8a8-mtp4` sets `DECODE_STALL_MS=285` / `DECODE_SHARE=0.20`
+  (`DECODE_STALL_MS=0` opts out). Still **Needs verify** on a second host.
+  When chasing **max single-stream PP** on Hub, leave the dynamic flag **off** and **unset** the static
   interval / threshold — they trade PP for mixed decode. Same Sep 29 thread: a ~**2k → ~1450** PP
   drop on latest extras was **resident MoE off** (`VLLM_RDNA_MOE_RESIDENT=1` recovered ~2k), not
   the scheduler flags.
@@ -418,7 +421,14 @@ test SSD.
 **`--kv-offloading-size <GiB>`** (optional `--kv-offloading-backend native`). Community parked
 unused sessions with **`--kv-offloading-size 64`** (64 GiB **total** across TP ranks, not per
 GPU — see [upstream cache config](https://github.com/vllm-project/vllm/blob/main/vllm/config/cache.py)).
-RAM-tier only; storage offload still **untested** on gfx1030. Hybrid Qwen may still need
+RAM-tier only. `#vllm-rdna` (4 Dec) also posted a filesystem secondary tier on current extras / 0.34 trees. **Community / Needs verify**, not a recipe default:
+
+```sh
+--kv-offloading-size 16 \
+--kv-transfer-config '{"kv_connector":"OffloadingConnector","kv_role":"kv_both","kv_connector_extra_config":{"spec_name":"TieringOffloadingSpec","secondary_tiers":[{"type":"fs","root_dir":"/path/to/kvfs","n_read_threads":8,"n_write_threads":8,"enable_kv_events":true}]}}'
+```
+
+Put the spill directory on storage you accept wearing. Do not copy another host’s home path. Custom backpressure detectors from that thread are not in-tree. The wear notes below still apply. Hybrid Qwen may still need
 `--disable-hybrid-kv-cache-manager` if the connector refuses HMA — that is a **compatibility**
 trade, not a speed win.
 

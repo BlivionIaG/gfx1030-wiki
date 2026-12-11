@@ -22,7 +22,10 @@ This page answers whether to build stock llama.cpp or the RDNA2 fork for GGUF on
   `#llamacpp` prefers HIP for `--split-mode tensor` (RADV has crashed V620 hosts). On Ubuntu +
   ROCm 7.14, use the extra HIP cmake flags in
   [Building](building.md#ubuntu-rocm-714-stock-hip) — default llama.cpp HIP flags were called
-  **not enough** (`#general` / `#llamacpp`, Oct 2026).
+  **not enough** (`#general` / `#llamacpp`, Oct 2026). `#general` (4 Dec): stock llama.cpp
+  also ran [`Qwen/Qwen4-35B-A3B`](https://huggingface.co/Qwen/Qwen4-35B-A3B) on V620.
+  Those tok/s are **Community / Needs verify** — [verification](../reference/verification.md#qwen4md).
+  The vLLM recipes are [Qwen4](../vllm/qwen4.md).
 - **`edwinbrowwn/llama.cpp-rdna2`** — multi-GPU V620, tensor parallel, RCCL, DFlash2 / MTP sidecars.
   The README launch block is the source for the env stack. A chat A/B that quoted **+57%** vs stock had no named log — [Benchmarks](rdna2-benchmarks.md#stock-llamacpp-vs-this-fork-community-ab).
 - **`stew675/llama-cpp-rdna-boosts`** — `#llamacpp` (29 Nov) also named this upstream patch

@@ -28,6 +28,7 @@ Detail and file links: [Fork](./fork.md#kernel-dispatch-on-gfx1030). Pin stays R
 | Which image / model / card count (27B, presets) | [Recipes](./recipes.md) |
 | Inkling-2-Mini (HEAD recipes, not Hub 0.31) | [Inkling-2-Mini](./inkling.md) |
 | Hy4-flash HI2 (`RECIPE=hy4-flash-hi2-tp4-rust`, HEAD `#253`/`#258`) | [Hy4-flash](./hy4-flash.md) |
+| Qwen4-35B-A3B (after the 4 Dec pin, `#264`–`#270`) | [Qwen4](./qwen4.md) |
 | GLM-5.3-Flash on 8× (local 0.30 fork) | [Recipes — GLM-5.3-Flash](./recipes.md#glm-53-flash) |
 | Qwen3.8 Flash-Next (benchmarks and serve lines) | [Flash-Next](./flash-next.md) |
 | Flash-Next MonoKernel (`--monokernel`, HEAD) | [MonoKernel](./flash-next-serve.md#flash-next-monokernel) |
