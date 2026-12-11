@@ -22,7 +22,7 @@ MODEL=/path/to/Qwen4-35B-A3B VENV=/path/to/venv \
   EXTRA_ARGS='--tokenizer /path/to/Qwen4-35B-A3B/tokenizer-compat'
 ```
 
-The tree ships `tokenizer-compat/` because the root tokenizer is tiktoken remote code. Pass that directory as `--tokenizer`.
+The model directory ships `tokenizer-compat/` because the root tokenizer is tiktoken remote code. Pass that directory as `--tokenizer`.
 
 | Knob | In the file |
 |---|---|
@@ -67,8 +67,6 @@ MODEL=/path/to/Qwen4-35B-A3B-HI2-4bpw VENV=/path/to/venv \
 
 `#266` author-host vision-on (Fork-source): `tp1` 1k c=1 **2885** PP / **116.4** tok/s; `tp2` **3890** / **154.4**. A public BetterBench on tree `6f64da6d` (pre-`#268`) is **Community / Needs verify** — [report](https://blivioniag.github.io/benchmarks/qwen4-35b-a3b-hi2-v620/REPORT.html).
 
-`#hi2` (10 Dec): a custom v6 pack that quantizes `lm_head` did not load in vLLM-rdna (v5 did). That is not [`Qwen4-35B-A3B-HI2-v6-4bpw`](https://huggingface.co/BlivionIaG/Qwen4-35B-A3B-HI2-v6-4bpw). **Community / Needs verify.**
-
 ## HI2 v6 (1× / 2×) {#hi2-v6}
 
 [`#270`](https://github.com/opengfx1030/vllm-rdna/pull/270) (8 Dec, `c534871d`) is v6.0 (`u24_trellis`). Same recipe files. Point `MODEL` at the v6 pack. v5 `#268` stays valid.
@@ -81,6 +79,8 @@ MODEL=/path/to/Qwen4-35B-A3B-HI2-v6-4bpw VENV=/path/to/venv \
 `#270` author-host 2×, MTP=2, vision-on (Fork-source): 1k c=1 prefill **3959** tok/s, decode **154.26** tok/s/req. Served PPL **6.85** vs **7.20** is the **pre-`#268`** v5 pack, not the post-`#268` **6.53**. Weights ~**10.68 GiB**/GPU.
 
 `#vllm-rdna` (9 Dec): treat v6 as roughly on par with Unsloth UD-Q4_K_XL, not as near-lossless vs Flash-Next or AWQ. **Community / Needs verify.** vLLM GGUF is not the Qwen4 path these recipes are.
+
+`#hi2` (10 Dec): a custom v6 pack that quantizes `lm_head` did not load in vLLM-rdna (v5 did). That is not [`Qwen4-35B-A3B-HI2-v6-4bpw`](https://huggingface.co/BlivionIaG/Qwen4-35B-A3B-HI2-v6-4bpw). **Community / Needs verify.**
 
 hix2 loads this v6 pack (v6.0 since `#75`, v6.1 since `#94`). Details and the README MTP number: [resources](../meta/resources.md). Radiance `.rad` packs are [Radiance](../radiance.md).
 
