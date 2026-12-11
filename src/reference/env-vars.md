@@ -45,6 +45,11 @@ A cheat-sheet of the settings that matter most when running ML workloads on gfx1
 | `VLLM_RDNA_W8A8_EXCLUDE` | `lm_head` | Same `#243`. Module-prefix substrings kept on exact fp16 prefill. Default **`lm_head`**. `0` / `none` disables. **Not** Hub. |
 | `VLLM_RDNA_W8A8_SHIFT` / `VLLM_RDNA_W8A8_CALIB` | path / `capture:<dir>` | Same `#243`. Optional per-channel activation shift. Unset = off. Capture once, then point `SHIFT` at the calib dir. **Not** Hub. |
 | `VLLM_RDNA_TP_DBO` | `1` | Merged [`#251`](https://github.com/opengfx1030/vllm-rdna/pull/251) (30 Nov). Opt-in prefill TP all-reduce dual-batch overlap. Default **off**. DP=1, TP>1, `num_tokens ≥ VLLM_RDNA_TP_DBO_MIN_TOKENS` (default **2048**). Decode graphs untouched. Can **lose** short 1k concurrent batches. **Not** Hub. |
+| `VLLM_RDNA_HIP_PREFILL_GEMM` | `1` | Merged [`#264`](https://github.com/opengfx1030/vllm-rdna/pull/264) (5 Dec), after the 4 Dec pin. fp16 unquantized GEMMs above 32 rows use the dense HIP kernel. Code default **0**. On in `qwen4-35b-mtp*` (HI2 siblings source that file). **Not** Hub. [Qwen4](../vllm/qwen4.md). |
+| `VLLM_RDNA_VIT_HIP` | `1` | Merged [`#266`](https://github.com/opengfx1030/vllm-rdna/pull/266) (5 Dec). Native gfx1030 HIP ViT for Qwen4 HI2 `vision-cap` recipes. **Not** Hub. [Qwen4 HI2](../vllm/qwen4.md#hi2-v5). |
+| `DECODE_STALL_MS` | `285` / `0` | Set in `flashnext-w8a8-mtp4.env` after [`#269`](https://github.com/opengfx1030/vllm-rdna/pull/269) (7 Dec). **`0`** opts out. **Not** Hub. |
+| `DECODE_SHARE` | `0.20` | Same file. Decode time share under mixed prefill. |
+| `MTP_DYNAMIC_MODE` | `adaptive` | Same file. `static` falls back. **Not** Hub. |
 | `VLLM_RDNA_AR_HIER` | `auto` / `1` / `0` | Merged [`#249`](https://github.com/opengfx1030/vllm-rdna/pull/249) (30 Nov). Hierarchical `rdna_ar` island detection. **`auto`** now splits cascaded dual-switch 8× boxes into 4+4. `inkling2-hi2-tp8-rust` defaults **auto**. Optional `VLLM_RDNA_AR_HIER_ISLANDS`. Do not paste PCI BDFs. **Not** Hub. |
 | `VLLM_RDNA_DENSE_INT8_DEQUANT_HIP` | `1` | Merged [`#236`](https://github.com/opengfx1030/vllm-rdna/pull/236) (29 Nov). HIP `int8→fp16` dequant for `VLLM_RDNA_DENSE_INT8_ONLY` prefill. Default **1**; set **0** to restore `torch.mul`. **Not** Hub. |
 | `VLLM_RDNA2_HI2_ACT_MODE` | `a8` / `a16` | Merged [`#240`](https://github.com/opengfx1030/vllm-rdna/pull/240) (29 Nov). Inkling-2-Mini HI2 recipes. Default **`a8`** (INT8 `sdot4`); `a16` is FP16 `v_dot2`. **Not** Hub. [Inkling HI2](../vllm/inkling.md#hi2-35bpw). |
@@ -97,8 +102,8 @@ A cheat-sheet of the settings that matter most when running ML workloads on gfx1
 | `PYTORCH_TUNABLEOP_FILENAME` | set by `serve_rdna.sh` | **Hash-locked** named profile (`rocm7.14-rocblas5.5`, 783 rows, or thin `rocm10-rocblas5.6`). The launcher picks it from `librocblas.so.5`. Override with `TUNABLEOP_PROFILE`; mismatch aborts — [serve scripts](../vllm/serve-scripts.md#tunableop), [troubleshooting](../troubleshooting/vllm.md#tunableop-rocblas-mismatch). |
 | `PYTORCH_TUNABLEOP_HIPBLASLT_ENABLED` | `0` | Disable hipBLASLt in tunableop (pair with `TORCH_BLAS_PREFER_HIPBLASLT=0`). |
 | `VLLM_RDNA_MOE_RESIDENT` | `1` | `#17` resident W4A16 MoE path (pack once at load). `#vllm-rdna` Sep 29: leaving this **off** on latest `rdna_extras` dropped Flash-Next PP from ~**2k → ~1450**; restoring `1` recovered ~2k. |
-| `VLLM_RDNA_DYNAMIC_PREFILL` | `1` | Opt-in adaptive mixed prefill+decode (`#36`, merged 5 Oct). Must be the string **`1`**. Default **off** — static `--prefill-schedule-interval` / `--long-prefill-token-threshold` stay as set. Leave off for max single-stream PP. — [troubleshooting](../troubleshooting/vllm.md#prefill-blocks-decode). |
-| `VLLM_RDNA_DYN_FLOOR_TPS` | `5.0` | Per-decoder tok/s floor the `#36` controller must not break (default **5**). Other `VLLM_RDNA_DYN_*` knobs (window, cap ladder, interval ceiling) are documented on the PR; restart required to change them. |
+| `VLLM_RDNA_DYNAMIC_PREFILL` | `1` | Opt-in adaptive mixed prefill+decode (`#36`, merged 5 Oct). Must be the string **`1`**. Default **off**. Hub **`v0.31.0-extras`** still has it. `rdna_extras` after [`#269`](https://github.com/opengfx1030/vllm-rdna/pull/269) (7 Dec) no longer has `dynamic_prefill.py`. Mixed-load on `flashnext-w8a8-mtp4` uses `DECODE_STALL_MS`. — [troubleshooting](../troubleshooting/vllm.md#prefill-blocks-decode). |
+| `VLLM_RDNA_DYN_FLOOR_TPS` | `5.0` | Per-decoder tok/s floor for the Hub `#36` controller (default **5**). Not on `rdna_extras` after `#269`. |
 | `PYTORCH_ALLOC_CONF` | leave `expandable_segments` unset | Default is off ([PyTorch CUDA semantics](https://docs.pytorch.org/docs/main/notes/cuda.html): `expandable_segments`, experimental, default `False`). `PYTORCH_CUDA_ALLOC_CONF` and `PYTORCH_HIP_ALLOC_CONF` are older names for the same knob ([pytorch#149601](https://github.com/pytorch/pytorch/pull/149601)). **Do not set `expandable_segments:True`.** [pytorch#207633](https://github.com/pytorch/pytorch/issues/207633) (2026-12-02, gfx1100) turned VRAM exhaustion into a fatal GPU write fault with that setting. Keep it off on gfx1030 as well. |
 | `VLLM_USE_DEEP_GEMM` | `0` | Disable DeepGEMM (NVIDIA-oriented). |
 | `VLLM_USE_FLASHINFER_SAMPLER` | `0` | Disable FlashInfer sampler (not useful on RDNA2). |
@@ -168,7 +173,7 @@ Used by the [tuning](../tuning/power.md) scripts to match the right board:
 | RX 6900 XT (second ID) | `1002:73af` | varies | — |
 
 Device IDs are [pci.ids](https://pci-ids.ucw.cz/) as of 2026-12-03. The V620 subsystem `0e34` is the
-match in [`v620_toolbox`](https://github.com/blivioniag/v620_toolbox); pci.ids names `73a1` and does
+match in [`v620_toolbox`](https://github.com/opengfx1030/v620_toolbox); pci.ids names `73a1` and does
 not list that subsystem.
 
 ```sh

@@ -42,7 +42,7 @@ Stay on the 3.7.1 pin unless you are deliberately testing 3.8.
 
 If you run one or more **Radeon PRO V620** (or **PRO W6800**) cards, these tweaks are worth doing
 before you load models. Power cap and P2P validation in
-[`v620_toolbox`](https://github.com/blivioniag/v620_toolbox) is Fedora 43 (kernels 6.17.6 and 7.1.7)
+[`v620_toolbox`](https://github.com/opengfx1030/v620_toolbox) is Fedora 43 (kernels 6.17.6 and 7.1.7)
 and, for the power cap only, Ubuntu 26.04 kernel `7.0.0-30-generic`. P2P on Intel is an A/B — see
 [When P2P helps](../tuning/p2p.md#when-p2p-helps--and-when-it-does-not).
 
@@ -53,7 +53,7 @@ In `sienna_cichlid_init_ppt_limits()` the driver sets the sysfs minimum to
 table advertises an OverDrive power-limit range
 ([linux `007722b` `sienna_cichlid_ppt.c`](https://github.com/torvalds/linux/blob/007722b8211f7b34fdf21b1e6a9c32497633ea29/drivers/gpu/drm/amd/pm/swsmu/smu11/sienna_cichlid_ppt.c)).
 When that range is absent, the minimum equals the VBIOS default. The
-[toolbox](https://github.com/blivioniag/v620_toolbox) reads that default as **250 W** on a stock
+[toolbox](https://github.com/opengfx1030/v620_toolbox) reads that default as **250 W** on a stock
 V620 and patches the floor to **120 W**, then applies a **180 W** boot cap. This page has not
 re-read `power1_cap_default` on hardware.
 
@@ -64,7 +64,7 @@ re-read `power1_cap_default` on hardware.
 - [Disabling ECC](../tuning/ecc.md) — Pro cards hide ~2 GB behind ECC; optional extra VRAM.
 - [Multi-GPU PCIe P2P](../tuning/p2p.md) — enable GPU↔GPU peer-to-peer for multi-card setups.
 
-Baremetal power floor + P2P come from the [`v620_toolbox`](https://github.com/blivioniag/v620_toolbox)
+Baremetal power floor + P2P come from the [`v620_toolbox`](https://github.com/opengfx1030/v620_toolbox)
 repo.
 
 ## 4. Run an inference stack (Docker)

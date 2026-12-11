@@ -4,14 +4,14 @@ This page answers how the toolbox checks GPU-to-GPU PCIe peer access on V620s, a
 
 For multi-card V620 rigs, **GPU↔GPU PCIe peer-to-peer (P2P)** lets the GPUs DMA to each other's VRAM instead of bouncing through system memory. Tensor and pipeline parallel need that path when the topology actually has it.
 This page summarizes the
-[`pcie_p2p/`](https://github.com/blivioniag/v620_toolbox/tree/master/pcie_p2p) feature of the
-[`v620_toolbox`](https://github.com/blivioniag/v620_toolbox) repo.
+[`pcie_p2p/`](https://github.com/opengfx1030/v620_toolbox/tree/master/pcie_p2p) feature of the
+[`v620_toolbox`](https://github.com/opengfx1030/v620_toolbox) repo.
 
 > Validated end-to-end on **Fedora 43 + AMD CPU** (EPYC 7452), **4× Radeon PRO V620**. Result:
 > `rocminfo` enumerates 5 HSA agents and `amd-smi topology` shows **12/12 GPU↔GPU P2P ENABLED**.
 >
 > Power-cap tuning on **Ubuntu 26.04** is supported separately via
-> [`ubuntu_powertuning/`](https://github.com/blivioniag/v620_toolbox/tree/master/ubuntu_powertuning) — P2P
+> [`ubuntu_powertuning/`](https://github.com/opengfx1030/v620_toolbox/tree/master/ubuntu_powertuning) — P2P
 > recipes here remain Fedora-validated for now. Community Intel notes (Ice Lake) are in
 > [When P2P helps — and when it does not](#when-p2p-helps--and-when-it-does-not).
 
@@ -30,7 +30,7 @@ Both kernels can be installed on the same host simultaneously; toggle the defaul
 gap between these two validated paths. Do **not** assume the Fedora Post-7 recipe applies unchanged
 — rebuild with the toolbox options (or stay on a Pre-7 / ≥7.1 build), then add **`iommu=pt`**,
 confirm **ACS off** ([bit-level caveat](#acs-bits)), **ReBAR / Above 4G on**, **CSM off**. Power-cap helpers for Ubuntu 26 live under
-[`ubuntu_powertuning/`](https://github.com/blivioniag/v620_toolbox/tree/master/ubuntu_powertuning);
+[`ubuntu_powertuning/`](https://github.com/opengfx1030/v620_toolbox/tree/master/ubuntu_powertuning);
 P2P itself remains Fedora-validated.
 
 ### ROMED8 / Ubuntu (community, 30 Nov–2 Dec) {#romed8-ubuntu}
@@ -102,9 +102,9 @@ amd-smi topology                            # all GPU<->GPU pairs: P2P ENABLED
 ```
 
 For the full recipe (kernel config deltas, BIOS/IOMMU settings, what can go wrong), read
-[`pcie_p2p/README.md`](https://github.com/blivioniag/v620_toolbox/blob/master/pcie_p2p/README.md) and the
+[`pcie_p2p/README.md`](https://github.com/opengfx1030/v620_toolbox/blob/master/pcie_p2p/README.md) and the
 knowledge base
-[`powertuning/docs/AMD_P2P.md`](https://github.com/blivioniag/v620_toolbox/blob/master/powertuning/docs/AMD_P2P.md).
+[`powertuning/docs/AMD_P2P.md`](https://github.com/opengfx1030/v620_toolbox/blob/master/powertuning/docs/AMD_P2P.md).
 
 ## ACS is several bits, not one switch {#acs-bits}
 
@@ -236,7 +236,11 @@ until both were restored. Do not disable VT-d to “help” inference, and re-se
 - **Do not tensor-split across a daisy-chained pair of switches** — that single inter-switch link
   is a TP bottleneck. Prefer TP **inside** one switch and pipeline-parallel **between** switches
   (vLLM can do TP+PP that way; llama.cpp generally cannot).
-- `#general` (4–5 Nov): **dual PLX88096** **8× V620** still **Needs verify**.
+- `#general` (5–7 Dec): on a **Tyan S8030** class host with **two 5-GPU Broadcom PEX88096** switches on
+  separate CPU x16 slots, the motherboard↔PLX cabling would not hold **PCIe 4** without
+  errors. Community pinned that uplink to **gen3**. Intra-switch card↔card can still be gen4.
+  **Community / Needs verify.**
+- `#general` (4–5 Nov): **dual Broadcom PEX88096** **8× V620** still **Needs verify**.
   `NCCL_P2P_LEVEL=pix` only enables **intra-switch** P2P; **TP8** or **TP=4,PP=2**
   across the two switches forced host-staged DMA (community: KFD **userptr
   restore** storm) and crashed some hosts even with the TP-inside / PP-between

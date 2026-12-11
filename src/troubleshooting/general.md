@@ -58,7 +58,7 @@ MIOpen compiles kernels on first use in `~/.cache/miopen`. Later runs are fast.
 
 ## Secure Boot blocks an unsigned amdgpu module
 
-[`v620_toolbox`](https://github.com/blivioniag/v620_toolbox) documents this for its out-of-tree
+[`v620_toolbox`](https://github.com/opengfx1030/v620_toolbox) documents this for its out-of-tree
 `amdgpu` override: Secure Boot refuses the unsigned module. Sign it (`mokutil`) or disable Secure
 Boot, then rebuild the initramfs the way that README says. This is the toolbox module, not a
 separate ROCm 7.14 signing guide.

@@ -2,7 +2,7 @@
 
 This page answers which repo to clone, which kernels exist at tip `32d4cd85`, and how a recipe picks them.
 
-Source: [`opengfx1030/vllm-rdna`](https://github.com/opengfx1030/vllm-rdna) `rdna_extras` @ [`32d4cd85`](https://github.com/opengfx1030/vllm-rdna/commit/32d4cd8589dc655794d33ea8959e54f16069f123). Dated Hub-vs-HEAD notes: [Fork progress](fork-progress.md).
+Source: [`opengfx1030/vllm-rdna`](https://github.com/opengfx1030/vllm-rdna) `rdna_extras` @ [`32d4cd85`](https://github.com/opengfx1030/vllm-rdna/commit/32d4cd8589dc655794d33ea8959e54f16069f123). Dated Hub-vs-HEAD notes: [Fork progress](fork-progress.md). Merges after this pin (Qwen4 `#264`–`#270`, Flash-Next `#267`/`#269`) are listed on [fork progress](fork-progress.md#after-the-4-dec-pin). The kernel sections below stay the 4 Dec pin.
 
 ## Fork landscape {#fork-landscape}
 

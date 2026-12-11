@@ -27,7 +27,7 @@ CU counts also match the [ROCm 7.2.4 GPU architecture specifications](https://ro
 ([refresh specs](https://www.guru3d.com/review/msi-radeon-rx-6950-xt-gaming-x-trio-review/page-4/)).
 PCI device IDs are from [pci.ids](https://pci-ids.ucw.cz/) as of 2026-12-03. The V620 reference
 subsystem `1002:0e34` is the match in
-[`v620_toolbox`](https://github.com/blivioniag/v620_toolbox); pci.ids names device `73a1` and does not
+[`v620_toolbox`](https://github.com/opengfx1030/v620_toolbox); pci.ids names device `73a1` and does not
 list that subsystem.
 
 **Official ROCm support, as of the
