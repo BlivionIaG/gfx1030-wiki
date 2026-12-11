@@ -1,14 +1,23 @@
 # vLLM on RDNA — Overview
 
-> **WIP:** This section is actively expanded from Discord and fork release notes. See
-> [Verification status](../reference/verification.md) before treating benchmarks as gospel.
-
-The quickest way to serve LLMs on gfx1030 / RDNA is the prebuilt
-[`blivioniag/vllm-rdna`](https://hub.docker.com/r/blivioniag/vllm-rdna) images on a
-[`blivioniag/rocm-rdna`](https://hub.docker.com/r/blivioniag/rocm-rdna) ROCm + PyTorch base. A single
-image targets seven RDNA architectures (gfx1030 through RDNA4).
+This page answers where to start serving on gfx1030, and how a recipe becomes a kernel.
 
 Not sure whether to use vLLM or llama.cpp? Start with [llama.cpp or vLLM](../choose-a-stack.md).
+
+Two ways to run the fork [`opengfx1030/vllm-rdna`](https://github.com/opengfx1030/vllm-rdna) `rdna_extras`:
+
+- Hub [`blivioniag/vllm-rdna:v0.31.0-extras`](https://hub.docker.com/r/blivioniag/vllm-rdna) — the 11 Oct 2026 extras bake (ROCm 7.14, torch 2.12, Triton 3.7.1). It is not the current tip.
+- Tip [`32d4cd85`](https://github.com/opengfx1030/vllm-rdna/commit/32d4cd8589dc655794d33ea8959e54f16069f123) (vLLM 0.34.0 + RDNA port) via GHCR `nightly` or a [host venv](./host-venv.md).
+
+```mermaid
+flowchart LR
+  recipe["recipes/NAME.env"] --> serve["serve_rdna.sh"]
+  serve --> engine["api_server or cli serve"]
+  engine --> dec["Decode: fdot2 W4A16, QSA HIP or FA-RDNA2"]
+  engine --> pre["Prefill: prefill GEMM or W4A8 sdot4, QSA split-K stays Triton"]
+```
+
+Detail and file links: [Fork](./fork.md#kernel-dispatch-on-gfx1030). Pin stays ROCm 7.14 / torch 2.12.0+rocm7.14.0 / Triton 3.7.1. Library `VLLM_RDNA_AR` stays 0. EXL3 stays mul1. APC stays off on a command you write yourself.
 
 ## Where to start
 
@@ -17,7 +26,7 @@ Not sure whether to use vLLM or llama.cpp? Start with [llama.cpp or vLLM](../cho
 | **First serve on a V620** (Docker or fork + launcher) | [Onboard on V620](./onboarding.md) |
 | Pull an image and run your first model | [Running (Docker)](./running.md) |
 | Which image / model / card count (27B, presets) | [Recipes](./recipes.md) |
-| Inkling-2-Mini (1–4×, HEAD `#195`–`#216`; HI2 3.5 bpw `#240`) | [Inkling-2-Mini](./inkling.md) |
+| Inkling-2-Mini (HEAD recipes, not Hub 0.31) | [Inkling-2-Mini](./inkling.md) |
 | Hy4-flash HI2 (`RECIPE=hy4-flash-hi2-tp4-rust`, HEAD `#253`/`#258`) | [Hy4-flash](./hy4-flash.md) |
 | GLM-5.3-Flash on 8× (local 0.30 fork) | [Recipes — GLM-5.3-Flash](./recipes.md#glm-53-flash) |
 | Qwen3.8 Flash-Next (benchmarks and serve lines) | [Flash-Next](./flash-next.md) |
@@ -25,6 +34,7 @@ Not sure whether to use vLLM or llama.cpp? Start with [llama.cpp or vLLM](../cho
 | Flash-Next DFlash2 (`RECIPE=flashnext-dflash2`, HEAD) | [DFlash2](./flash-next-serve.md#flash-next-dflash2) |
 | Flash-Next LeapQuant (`RECIPE=flashnext-leapquant-mtp2`, HEAD `#168`/`#170`) | [LeapQuant](./flash-next-serve.md#flash-next-leapquant) |
 | Flash-Next GGUF (`RECIPE=flashnext-gguf-mtp0`, HEAD `#169`/`#189`) | [GGUF](./flash-next-serve.md#flash-next-gguf) |
+| Flash-Next FITQ (`flashnext-fitq-mtp0`, `flashnext-fitq-dflash2`, `#261`/`#263`) | [Serve scripts](./serve-scripts.md) |
 | 2× 27B HI2 (`RECIPE=27b-hi2-tp2`, HEAD `#171`) | [Quantization](./quantization.md) / [serve scripts](./serve-scripts.md) |
 | Flash-Next **2×** expert offload (`serve_offload.sh`, HEAD `#146`) | [2× MoE offload](./flash-next-serve.md#flash-next-2x-moe-offload) |
 | Env vars, CUDA graphs, Docker Compose | [Configuration](./configuration.md) |
@@ -32,7 +42,7 @@ Not sure whether to use vLLM or llama.cpp? Start with [llama.cpp or vLLM](../cho
 | Custom RDNA2 HIP kernels (`-extras`) | [vLLM forks](./fork.md) |
 | What shipped vs HEAD vs backlog | [Fork progress](./fork-progress.md) |
 | Which fork is official vs historical | [Fork landscape](./fork.md#fork-landscape) |
-| Host `uv` venv (7.2.0 or 7.14.0) | [Host venv](./host-venv.md) |
+| Host `uv` venv (pin ROCm 7.14 / torch 2.12 / Triton 3.7.1) | [Host venv](./host-venv.md) |
 | One launcher for Flash-Next / 27B / EXL3 (`serve_rdna.sh`) | [Serve scripts](./serve-scripts.md) |
 | Rebuild or extend Docker images | [Building images](./images.md) |
 | Something broke | [vLLM troubleshooting](../troubleshooting/vllm.md) |
@@ -50,17 +60,9 @@ Image tags are **refreshed in place** when fixes land — always `docker pull` b
 `#vllm-rdna` (Aug 31 2026): `blivioniag/vllm-rdna:v0.27.1-extras` was refreshed again — re-pull even if
 you already had that tag.
 
-> **Official source:** Kernel work lives in
-> [`opengfx1030/vllm-rdna`](https://github.com/opengfx1030/vllm-rdna) (`rdna_extras` = **v0.34.0** as of
-> 25 Nov 2026; Hub bake remains **v0.31.0**). Day-to-day serving is Hub **`blivioniag/vllm-rdna:v0.31.0-extras`**. First-time path:
-> [Onboard on V620](./onboarding.md). Older `v0.27.1-extras*` / `v0.28.0-extras*` tags stay on Hub for
-> A/B. `#vllm-rdna` Sep 14–15: Flash-Next commits are **in `rdna_extras`**; the standalone
-> [`leapdragon/vllm-rdna2-qwen`](https://github.com/leapdragon/vllm-rdna2-qwen) branch is no longer
-> the moving target. Prefer the 0.31 Hub tag or a [host venv](./host-venv.md) over the old leapdragon image.
-> Details: [Fork landscape](./fork.md#fork-landscape).
+> **Official source:** [`opengfx1030/vllm-rdna`](https://github.com/opengfx1030/vllm-rdna) `rdna_extras` at [`32d4cd85`](https://github.com/opengfx1030/vllm-rdna/commit/32d4cd8589dc655794d33ea8959e54f16069f123) (README: upstream **v0.34.0**). Hub **`v0.31.0-extras`** is the October bake. First serve: [Onboard](./onboarding.md). Leapdragon’s Flash-Next container is not the kernel tree. Details: [Fork landscape](./fork.md#fork-landscape).
 >
-> **Upstream vLLM:** Official GPU docs still omit Navi 21 / gfx1030. Keep the community fork until
-> upstream documents it.
+> **Upstream vLLM:** Official GPU docs still omit Navi 21 / gfx1030. Use this fork until they do.
 
 ## Related
 

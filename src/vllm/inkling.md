@@ -1,6 +1,20 @@
 # Inkling-2-Mini (vLLM HEAD)
 
-> **WIP / HEAD-only.** Native gfx1030 serving landed on
+This page answers which `inkling2-*` recipe file matches 1, 2, 4, or 8 V620s. None of these are in Hub `v0.31.0-extras`.
+
+Shape from [`config.json`](https://huggingface.co/thinkingmachines/Inkling-2-Mini/blob/main/config.json) and `hf_quant_config.json`. The checkpoint ships NVFP4 experts in layers 0–19 and MXFP8 experts in layers 20–23. Attention, embeddings, and the unembed stay BF16. gfx1030 decodes the expert packs in software.
+
+```mermaid
+flowchart LR
+  p["layers 0 to 5, local window 1024, global at layer 5"] --> c
+  subgraph c["loop core, layers 6 to 18, 3 passes"]
+    l["local SWA plus global layers 11 and 17. 128 experts, top 8"]
+  end
+  c --> t["layers after the core, global at layer 23"]
+  t --> o["unembed"]
+```
+
+> **HEAD-only.** Native gfx1030 serving landed on
 > [`opengfx1030/vllm-rdna`](https://github.com/opengfx1030/vllm-rdna) `rdna_extras`
 > ([`#195`](https://github.com/opengfx1030/vllm-rdna/pull/195) 22 Nov 2026,
 > [`#196`](https://github.com/opengfx1030/vllm-rdna/pull/196) 23 Nov).
@@ -9,8 +23,7 @@
 
 [`thinkingmachines/Inkling-2-Mini`](https://huggingface.co/thinkingmachines/Inkling-2-Mini)
 is a looping MoE (24 layers, 128 experts, NVFP4 + MXFP8 experts, vision tower).
-On gfx1030 the fork dequantizes those packs **inside the GEMM** and converts
-dense attention / `lm_head` **bf16 → fp16 at load**. Serving compute is HIP
+gfx1030 has no FP4 or FP8 instructions. [`moe_lowp_dot2_rdna2.cu`](https://github.com/opengfx1030/vllm-rdna/blob/32d4cd8589dc655794d33ea8959e54f16069f123/csrc/rocm/moe_lowp_dot2_rdna2.cu) dequantizes those packs to fp16 inside the GEMM and dots with `v_dot2_f32_f16` ([`mxfp4_dot2_common.cuh`](https://github.com/opengfx1030/vllm-rdna/blob/32d4cd8589dc655794d33ea8959e54f16069f123/csrc/rocm/mxfp4_dot2_common.cuh)). Dense attention / `lm_head` are converted **bf16 → fp16 at load**. Serving compute is HIP
 (no rocBLAS, no Triton on the recipe path).
 
 Public `rdna_extras` README (25 Nov) names upstream **vLLM v0.34.0**. That
@@ -91,8 +104,8 @@ and [`#242`](https://github.com/opengfx1030/vllm-rdna/pull/242) (29 Nov 18:01 UT
 
 Public pack:
 [`BlivionIaG/Inkling-2-Mini-HI2-3.5bpw`](https://huggingface.co/BlivionIaG/Inkling-2-Mini-HI2-3.5bpw)
-(HI2 v4.1, mixed 2/3/4-bit QAD, ~3.51 bpw). This is **not** the native NVFP4/MXFP8
-`inkling2-mini-*` recipes above — different checkpoint, different kernels.
+(HI2 v4.1, mixed **INT3/INT4** QAD, ~3.51 bpw). The pack config sets `bit_widths` to `[3, 4]` and `rotation` to `1d_fwht_128` (about 51% INT3 / 49% INT4). There is no INT2 in this checkpoint. This is **not** the NVFP4/MXFP8
+`inkling2-mini-*` recipes above. Those packs are software-decoded onto fdot2, not a hardware FP4/FP8 path. Different checkpoint, different kernels.
 
 Default activation path is **A8** INT8 `sdot4`. Fall back to FP16 `v_dot2` with
 `VLLM_RDNA2_HI2_ACT_MODE=a16`.
@@ -207,8 +220,7 @@ V620 — keep `STRATA_HIP_PROMPT_F16=1` (force FP16 I/O).
 on Unsloth **Q4_K_XL** (~17–20 GB class): about **90** tok/s decode at 4k
 context, **~50** at 230k; later **~2k** tok/s prefill after raising
 `--batch-size` / `--ubatch-size` (one host used **16384 / 1024**; another
-OOM’d above **512** ubatch). Native FP4 looping model — GGUF is a requant,
-not the HIP NVFP4 path. **Community / Needs verify.** No wiki command line.
+OOM’d above **512** ubatch). The HIP path software-decodes NVFP4 onto `v_dot2_f32_f16`. A GGUF is a requant of the weights, not an FP4 instruction. **Community / Needs verify.** No wiki command line.
 
 `#general` (24 Nov): a later 1× V620 llama.cpp first-pass (~824 PP / ~29 TG)
 is thinner than that GGUF table — skip it as a recipe.

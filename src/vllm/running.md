@@ -1,6 +1,8 @@
 # Running vLLM (Docker)
 
-> **WIP:** See [Verification status](../reference/verification.md#vllm).
+This page answers which image tag to pull. Hub `v0.31.0-extras` is the October bake. GHCR `nightly` tracks `rdna_extras` tip `32d4cd85`.
+
+> See [Verification status](../reference/verification.md#vllm).
 
 ## Image matrix
 

@@ -1,6 +1,8 @@
 # Flash-Next serve lines
 
-> **WIP / community.** Copy from here only after you have read [Flash-Next status](./flash-next.md)
+This page answers which command matches a card count. Prefer `serve_rdna.sh RECIPE=...` at tip `32d4cd85` over hand-copied flags. Chat tok/s on this page had no named receipt unless the paragraph cites a file.
+
+> Copy from here only after you have read [Flash-Next status](./flash-next.md)
 > (which card count, which graph mode). Failures: [Flash-Next troubleshooting](../troubleshooting/vllm-flash-next.md).
 
 ## Path C — Flash-Next (`rdna_extras` / Hub 0.31)
@@ -26,7 +28,7 @@ For agentic / long-context Flash-Next on **4× V620**, use the Flash-Next vLLM s
   `-v /path/to/ples_int4:/ples_int4 -e VLLM_PLE_QUANT_DIR=/ples_int4 -e VLLM_PLE_CPU_OFFLOAD=1`.
   No-P2P hosts: `P2P=0` on the launcher (or `VLLM_RDNA_AR=0`).
 
-Expect large **host DRAM** for the BF16 n-gram table (~**95 GB** class). INT4 pinned is a
+Expect large **host DRAM** for the BF16 n-gram table (~**95.4 GiB**, 102.4 GB). INT4 pinned is a
 **~30 GB** table; `#vllm-rdna` (Oct 11) corrected an inflated **~90 GB** host-RAM figure — INT4
 sidecar working set is closer to **~35 GB**. `int4-disk` mmaps shards (`MADV_RANDOM`) so only the
 gather/dequant working set hits RAM. That is **weight** offload, not KV. `#vllm-rdna` (5 Nov): an
@@ -321,7 +323,7 @@ PRINT=1 MODEL=/path/to/flash-next PLE_QUANT_DIR=/path/to/ples_int4 \
   `num_redundant_experts: 64` ate **~200–250k** context on an 8× host; **8** and
   **32** replicas also failed to pay for the KV loss. Freezing a soak-learned
   layout (no live EPLB) is **local WIP**, not this launcher. `#vllm-rdna`
-  (12 Nov): **400B** traces still ~**22%** linear rank delta (drafter ~**27%**);
+  (12 Nov): a **400-billion-token** trace set (not a 400B-parameter model) still ~**22%** linear rank delta (drafter ~**27%**); the percent is chat, no receipt.
   a local rebalance evened per-card power — still not this launcher —
   [8× TP vs PP](../troubleshooting/vllm-flash-next.md#flash-next-8x-tp-vs-pp).
 - Offload launcher defaults `VLLM_RDNA2_W4A16_DETERMINISTIC_DENSE=1` (Q32 dense
@@ -549,7 +551,7 @@ Author-host 16k/1k (`#general` 13 Oct, **Community** — not wiki-tested):
 
 Also merged [`#95`](https://github.com/opengfx1030/vllm-rdna/pull/95): int8 dense shadows are built in
 **row chunks** so load no longer allocates a ~2.4 GiB fp32 temporary. PLE still lives on **stage 0**
-— `PLE=bf16` wants ~95 GB host RAM; smaller hosts use `PLE=int4` / `int4-disk`.
+— `PLE=bf16` wants ~95.4 GiB of host RAM; smaller hosts use `PLE=int4` / `int4-disk`.
 
 Older Sep 15 leapdragon / overlay notes stay below as **historical**. If an older pin still
 **corrupts** PP3 decode —
@@ -618,6 +620,14 @@ packing as the main experts) so the draft experts hit the **same HIP kernel**. C
 script from the overlay repo; do not invent a Hub tag for the derived checkpoint.
 
 ### DeepSeek-V4 Flash (community, Needs verify) {#deepseek-v4-flash}
+
+The [model card](https://huggingface.co/deepseek-ai/DeepSeek-V4-Flash) lists DeepSeek-V4-Flash as 284B total / 13B activated, context 1M, precision **FP4 + FP8**: MoE expert parameters are FP4, and most other parameters are FP8. gfx1030 has no FP4 or FP8 instructions, so a gfx1030 kernel has to decode those values in software.
+
+```mermaid
+flowchart LR
+  e["routed experts: FP4"] --> d["software decode on gfx1030"]
+  o["other linears: FP8"] --> d
+```
 
 `#vllm-rdna` (Sep 17): public INT4-W4A16 weights
 [`yiminyuan/DeepSeek-V4-Flash-0731-INT4-W4A16`](https://huggingface.co/yiminyuan/DeepSeek-V4-Flash-0731-INT4-W4A16)

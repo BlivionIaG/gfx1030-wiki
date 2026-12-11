@@ -1,6 +1,8 @@
 # vLLM Configuration
 
-> **WIP:** Env recipes and throughput numbers are **community-reported**. See
+This page answers which environment variables and graph flags to set on a gfx1030 vLLM serve.
+
+> Env recipes and throughput numbers are **community-reported** unless a file is cited. See
 > [Verification status](../reference/verification.md#vllm-configurationmd).
 
 ## Recommended environment (`#vllm-rdna`)
@@ -54,7 +56,7 @@ Prefer **`--attention-backend RDNA_ATTN`** (or `VLLM_USE_RDNA2_FA=1`) over **`RO
 `#vllm-rdna` reports `ROCM_ATTN` sitting in AMD Triton flash-attention compile for **hours** (RCCL and
 Triton also fight each other). `FA_RDNA2` may not show up on older `-extras` images or GPTQ models that
 still auto-select `ROCM_ATTN` — that is expected on hybrid GDN; see [fork](fork.md#attention-backends).
-On **Flash-Next**, QSA full-attention layers **ignore** these flags (Triton QSA path) —
+On **Flash-Next**, QSA full-attention does **not** use `fa_rdna2`. Decode is HIP when `VLLM_RDNA_QSA_HIP=1` (the default in `envs.py` at tip `32d4cd85`). Prefill sparse split-K stays Triton (`vllm/models/qwen4_exp/amd/ops/qsa_rdna2.py`). —
 [partial FA](../troubleshooting/vllm-flash-next.md#flash-next-fa-rdna2-partial).
 
 For **multi-GPU TP** on current `-extras` images, if AOT compile cache replay causes device-bound
