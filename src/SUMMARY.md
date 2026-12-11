@@ -2,6 +2,7 @@
 
 [Introduction](./intro.md)
 - [llama.cpp or vLLM](./choose-a-stack.md)
+- [Radiance (experimental)](./radiance.md)
 
 # Setup
 

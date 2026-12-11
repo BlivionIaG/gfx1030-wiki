@@ -253,16 +253,18 @@ core pstate, and a hard **250 W** power cap.
 | Approach | What it changes | Typical use |
 |---|---|---|
 | **`v620_toolbox` power floor** (this page) | Kernel reports `power1_cap_min` **120 W**; boot-cap ~**180 W** | Baremetal or guest efficiency — lower watts for inference |
-| **Soft unlock** (`amd-v620-soft-unlock`) | 4-byte PowerPlay OD **capability** patch via QEMU `romfile=` — no flash, **keeps 72 CUs** | VM passthrough: expose OD clocks (core / VRAM) and power range **~232–275 W** |
+| **Soft unlock** (`amd-v620-soft-unlock`) | 4-byte PowerPlay OD **capability** patch via QEMU `romfile=` — no flash, **keeps 72 CUs** | VM passthrough: expose OD clocks (core / VRAM) and power range **232–275 W**, or **170 W** with `--power-floor` |
 | **W6800 VBIOS flash** | Permanent signed cross-flash | **Avoid** — drops V620 CUs (**72 → 54**). See [hardware](../setup/hardware.md) |
 
 How soft unlock works (summary — follow the upstream README):
 
 1. Guest kernel: `amdgpu.ppfeaturemask=0xffffffff`
 2. Dump the card's own VBIOS from the guest (`/sys/kernel/debug/dri/*/amdgpu_vbios`)
-3. Patch with `make_odcaps_rom.py` (sets OD caps 0–3 + ATOM checksum; **no ROMs shipped**)
+3. Patch with `make_odcaps_rom.py` (sets OD caps 0–3 + ATOM checksum; **no ROMs shipped**). Optional `--power-floor 170` lowers the **232 W** OD minimum — upstream README (updated `#general` 10 Dec) only claims **170 W** as tested; the patcher refuses lower.
 4. Attach as QEMU `romfile=` / Proxmox `hostpci…,romfile=` / libvirt `<rom file=…/>`
 5. Verify `pp_od_clk_voltage` shows an `OD_RANGE`, then tune with sysfs / [`tools/v620`](https://github.com/Tamalero/amd-v620-soft-unlock/blob/main/tools/v620) / [LACT](https://github.com/ilya-zlobintsev/LACT)
+
+The **120 W** floor on this page is still the `v620_toolbox` **kernel** path (`power1_cap_min`), not the soft-unlock OD range. `#general` (10 Dec): a **4×** host at **150 W** was using this wiki’s limiter, not the 170 W OD floor.
 
 **Warnings from upstream (do not skip):**
 

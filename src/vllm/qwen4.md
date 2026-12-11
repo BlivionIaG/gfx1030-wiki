@@ -216,9 +216,15 @@ v5/v6 `index_qk_proj`; the README lists Qwen4 HI2 **v5 / v6.0**. Wave 2
 prefill is [`hix2#77`](https://github.com/BlivionIaG/hix2/pull/77). Day-to-day
 vLLM v6 is still HEAD after `#270`. **Not** a wiki default.
 
+`#hi2` (10 Dec): a **custom** HI2 v6 pack that **quantizes `lm_head`** failed to
+load in vLLM-rdna (v5 loaded). That is **not** the published
+`Qwen4-35B-A3B-HI2-v6-4bpw` card. Do not treat unpublished 8 bpw / `lm_head`-quant
+experiments as recipes. **Community / Needs verify.**
+
 ## Related
 
 - [Serve scripts](serve-scripts.md) — launcher hygiene
 - [Recipes](recipes.md) — card-count picks
 - [Fork progress](fork-progress.md) — Hub vs HEAD
 - [Choose a stack](../choose-a-stack.md) — llama.cpp first-day numbers
+- [Radiance](../radiance.md) — experimental HIP engine (Qwen4 `.rad` packs, not these vLLM recipes)
