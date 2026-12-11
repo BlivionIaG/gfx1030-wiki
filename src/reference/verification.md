@@ -1,5 +1,8 @@
 # Verification status (WIP)
 
+**What this page answers:** which wiki statements are backed by a doc, a commit, or a single
+community report, and which still need a second host.
+
 > **This wiki is work in progress.** Pages expanded from Discord (`#vllm-rdna`, `#llamacpp`, `#general`)
 > and fork release notes mix **solid facts**, **fork-source claims**, and **community benchmarks** that
 > have not been independently reproduced in this repo.
@@ -21,7 +24,10 @@
 | Docker `-extras` images vs extras HEAD | **Needs verify** | Hub **`v0.31.0-extras`** (11 Oct 2026) bakes from `opengfx1030/vllm-rdna` @ `rdna_extras` (commit pin in `docker-bake.hcl`). HEAD after that pin still wants clone + [host venv](../vllm/host-venv.md). Older `v0.27.1-extras*` targets named the removed personal `BlivionIaG/vllm` clone. |
 | Performance numbers (tok/s, × speedups) | **Community** | Unless marked **Solid**, treat throughput tables as single-host snapshots. |
 | Env-var recipes | **Community** | Common stacks from Discord; A/B on your topology. |
-| ROCm 7.2.1+ multi-card RCCL bug | **Community** | `#vllm-rdna` (fork author): stay on **7.2.0** or **7.14.0** |
+| ROCm 7.2.1+ multi-card RCCL bug | **Community** | `#vllm-rdna` (fork author): stay on **7.2.0** or **7.14.0**. Not an AMD release-note ID |
+| gfx1030 official ROCm support | **Solid** | As of the [ROCm 7.14.0 matrix](https://rocm.docs.amd.com/en/docs-7.14.0/compatibility/compatibility-matrix.html) (2026-09-02): **W6800** and **V620** only. RX 6000 Navi 21 cards are the same LLVM target and are not listed |
+| Triton on gfx1030 | **Solid** | Live image pin is **3.7.1** (`vllm-rdna-docker` `base-rocm714`). [Triton 3.9.0](https://github.com/triton-lang/triton/releases/tag/v3.9.0) (2026-10-27) drops gfx10 and says to use **3.8**. Do not install 3.9+ |
+| `expandable_segments` | **Solid** | Leave unset. [pytorch#207633](https://github.com/pytorch/pytorch/issues/207633) (2026-12-02, gfx1100). Default is False |
 
 ---
 
@@ -211,7 +217,7 @@ they were written against (`recipes.md`, `overview.md`, `configuration.md`).
 | KVarN | **Community** | Skip for tool calling |
 | MTP acceptance ~0.25 | **Community** | Model-dependent |
 | MTP-2 hurts high concurrency (35B-A3B) | **Community** | TP4 `#vllm-rdna` 4-cell matrix |
-| INT4 vdot2 fp16 dequant | **Solid** | ISA + fork code |
+| INT4 vdot2 fp16 dequant | **Solid** | `vllm-rdna` `32d4cd85` `csrc/rocm/q_gemm_rdna2_common.cuh` (`dot22_8_f`, four `__builtin_amdgcn_fdot2`) and `csrc/rocm/qdq_4_rdna2.cuh` |
 | Qwen3.8-27B AWQ needs `head_size=256` | **Fork-source** | Same as `fa_rdna2` commit; confirm on image |
 | GDN hybrid ~93/331 tok/s | **Community** | Fork author bench |
 | EXL3 9B / Quark W4A16 | **Needs verify** | `#vllm-rdna` Sep 2026 — experimental; Sep 19 3inst-only; Sep 24 `v0.29.0` mul1; Sep 29–1 Oct HEAD mul1 GPU-run (27B 3.00 bpw TP=4). Oct 2: mul1-tested only; public `quark75` 27B mul1; calibrated 3inst Flash-Next **untested**. Not Hub |
@@ -253,7 +259,7 @@ they were written against (`recipes.md`, `overview.md`, `configuration.md`).
 | `#94` same-session ITL table (4× TP4) | **Fork-source** | PR body 16 Oct — ITL −6% to −13%; MTP-2 decode tok/s follows acceptance. Use ITL |
 | MonoKernel second-host PP cliff / 100% VRAM | **Community / Needs verify** | `#vllm-rdna` 16 Oct — TunableOp suspected; author-host PP stayed >2.1k |
 | Flash-Next vLLM 2-card still does not fit | **Community** | `#vllm-rdna` 16 Oct — MonoKernel does not change that |
-| Triton 3.9+ drops RDNA1/RDNA2 | **Community** | `#vllm-rdna` 17 Oct — stay on bake 3.7.1 / 7.2 pin 3.5.1 |
+| Triton 3.9 drops gfx10 (`gfx101x`, `gfx103x`); 3.8 still has them | **Solid** | [Triton 3.9.0 release notes](https://github.com/triton-lang/triton/releases/tag/v3.9.0) (2026-10-27) + `#12042`. Live bake pin stays **3.7.1** / 7.2 pin **3.5.1**. `#vllm-rdna` 17 Oct is the earlier community warning |
 | `HSA_KERNARG_POOL_SIZE=262144` ~14 GB host RAM | **Community / Needs verify** | `#vllm-rdna` 17 Oct — TP=8; c=8 16k under 1%. Prefer `HIP_FORCE_DEV_KERNARG=1` |
 | PP3 13 Oct table not re-benched after later HEAD | **Community** | `#vllm-rdna` 17 Oct — snapshot, not a current-HEAD guarantee |
 | MonoKernel QSA HIP `#126` | **Fork-source** | `#126` merged 18 Oct; `--monokernel` indexer in HIP; default path unchanged |
@@ -275,7 +281,7 @@ they were written against (`recipes.md`, `overview.md`, `configuration.md`).
 | MoE EP / sqrtsoftplus `#232`/`#234` | **Fork-source** | Merged 30 Nov. Helps DeepSeek-class EP. `dsv4-flash` still Needs verify |
 | Opt-in bf16 GEMV `#233` | **Fork-source** | Merged 30 Nov. `VLLM_RDNA2_GEMV_BF16` / `VLLM_RDNA2_ROUTER_GEMV` default 0 |
 | W8A8 rotation + MTP4 `#243` | **Fork-source** | Merged 30 Nov 11:45 UTC. `VLLM_RDNA_W8A8_ROT=full`, `VLLM_RDNA_W8A8_EXCLUDE=lm_head`, recipe `flashnext-w8a8-mtp4`. Author-host KL 0.05686→0.03730. Not Hub |
-| Prefill TP DBO `#251` | **Fork-source / Needs verify** | Merged 30 Nov 21:37 UTC. `VLLM_RDNA_TP_DBO=1` default off. Long-ctx TP4 +12–13% PP; short 1k c=4/c=8 can lose. Tip `1f74ef02f3` |
+| Prefill TP DBO `#251` | **Fork-source / Needs verify** | Merged 30 Nov 21:37 UTC. `VLLM_RDNA_TP_DBO=1` default off. Long-ctx TP4 +12–13% PP; short 1k c=4/c=8 can lose. `1f74ef02f3` was a 30 Nov tip, not HEAD. As of 2026-12-04 `rdna_extras` is [`32d4cd85`](https://github.com/opengfx1030/vllm-rdna/commit/32d4cd8589dc655794d33ea8959e54f16069f123) (`#256`) |
 | Flash-Next prefill kernels `#250` | **Needs verify** | Open. `#vllm-rdna` 30 Nov–3 Dec. Not a recipe. Stacked open `#262` also not a recipe |
 | Custom IQ2 DeepSeek V4.1 4× / 8× | **Community / Needs verify** | `#vllm-rdna` 30 Nov — custom stack, not `dsv4-flash`. 4× decode 31–43 tok/s, 30k PP ~466; 8× full-weight ~470 PP / ~30 decode |
 | ROMED8 P2P + `hipIpcOpenMemHandle` | **Community / Needs verify** | `#motherboard` 30 Nov–2 Dec. 6.8 + ROCm 10.1.0: 12/12 tests pass, then invalid device pointer after DeepSeek V4.1. 7.0.0-42 BadTLP / hang. 1 Dec: Rome 1P multi-root-complex; same-RC ~25.5 GB/s both ways; cross-root reads ~7.5 GB/s |
@@ -346,7 +352,7 @@ they were written against (`recipes.md`, `overview.md`, `configuration.md`).
 | Statement | Status | Verify how |
 |---|---|---|
 | Native HIP Hy4-flash on HEAD | **Fork-source** | [`#252`](https://github.com/opengfx1030/vllm-rdna/pull/252) / [`#253`](https://github.com/opengfx1030/vllm-rdna/pull/253) 2 Dec; recipe `hy4-flash-hi2-tp4-rust` |
-| Prefill follow-up `#258` | **Fork-source / Needs verify** | Merged 3 Dec. Author-host 1k–128k PP +34.9–59.5%. Tip `01ff11c860`. Not Hub |
+| Prefill follow-up `#258` | **Fork-source / Needs verify** | Merged 3 Dec as `01ff11c860`. Author-host 1k–128k PP +34.9–59.5%. Not HEAD as of 2026-12-04 (`32d4cd85`, `#256`). Not Hub |
 | Community TP=4 serve runs | **Community / Needs verify** | `#vllm-rdna` 3 Dec. Tok/s not wiki-tested |
 | Pack `BlivionIaG/Hy4-flash-HI2-3.5bpw` | **Solid** | Public Hugging Face repo |
 | Rust / `language-model-only` / DFly N=5 / Engram ~60 GiB | **Fork-source** | `tools/rdna/recipes/hy4-flash-hi2-tp4-rust.env` |
@@ -369,7 +375,7 @@ they were written against (`recipes.md`, `overview.md`, `configuration.md`).
 | causal-conv1d pin `4f6ae4e` + `HIP_ARCHITECTURES` | **Solid** | `Dockerfile.vllm` |
 | Do not pass `--torch-backend=rocm7.14` | **Community** | That flag selects the PyTorch index that failed on 21 Sep |
 | `_rocm_sdk_*` `LD_LIBRARY_PATH` | **Community** | `#vllm-rdna` serve blocks; same dirs as the image `ldconfig` |
-| Triton 3.9+ drops gfx1030 | **Community** | `#vllm-rdna` 17 Oct — do not bump past 3.7.1 on 7.14 / 3.5.1 on 7.2 |
+| Triton 3.9 drops gfx1030; 3.8 does not | **Solid** | Same release notes as the fork row. Bake pin stays 3.7.1 (7.14) and 3.5.1 (7.2) |
 
 ### `serve-scripts.md`
 
@@ -529,7 +535,7 @@ they were written against (`recipes.md`, `overview.md`, `configuration.md`).
 | `reference/env-vars.md` `HSA_KERNARG_POOL_SIZE` | **Community / Needs verify** | `#vllm-rdna` 17 Oct — TP=8 ~14 GB; not a 4× recipe |
 | `vllm/flash-next-serve.md` MonoKernel `#94` ITL table | **Fork-source** | PR `#94` 16 Oct; Hub lags |
 | `vllm/flash-next-serve.md` MonoKernel second-host PP | **Community / Needs verify** | `#vllm-rdna` 16 Oct |
-| `vllm/host-venv.md` / `images.md` Triton 3.9 drop | **Community** | `#vllm-rdna` 17 Oct |
+| `vllm/host-venv.md` / `images.md` Triton 3.9 drop | **Solid** (release) / pages still say "do not bump past 3.7.1" | [Triton 3.9.0 notes](https://github.com/triton-lang/triton/releases/tag/v3.9.0): use 3.8 for gfx10. Those pages are outside this audit |
 | `reference/env-vars.md` `VLLM_FA_RDNA2_GQA_DECODE` | **Fork-source** | launcher `ATTN=fa` sets `1`; not a Flash-Next QSA lever |
 | `vllm/quantization.md` asymmetric W4A16 MoE `#98` | **Fork-source** | `#98` 14 Oct; not Hub |
 | `vllm/flash-next-serve.md` PP3 HEAD 16k/1k table | **Community** | `#general` 13 Oct author-host; not wiki-tested |
@@ -629,7 +635,7 @@ they were written against (`recipes.md`, `overview.md`, `configuration.md`).
 | `choose-a-stack.md` / `meta/resources.md` Strata/Maya Hy4 + Inkling | **Community / Needs verify** | `#strata` 23–26 Nov — Hy4 (quant unspecified) decode ~QFN, prefill ~250 PP 2× / ~525 4×, decode ~45–50 on Maya; hipBLAS ROCm 10 tables no PP gain. 26 Nov: `--layer-split 0` ~350→~475–500 PP on one 4-card host; conversation cache on tmpfs; load stayed on one card. Inkling-2-Mini on Strata still 2-GPU locked |
 | `choose-a-stack.md` / `meta/resources.md` Cilla-v620 Maya fork | **Community / Needs verify** | `#general` 9 Nov + public `crispyging/cilla-v620` `release/cilla-v620`. README: DeepSeek-V4.1-Flash-1017, ROCm 7.2.4, Python 3.11, four-V620 opt-in LAUNCHING.md. No wiki serve recipe. Mixed first-tries; 8× untested. `#strata` 10 Nov: 2× V620 + 128 GB DDR4 Maya DeepSeek ~30 t/s / ~200 PP vs ~1.5k Qwen Flash PP on the same host. 11 Nov: Mix-128G-class DeepSeek packs a poor 2× fit; Engram on NVMe can drop decode to single digits |
 | `vllm/fork.md` / `fork-progress.md` RidgeFill `#155` | **Fork-source** | Public `#155` + `#vllm-rdna` 4–6 Nov. `VLLM_RDNA_RIDGEFILL` defaults off; quality gate not met 6 Nov; not a recipe |
-| `troubleshooting/vllm-flash-next.md` 8× PLE disk / vision TP8 | **Community / Needs verify** | `#vllm-rdna` / `#general` 5 Nov — Tyan S8030 ~128 GB needed `PLE=int4-disk`; vision-on crashed TP8. 6 Nov: TP8 expected better decode, TP=4,PP=2 better prefill. HEAD now ships `flashnext-tp8-mtp2` / `flashnext-tp4pp2-mtp2` (replace `PCI_BUSES`). 7–8 Nov: two hosts held both layouts at ~120 W / ~1900 MHz; `--enable-eplb` 64 redundant experts ate ~200–250k KV. 9 Nov: 8 and 32 replicas still not worth the KV loss (~1M tokens; one card ~24% busier). 10 Nov: freeze-after-soak to reclaim KV; linear layout ~20–25% imbalanced. 12 Nov: 400B traces still ~22% linear rank delta (drafter ~27%); local rebalance evened per-card power — local WIP. 22 Nov `#benchmarks` (recorded 13 Nov): community production TP=4×PP=2 (26,22) KV 15 GiB DENSE_INT8 150 W/1900 MHz numbers — **Community / Needs verify** |
+| `troubleshooting/vllm-flash-next.md` 8× PLE disk / vision TP8 | **Community / Needs verify** | `#vllm-rdna` / `#general` 5 Nov — Tyan S8030 ~128 GB needed `PLE=int4-disk`; vision-on crashed TP8. 6 Nov: TP8 expected better decode, TP=4,PP=2 better prefill. HEAD now ships `flashnext-tp8-mtp2` / `flashnext-tp4pp2-mtp2` (replace `PCI_BUSES`). 7–8 Nov: two hosts held both layouts at ~120 W / ~1900 MHz; `--enable-eplb` 64 redundant experts ate ~200–250k KV. 9 Nov: 8 and 32 replicas still not worth the KV loss (~1M tokens; one card ~24% busier). 10 Nov: freeze-after-soak to reclaim KV; linear layout ~20–25% imbalanced. 12 Nov: the "400B activation traces" phrase had no definition and was removed from the troubleshooting page. Local rebalance evened per-card power — local WIP. 22 Nov `#benchmarks` (recorded 13 Nov): community production TP=4×PP=2 (26,22) KV 15 GiB DENSE_INT8 150 W/1900 MHz numbers — **Community / Needs verify** |
 | `tuning/p2p.md` dual-PEX88096 counters | **Community / Needs verify** | `#vllm-rdna` 7 Nov — inter-switch uplink not saturating; latency/DMA lead. `#other` 5 Nov — P2P config same as no-switch |
 | `tuning/p2p.md` PCIe 10-bit / ARI / `pci=pcie_bus_perf` | **Community / Needs verify** | `#general` 7 Nov — 10-bit+ARI no token gain; one switch drop was loose SlimSAS; `pci=pcie_bus_perf` instead of forced MRRS/MPS |
 | `vllm/recipes.md` / `serve-scripts.md` HEAD 8× `flashnext-tp4pp2-mtp2` / `flashnext-tp8-mtp2` | **Fork-source / Community** | In-tree recipes; host-specific `PCI_BUSES`. `#vllm-rdna` 15 Nov community 8× TP=4×PP=2 (26,22) AWQ MTP-2 at 150 W / 1900 MHz — not the `24,24` file. `#benchmarks` 22 Nov (recorded 13 Nov) production table — same host class, DENSE_INT8 on, KV 15 GiB |

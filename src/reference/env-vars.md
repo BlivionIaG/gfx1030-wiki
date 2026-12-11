@@ -1,7 +1,11 @@
 # Environment Variables & Quick Reference
 
+**What this page answers:** which environment variables this wiki actually uses on gfx1030, and
+which values to leave alone.
+
 > **WIP:** vLLM and llama.cpp tables include Discord-sourced defaults — see
-> [Verification status](./verification.md#reference--troubleshooting).
+> [Verification status](./verification.md#reference--troubleshooting). The ROCm, Triton, and
+> allocator rows below were checked against upstream docs as of 2026-12-04.
 
 A cheat-sheet of the settings that matter most when running ML workloads on gfx1030 / RDNA2.
 
@@ -16,7 +20,6 @@ A cheat-sheet of the settings that matter most when running ML workloads on gfx1
 | `AMDGPU_TARGETS` | `gfx1030` | Target arch(es) for CMake/HIP builds. |
 | `TORCH_BLAS_PREFER_HIPBLASLT` | `0` | Force PyTorch to use rocBLAS instead of hipBLASLt (works around Navi 21 hipBLASLt gaps). |
 | `ROCM_PATH` | `/opt/rocm` | Where ROCm is installed; used by many build systems. |
-| `HSA_ENABLE_SDMA` | `0` | Occasionally needed to work around DMA issues on some setups. |
 
 ### vLLM on gfx1030 (`#vllm-rdna`)
 
@@ -96,7 +99,7 @@ A cheat-sheet of the settings that matter most when running ML workloads on gfx1
 | `VLLM_RDNA_MOE_RESIDENT` | `1` | `#17` resident W4A16 MoE path (pack once at load). `#vllm-rdna` Sep 29: leaving this **off** on latest `rdna_extras` dropped Flash-Next PP from ~**2k → ~1450**; restoring `1` recovered ~2k. |
 | `VLLM_RDNA_DYNAMIC_PREFILL` | `1` | Opt-in adaptive mixed prefill+decode (`#36`, merged 5 Oct). Must be the string **`1`**. Default **off** — static `--prefill-schedule-interval` / `--long-prefill-token-threshold` stay as set. Leave off for max single-stream PP. — [troubleshooting](../troubleshooting/vllm.md#prefill-blocks-decode). |
 | `VLLM_RDNA_DYN_FLOOR_TPS` | `5.0` | Per-decoder tok/s floor the `#36` controller must not break (default **5**). Other `VLLM_RDNA_DYN_*` knobs (window, cap ladder, interval ceiling) are documented on the PR; restart required to change them. |
-| `PYTORCH_ALLOC_CONF` | `expandable_segments:True` | Reduces CUDA/HIP allocator fragmentation. |
+| `PYTORCH_ALLOC_CONF` | leave `expandable_segments` unset | Default is off ([PyTorch CUDA semantics](https://docs.pytorch.org/docs/main/notes/cuda.html): `expandable_segments`, experimental, default `False`). `PYTORCH_CUDA_ALLOC_CONF` and `PYTORCH_HIP_ALLOC_CONF` are older names for the same knob ([pytorch#149601](https://github.com/pytorch/pytorch/pull/149601)). **Do not set `expandable_segments:True`.** [pytorch#207633](https://github.com/pytorch/pytorch/issues/207633) (2026-12-02, gfx1100) turned VRAM exhaustion into a fatal GPU write fault with that setting. Keep it off on gfx1030 as well. |
 | `VLLM_USE_DEEP_GEMM` | `0` | Disable DeepGEMM (NVIDIA-oriented). |
 | `VLLM_USE_FLASHINFER_SAMPLER` | `0` | Disable FlashInfer sampler (not useful on RDNA2). |
 | `VLLM_USE_AOT_COMPILE` | `0` | Disable AOT compile on multi-GPU if cache replay causes device-bound errors. |
@@ -158,8 +161,15 @@ Used by the [tuning](../tuning/power.md) scripts to match the right board:
 
 | Board | PCI device | Subsystem | 4-tuple |
 | --- | --- | --- | --- |
-| Radeon PRO V620 (reference) | `1002:73a1` | `1002:0e34` | `1002:73a1:1002:0e34` |
-| RX 6900 XT / 6800 (gfx1030) | `1002:73bf` | varies | — |
+| Radeon PRO V620 | `1002:73a1` | `1002:0e34` on the reference board the toolbox matches | `1002:73a1:1002:0e34` |
+| Radeon PRO W6800 | `1002:73a3` | varies | — |
+| RX 6950 XT | `1002:73a5` | reference subsystem in pci.ids is `1002:0e3a` | — |
+| RX 6800 / 6800 XT / 6900 XT | `1002:73bf` | varies (`1002:0e3a` is one RX 6900 XT) | — |
+| RX 6900 XT (second ID) | `1002:73af` | varies | — |
+
+Device IDs are [pci.ids](https://pci-ids.ucw.cz/) as of 2026-12-03. The V620 subsystem `0e34` is the
+match in [`v620_toolbox`](https://github.com/blivioniag/v620_toolbox); pci.ids names `73a1` and does
+not list that subsystem.
 
 ```sh
 lspci -nn | grep '1002:73a1'   # find V620 reference boards
@@ -173,22 +183,29 @@ rocminfo | grep -m1 -o 'gfx[0-9]*'    # just the target name
 rocm-smi                              # live clocks, temps, VRAM, power, utilization
 rocm-smi --showmeminfo vram           # VRAM usage
 clinfo | grep -i board                # OpenCL board name
-/opt/rocm/bin/rocminfo | grep -i wavefront   # confirm wave32 on RDNA2
 ```
 
-## VRAM rules of thumb (LLMs)
+`rocminfo`'s `Wavefront Size` line was not captured on a V620. The
+[ROCm 7.2.4 architecture table](https://rocm.docs.amd.com/en/docs-7.2.4/reference/gpu-arch-specs.html)
+lists gfx1030 wavefront size as **32 or 64**, which matches the ISA (native wave32, wave64 as two
+passes). Do not treat a grep of `rocminfo` as proof of the printed string until someone pastes it.
 
-| Card VRAM | Comfortable 4-bit model size |
-| --- | --- |
-| 16 GB (RX 6800/6800 XT/6900 XT/6950 XT) | 7B–13B, some 14B |
-| ~30 GB (PRO W6800 / V620, **ECC on**) | up to ~30B–34B |
-| 32 GB (same cards, [ECC off](../tuning/ecc.md)) | same class, extra KV / longer context |
+## VRAM
 
-Pro cards show ~30 GB until you disable ECC.
+AMD's specs, not a model-size formula: Navi 21 gaming cards above are **16 GB** GDDR6; W6800 and
+V620 are **32 GB** GDDR6 with ECC
+([RX 6000 launch](https://ir.amd.com/news-events/press-releases/detail/978/amd-unveils-next-generation-pc-gaming-with-amd-radeon-rx-6000-series-bringing-leadership-4k-resolution-performance-to-aaa-gaming),
+[W6800](https://www.amd.com/en/products/graphics/workstations/radeon-pro/w6800.html),
+[V620](https://www.amd.com/en/products/accelerators/radeon-pro/amd-radeon-pro-v620.html)).
+Community reports show about **30 GB** until ECC is disabled — see
+[Disabling ECC](../tuning/ecc.md). A specific "this quant fits this card" table was removed; weight
+size depends on the checkpoint, and KV depends on context.
 
 ## FP16 vs BF16
 
-RDNA2 has **no fast BF16**. Always prefer **FP16** for hot paths:
+RDNA2 has **no BF16 hardware ops** and **no matrix cores**
+([HIP hardware features](https://rocm.docs.amd.com/projects/HIP/en/latest/reference/hardware_features.html)).
+Prefer **FP16** for hot paths:
 
 - PyTorch: pass `dtype=torch.float16`.
 - vLLM: `--dtype float16` (see [Running vLLM](../vllm/overview.md)).

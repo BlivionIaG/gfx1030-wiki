@@ -1,5 +1,9 @@
 # llama.cpp troubleshooting
 
+**What this page answers:** llama.cpp failures reported on gfx1030 — KV checkpoints, FlashAttention
+occupancy, DAX mmap, RCCL, power trips, Vulkan, and MTP slot wedges — and the workaround each
+report used.
+
 ## KV checkpoint crash on tensor split
 
 Symptom: fatal error in `ggml-backend-meta.cpp` during warmup with tensor split.
@@ -16,8 +20,37 @@ fattn-common.cuh:…: GGML_ASSERT(max_blocks_per_sm > 0) failed
   launch_fattn<256, …>
 ```
 
-`#llamacpp` / community reports this on **gfx1030** when the HIP occupancy query returns **0** for
-the **head-size 256** FA tile kernel (common on Qwen3.8 dense and some MoE paths).
+`#llamacpp` reports this on **gfx1030** for the **head-size 256** FA tile (common on Qwen3.8 dense
+and some MoE paths). That report says the HIP occupancy query returns **0**. There is no compile
+log in the wiki, so the zero-occupancy cause is still a **single community report**.
+
+What the ISA does settle: one workgroup cannot take more than **64 KiB** of LDS
+([RDNA2 ISA §2.3](https://docs.amd.com/api/khub/documents/Et~wpu9g~Ffl7d9q0QZ~Og/content)).
+If `.group_segment_fixed_size` on that kernel is over 65536, or the VGPR count leaves zero waves,
+the launch fails for that reason. The flow below is that occupancy math. It is not a dump of the
+failing kernel.
+
+```mermaid
+flowchart TB
+  IN["Kernel inputs: WG size, VGPR count V, LDS bytes L<br/>(wave32, WGP mode)"]
+  IN --> VG["VGPR term<br/>waves/SIMD = min(16, floor(1024 / alignTo(V, 16)))"]
+  IN --> LD["LDS term<br/>WGs/WGP = floor(128 KiB / alignTo(L, 1 KiB))<br/>L over 64 KiB will not launch"]
+  IN --> SL["Slots and barriers term<br/>waves/WG = ceil(WG / 32)<br/>WGs/WGP = min(64 / waves per WG, 32 barriers)<br/>single-wave WG: 64"]
+  LD --> WG["WGs/WGP = min(LDS term, slots term)"]
+  SL --> WG
+  WG --> CONV["waves/SIMD from WGs = WGs x waves per WG / 4 SIMD32"]
+  CONV --> OCC["Occupancy = min(VGPR term, WG term)<br/>SGPR never limits on gfx1030"]
+  VG --> OCC
+  OCC --> EX["Worked example: WG 256, V 128, L 32 KiB<br/>VGPR: floor(1024/128) = 8<br/>LDS: floor(128/32) = 4 WGs x 8 waves / 4 = 8<br/>slots: min(64/8, 32) = 8 WGs, so 16<br/>result: 8 waves/SIMD, limited by LDS and VGPR"]
+```
+
+Sources. Max 16 waves per EU and the 1 KiB LDS allocation granule are
+`FeatureMaxWavesPerEU16` and `FeatureLDSAllocGranularity1024` on `FeatureISAVersion10_3_0`
+([`GCNFeatures.td` `bdd81f3`](https://github.com/llvm/llvm-project/blob/bdd81f3f92f4c3cdc67bd3d593c9f8c9815f2b08/llvm/lib/Target/AMDGPU/GCNFeatures.td)).
+The 64 KiB workgroup cap and 128 KiB WGP pool are
+[`AMDGPUSubtarget.h` `bdd81f3`](https://github.com/llvm/llvm-project/blob/bdd81f3f92f4c3cdc67bd3d593c9f8c9815f2b08/llvm/lib/Target/AMDGPU/AMDGPUSubtarget.h).
+The worked example is 1024/128 = 8 VGPR-limited waves, and 128 KiB / 32 KiB = 4 workgroups. It is
+arithmetic from those limits, not a llama.cpp log.
 
 Constraints that make this painful:
 
@@ -156,9 +189,12 @@ path (`selected slot by LCP similarity`) plus **`--spec-type draft-mtp`**: a reu
 re-spanned at a stale position while the draft context holds another. It also is **not** specific
 to quantized KV — the same wedge was seen after switching KV from `q8_0` back to `f16`.
 
-Community setup that reproduced it daily: RDNA2 fork, **3× V620** tensor-split, Qwen3.8-27B
-Quark-AWQ-MXFP4, `--parallel 2`, Flash Attention on, `--spec-type draft-mtp --spec-draft-n-max 4`,
-`--ctx-checkpoints 0`.
+Community setup that reproduced it daily: RDNA2 fork, **3× V620** tensor-split,
+[`quark75/Qwen3.8-27B-MXFP4-GGUF`](https://huggingface.co/quark75/Qwen3.8-27B-MXFP4-GGUF),
+`--parallel 2`, Flash Attention on, `--spec-type draft-mtp --spec-draft-n-max 4`,
+`--ctx-checkpoints 0`. The card is a `llama-quantize` MXFP4 GGUF (`--tensor-type =mxfp4` on the
+dense linears of Qwen3.8-27B). **quark75** is the Hugging Face username. The file is not an AMD
+Quark export and not AWQ.
 
 Mitigations to try (in order):
 
@@ -166,7 +202,7 @@ Mitigations to try (in order):
    position`).
 2. Avoid prefix-cache reuse: new session / `--parallel 1`, or force a fresh slot after a 200-with-no-tokens
    event.
-3. Prefer **Q6+ / Q8** long-session quants over Quark-AWQ-MXFP4 — see
+3. Prefer **Q6+ / Q8** long-session quants over that MXFP4 GGUF — see
    [Sidecar / DFlash gotchas](../llama-cpp/rdna2-speculative.md#sidecar-dflash-gotchas).
 4. Pull latest `edwinbrowwn/llama.cpp-rdna2` and report the three-step fingerprint on `#llamacpp`
    if it still wedges.
