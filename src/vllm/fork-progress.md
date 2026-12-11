@@ -1,6 +1,6 @@
 # vLLM fork progress (RDNA2 / gfx1030)
 
-This page answers what is on `rdna_extras` versus the October Hub bake, and which drafts are still not recipes. Progress note **11 Dec 2026** (not 9 Dec).
+This page answers what is on `rdna_extras` versus the October Hub bake, and which drafts are still not recipes. Progress note **11 Dec 2026**.
 
 Kernel text below is [`opengfx1030/vllm-rdna`](https://github.com/opengfx1030/vllm-rdna) `rdna_extras` [`32d4cd85`](https://github.com/opengfx1030/vllm-rdna/commit/32d4cd8589dc655794d33ea8959e54f16069f123) (4 Dec 2026). That pin was not moved. Public merges after it are [listed separately](#after-the-4-dec-pin) and were not re-audited line by line. On 10 Dec the branch tip was [`151e579b`](https://github.com/opengfx1030/vllm-rdna/commit/151e579b25d04ac15afa8f1063869836005d8baf) (CI only). Kernel paths at the pin: [Fork](fork.md). Serve files: [Serve scripts](serve-scripts.md).
 
