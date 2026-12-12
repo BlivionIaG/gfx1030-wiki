@@ -46,7 +46,7 @@ New to the cards? [RDNA2 serving](./llama-cpp/rdna2-serving.md), then [vLLM onbo
 | Dense **27B** | `27b-awq` (TP=4) and the TP=1 / TP=2 siblings. Prefill is the slow side of the step. |
 | **Flash-Next** | TP=4 recipe. Not a 1-card file. |
 | **GLM-5.3-Flash** / DeepSeek-class | No 1-card recipe in `tools/rdna/recipes/`. In-tree `dsv4-flash` is TP=4 and still needs a check on your host. |
-| ComfyUI / bf16 image models | Poor fit: the fork launcher always passes `--dtype float16` because gfx1030 has no BF16 dot. See [hardware](./setup/hardware.md). |
+| ComfyUI / bf16 image models | Poor fit on **vLLM**: the fork launcher always passes `--dtype float16` because gfx1030 has no BF16 dot. See [hardware](./setup/hardware.md). Experimental Radiance image/TTS path: [Radiance](./radiance.md). |
 
 ## Next
 

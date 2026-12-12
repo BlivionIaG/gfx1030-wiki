@@ -32,6 +32,29 @@ Keys are in [`docs/GUIDE.md`](https://github.com/opengfx1030/radiance/blob/gfx10
 | DeepSeek-V4.1 / GLM-5.3 / ERNIE-5.5 | `#radiance` (10 Dec): speculation off, they still did not load on gfx1030 (missing `quant_roundtrip` / `mhc_collapse`). The fork README model table still lists those families. **Needs verify.** [Cilla](https://github.com/crispyging/cilla-v620) is the other HIP path. |
 | TP8 | [`#2`](https://github.com/opengfx1030/radiance/pull/2) adds it. **Needs verify** on 8 cards. |
 | Inkling-2-Mini | Merged [`#3`](https://github.com/opengfx1030/radiance/pull/3) (11 Dec): fused q/k/v/r/gate GEMM is optional so gfx1030 can load Inkling 2. Not a vLLM recipe. |
+| Same-engine concurrency | `#radiance` (11 Dec): still being worked on. Prefill/decode **disaggregation** is the documented split — [DISAGG](#disagg). **Community / Needs verify.** |
+
+## TP all-reduce (`tp-wire`) {#tp-wire}
+
+[`docs/GUIDE.md`](https://github.com/opengfx1030/radiance/blob/gfx1030/docs/GUIDE.md): `tp-wire` is `exact` (default) or **`wht6`** (lossy int8 / WHT6 all-reduce above `tp-wire-min-kb`). The same guide: `tp-wire: wht6` reduces all-reduce traffic on PCIe. `#radiance` (11 Dec): a 4× V620 host whose prefill was about half of another 4× **180 W** box was pointed at `tp-wire: wht6`. **Community / Needs verify.** Not a power-cap change — still enable [PCIe P2P](./tuning/p2p.md).
+
+```yaml
+models:
+  m:
+    model: /path/to/model.rad
+    tp: 4
+    tp-wire: wht6
+```
+
+## Prefill / decode split {#disagg}
+
+[`docs/DISAGG.md`](https://github.com/opengfx1030/radiance/blob/gfx1030/docs/DISAGG.md): separate prefill and decode engines in one process on **disjoint** cards (`prefill-model`, `handoff-pool-mib`, optional `handoff-p2p-mib` for GPU-to-GPU KV). Off unless configured. Weights load on both ends. `#radiance` (11 Dec) pointed at that doc for 4+4-style splits; it is **not** a wiki recipe and is **not** pipeline parallelism (still none — table above).
+
+## Image, video, audio {#image-video-audio}
+
+Merged [`#9`](https://github.com/opengfx1030/radiance/pull/9) (11 Dec) adds gfx1030 image/video attention kernels. Fork-source on **2× V620**, Qwen-Image **2.1 Turbo IQ8R**, `tp: 2`, 1024×1024 / 8 steps: text-to-image **11.122 s**, image edit **17.763 s**. `#radiance` (11 Dec): not a ComfyUI replacement — the point is LLM and image on one Radiance port. **Fork-source / Needs verify.** Not a vLLM recipe. GUIDE routes: `POST /v1/images/generations`, `POST /v1/images/edits`, `POST /v1/videos`.
+
+Merged [`#10`](https://github.com/opengfx1030/radiance/pull/10) (11 Dec) adds Ming-3.0-TTS kernels. Fork-source pack [`gostar77/ming-3.0-tts-0.5b-bf16-radiance`](https://huggingface.co/gostar77/ming-3.0-tts-0.5b-bf16-radiance) (~**2.84 GiB** VRAM). PR: ~**2.1×** realtime (`RTF ~0.47`) on **1× V620**. **Fork-source / Needs verify.** Different stack from [YuE2](./meta/resources.md). GUIDE: `POST /v1/audio/speech`.
 
 ## KV: i8, i4r, i6r {#kv-i4r}
 
@@ -46,7 +69,7 @@ Merged [`#1`](https://github.com/opengfx1030/radiance/pull/1) (10 Dec) adds rota
 
 Set `kv-cache-dtype` in YAML. `RADIANCE_KV_I4R_ROTATE` is in the PR. KLD and streaming tables stay in the PR body.
 
-Community 1× / TP=4 tok/s (`#radiance`, 9–11 Dec) are **Community / Needs verify** and are not a serve recipe — [verification](./reference/verification.md#radiancemd).
+Community 1× / TP=4 tok/s (`#radiance`, 9–12 Dec) are **Community / Needs verify** and are not a serve recipe — [verification](./reference/verification.md#radiancemd).
 
 ## Related
 
