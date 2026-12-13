@@ -33,6 +33,7 @@ Keys are in [`docs/GUIDE.md`](https://github.com/opengfx1030/radiance/blob/gfx10
 | TP8 | [`#2`](https://github.com/opengfx1030/radiance/pull/2) adds it. **Needs verify** on 8 cards. |
 | Inkling-2-Mini | Merged [`#3`](https://github.com/opengfx1030/radiance/pull/3) (11 Dec): fused q/k/v/r/gate GEMM is optional so gfx1030 can load Inkling 2. Not a vLLM recipe. |
 | Same-engine concurrency | `#radiance` (11 Dec): still being worked on. Prefill/decode **disaggregation** is the documented split — [DISAGG](#disagg). **Community / Needs verify.** |
+| Launch / spill tuning | Merged [`#12`](https://github.com/opengfx1030/radiance/pull/12) (12 Dec, `1258aa28`): libgfx1030 review fixes and gfx1030 launch/spill tuning. **Fork-source.** Community 13 Dec 1× benches used this tree — [1× V620](#community-1x). |
 
 ## TP all-reduce (`tp-wire`) {#tp-wire}
 
@@ -69,7 +70,52 @@ Merged [`#1`](https://github.com/opengfx1030/radiance/pull/1) (10 Dec) adds rota
 
 Set `kv-cache-dtype` in YAML. `RADIANCE_KV_I4R_ROTATE` is in the PR. KLD and streaming tables stay in the PR body.
 
-Community 1× / TP=4 tok/s (`#radiance`, 9–12 Dec) are **Community / Needs verify** and are not a serve recipe — [verification](./reference/verification.md#radiancemd).
+## Community 1× V620 {#community-1x}
+
+Not recipes. **Community / Needs verify.** Earlier 1× / TP=4 tok/s (`#radiance`, 9–12 Dec) stay in [verification](./reference/verification.md#radiancemd).
+
+### Gemma 4 ~26B {#gemma4-26b}
+
+`#radiance` / `#general` (12 Dec): Gemma 4 ~26B **loads and decodes** on Radiance **1× V620**. gfx1030 **vLLM** still has no working recipe — [Gemma 4 note](./vllm/recipes.md#gemma-4-note). Community decode tok/s at speculative max-depth (not wiki-tested):
+
+| Max depth | Code | Prose | List | Prose acceptance |
+|---|---:|---:|---:|---:|
+| 4 | 166.9 | 155.3 | 200.7 | 0.60 |
+| 5 | 180.5 | 159.7 | 211.8 | 0.585 |
+| 6 | 186.1 | 156.5 | 211.2 | 0.54 |
+
+No pack name was posted. Not a vLLM recipe.
+
+### Qwen4-35B-A3B IQ4R-V4 {#qwen4-iq4r-v4}
+
+Public pack [`davetha/Qwen4-35B-A3B-Radiance-IQ4R-V4`](https://huggingface.co/davetha/Qwen4-35B-A3B-Radiance-IQ4R-V4). The Hugging Face card is **R9700**, not V620. `#benchmarks` (13 Dec): one **1× V620** / Ryzen 7 5800X / 48 GB DDR4-3200 host ran it on Radiance gfx1030 [`1258aa28`](https://github.com/opengfx1030/radiance/commit/1258aa28541221674c38f276d649d1e3cd03ab29) (merged `#12`), **ROCm 10.2**, `kv-cache-dtype: i8`, `max-model-len: 163840`, MTP **2**, chained launches, and GUIDE `chat-template-kwargs: {enable_thinking: false}`. The bench harness also used `--input-size-tolerance-percent 12` (not a Radiance YAML key). **ROCm 10.2** is a lab bucket here, not the vLLM pin. Pack YAML uses a host path — copy keys, not that path:
+
+```yaml
+models:
+  m:
+    model: /path/to/qwen4-35b-a3b-iq4r-v4.rad
+    tp: 1
+    kv-cache-dtype: i8
+    max-model-len: 163840
+    num-speculative-tokens: 2
+    chat-template-kwargs: {enable_thinking: false}
+```
+
+Community PP / TG (prompt tokens, prefill tok/s, decode tok/s, TTFT s):
+
+| Tier | Suite | Prompt | PP t/s | TG t/s | TTFT s |
+|---|---|---:|---:|---:|---:|
+| 8K | regular | 8,454 | 3,295 | 108.2 | 2.6 |
+| 16K | regular | 16,782 | 3,215 | 108.6 | 5.2 |
+| 16K | coding | 18,094 | 3,151 | 125.8 | 5.7 |
+| 32K | regular | 33,487 | 3,141 | 109.7 | 10.7 |
+| 32K | coding | 36,166 | 3,090 | 128.7 | 11.7 |
+| 64K | regular | 66,945 | 3,084 | 101.4 | 21.7 |
+| 64K | coding | 72,002 | 3,035 | 122.0 | 23.7 |
+| 128K | regular | 133,848 | 3,012 | 101.8 | 44.4 |
+| 128K | coding | 143,886 | 2,974 | 130.8 | 48.4 |
+
+Not a vLLM recipe — [Qwen4 on vLLM](./vllm/qwen4.md).
 
 ## Related
 

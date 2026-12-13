@@ -41,7 +41,7 @@ New to the cards? [RDNA2 serving](./llama-cpp/rdna2-serving.md), then [vLLM onbo
 | Workload | What the tree supports |
 |---|---|
 | **MoE** (Qwen3.6 35B-A3B class, Flash-Next, Inkling) | The recipes above. Dense prefill stays on vector ALUs (`v_dot2_f32_f16` / `v_dot4` sdot4), not matrix cores. |
-| **Qwen4-35B-A3B** | Official [`Qwen/Qwen4-35B-A3B`](https://huggingface.co/Qwen/Qwen4-35B-A3B). vLLM recipes are after the 4 Dec pin — [Qwen4](./vllm/qwen4.md). Stock llama.cpp tok/s are **Community / Needs verify**. |
+| **Qwen4-35B-A3B** | Official [`Qwen/Qwen4-35B-A3B`](https://huggingface.co/Qwen/Qwen4-35B-A3B). vLLM recipes are after the 4 Dec pin — [Qwen4](./vllm/qwen4.md). Stock llama.cpp tok/s are **Community / Needs verify**. Radiance **1×** IQ4R-V4 community path: [Radiance](./radiance.md#qwen4-iq4r-v4). |
 | **Inkling-2-Mini** | `inkling2-mini-tp1` and the HI2 siblings `inkling2-hi2-tp1` / `-tp2`. Not a Hub `v0.31.0-extras` image. |
 | Dense **27B** | `27b-awq` (TP=4) and the TP=1 / TP=2 siblings. Prefill is the slow side of the step. |
 | **Flash-Next** | TP=4 recipe. Not a 1-card file. |

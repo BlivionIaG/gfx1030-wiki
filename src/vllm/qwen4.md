@@ -10,7 +10,7 @@ Official [`Qwen/Qwen4-35B-A3B`](https://huggingface.co/Qwen/Qwen4-35B-A3B) (**Ap
 | HI2 v5.0 ~4 bpw | **1×** or **2×** | `qwen4-35b-hi2-tp1` / `qwen4-35b-hi2-tp2` | [`BlivionIaG/Qwen4-35B-A3B-HI2-4bpw`](https://huggingface.co/BlivionIaG/Qwen4-35B-A3B-HI2-4bpw) |
 | HI2 v6.0 ~4 bpw (`u24_trellis`) | **1×** or **2×** | same `qwen4-35b-hi2-tp*` (auto-dispatch on `format_version`) | [`BlivionIaG/Qwen4-35B-A3B-HI2-v6-4bpw`](https://huggingface.co/BlivionIaG/Qwen4-35B-A3B-HI2-v6-4bpw) |
 
-Day-to-day Flash-Next stays `RECIPE=flashnext-mtp2`. This is not that replacement. Stock llama.cpp on the BF16 checkpoint is a separate community path — [verification](../reference/verification.md#qwen4md).
+Day-to-day Flash-Next stays `RECIPE=flashnext-mtp2`. This is not that replacement. Stock llama.cpp on the BF16 checkpoint is a separate community path — [verification](../reference/verification.md#qwen4md). Radiance **1×** IQ4R-V4 (public `.rad` pack, not these recipes): [Radiance](../radiance.md#qwen4-iq4r-v4).
 
 ## Stock BF16 (4×)
 

@@ -70,7 +70,7 @@ they were written against (`recipes.md`, `overview.md`, `configuration.md`).
 | Three stacks (Hub `-extras` / recipe GHCR / Flash-Next fork) | **Community** | `#vllm-rdna` Sep 2026; public READMEs |
 | Recipe image `0.27.1-rocm7.2.3-gfx1030` + `preset:` | **Community** | Recipe `containers/README.md` |
 | 1× V620: prefer MoE; Flash-Next not 1-card | **Community** | `#vllm-rdna` Sep 13 2026. 23 Nov: HEAD Inkling-2-Mini is an additional 1× MoE path (`#195`) |
-| Gemma 4 unfinished on gfx1030 vLLM | **Needs verify** | `#vllm-rdna` Sep 13 — single-thread reports |
+| Gemma 4 unfinished on gfx1030 vLLM | **Needs verify** | `#vllm-rdna` Sep 13 — single-thread reports. `#radiance` 12 Dec: Gemma 4 ~26B on Radiance 1× V620 is a different engine — [radiance.md](../radiance.md#gemma4-26b) |
 | Flash-Next weights `wtdcode` + `primitive-ai` PLE | **Community** | `#vllm-rdna` Aug 30 / Sep 13 |
 | Sep 18 4× serve deltas (7 GiB KV, leftover workers, V2 blocked on Qwen4Exp) | **Community** | `#vllm-rdna` Sep 18 host-venv paste |
 | MTP draft experts W4A16 (`quant_mtp_experts.py`) | **Community** | `#vllm-rdna` Sep 18 + overlay README; 3× PP3 tok/s **Needs verify** |
@@ -380,8 +380,11 @@ they were written against (`recipes.md`, `overview.md`, `configuration.md`).
 | DISAGG prefill/decode split | **Fork-source / Needs verify** | [`docs/DISAGG.md`](https://github.com/opengfx1030/radiance/blob/gfx1030/docs/DISAGG.md). `#radiance` 11 Dec: same-engine concurrency still WIP |
 | Image/video `#9` Qwen-Image 2.1 Turbo IQ8R TP=2 | **Fork-source / Needs verify** | PR body 2× V620 11.122 s T2I / 17.763 s edit. `#radiance` 11 Dec. Not ComfyUI |
 | Ming-3.0-TTS `#10` | **Fork-source / Needs verify** | PR: ~2.84 GiB, RTF ~0.47 on 1× V620. Pack `gostar77/ming-3.0-tts-0.5b-bf16-radiance` |
+| Launch / spill `#12` (`1258aa28`) | **Fork-source** | Merged 12 Dec. Community 13 Dec 1× benches used this tree |
+| Gemma 4 ~26B on Radiance 1× | **Community / Needs verify** | `#radiance` / `#general` 12 Dec decode table. Still unfinished on vLLM. Not a recipe |
+| Qwen4 IQ4R-V4 1× V620 long context | **Community / Needs verify** | `#benchmarks` 13 Dec + public `davetha/Qwen4-35B-A3B-Radiance-IQ4R-V4` (HF card R9700). MTP 2, kv i8, max-model-len 163840, thinking off. ROCm 10.2 lab bucket. Not a vLLM recipe |
 | No PP; DeepSeek / GLM / ERNIE load gap | **Community / Needs verify** | `#radiance` / `#general` 10 Dec. README model table still lists those families |
-| Community tok/s | **Community / Needs verify** | `#radiance` 9–12 Dec. Not a serve recipe |
+| Community tok/s | **Community / Needs verify** | `#radiance` 9–13 Dec. Not a serve recipe |
 
 ### `host-venv.md`
 
@@ -654,7 +657,7 @@ they were written against (`recipes.md`, `overview.md`, `configuration.md`).
 | `choose-a-stack.md` / `meta/resources.md` Strata `--calibrate` / Avalon | **Community / Needs verify** | `#strata` 31 Oct–1 Nov — `--calibrate` is the A/B knob; one 4× V620 host used `--prefill-pipe 3072` + `STRATA_SH_STREAM=1`. Avalon is RDNA3-only |
 | `choose-a-stack.md` / `meta/resources.md` Strata 2× concurrency | **Community / Needs verify** | `#strata` 3 Nov — 2× V620 extra streams little/no total TG; two streams slower. Second host also a miss |
 | `choose-a-stack.md` / `meta/resources.md` Strata `--tune thorough` / Q8 vs Q4 | **Community / Needs verify** | `#strata` 5 Nov — `STRATA_HIP_PROMPT_F16=1` still first (~500→~1000 PP on one host); `--tune thorough` after. 4× Q8 prefill faster than Q4. Older community fork `andrewprock/Strata` `v620-stack-0210-f2-mmq` |
-| `choose-a-stack.md` / `meta/resources.md` Strata `v620-gfx1030-tuned` | **Community / Needs verify** | `#strata` 18 Nov + public `andrewprock/Strata` `v620-gfx1030-tuned` / `README-gfx1030.md`. `STRATA_HC_MIX_H16=1` + `STRATA_PREFILL_MMQ=ON`. Author-host 1× V620 IQ3_S Qwen3.8 Flash-Next ~+2% PP vs vanilla 0.2.15-dev. Not a general gfx1030 port. No wiki serve recipe |
+| `choose-a-stack.md` / `meta/resources.md` Strata `v620-gfx1030-tuned` | **Community / Needs verify** | `#strata` 18 Nov + public `andrewprock/Strata` `v620-gfx1030-tuned` / `README-gfx1030.md`. 18 Nov: `STRATA_HC_MIX_H16=1` + `STRATA_PREFILL_MMQ=ON`; author-host 1× V620 IQ3_S Qwen3.8 Flash-Next ~+2% PP vs vanilla 0.2.15-dev. **13 Dec README:** combined daily (upstream `e654c3151` + hix2-based power-strata kernels + F-2) ~**1200–1270** PP / ~**97–103** TG on that 1× IQ3_S host (~**+20%** PP vs previous daily). `#strata` 13 Dec: patch occupancy **72 CU**; earlier kernels targeted **40**. README “V620 40 CU” line is wrong — V620 is 72 CU. Not a general gfx1030 port. No wiki serve recipe. Do not copy home paths |
 | `choose-a-stack.md` / `meta/resources.md` Strata tool-call recovery | **Community / Needs verify** | `#strata` 7–9 Nov + Strata `docs/DETAILS.md`. `tool_call_recovery` on since 0.2.8. VS Code Copilot + QFN Q8 still dropped calls; pi.dev host had none. No serve recipe |
 | `choose-a-stack.md` / `meta/resources.md` Strata 2× QFN ballpark | **Community / Needs verify** | `#strata` 10 Nov — 2× V620 IQ3-class Qwen Flash-Next clustered ~1200–1600 PP / ~40–70 TG with 128 GB DRAM; one Q3 host ~800/40. 11 Nov: OS-level 2 MiB hugepages (`vm.nr_hugepages`) required for stability on one 2× host (Strata 0.2.7 DeepSeek note; not a JSON flag; container untested); that IQ3_S host ~1200–2000 PP / ~50–70 TG. Prefer QFN / q3.8fn over Mix-128G-class DeepSeek packs. 16 Nov: 0.2.14.1 vs 0.2.12 on one 2× V620 POWER8 S822LC IQ4_XS host — 16k PP ~1199→~1286 (2×), ~962→~1043 (1×); decode noise. Not a recipe |
 | `choose-a-stack.md` / `meta/resources.md` Strata/Maya Hy4 + Inkling | **Community / Needs verify** | `#strata` 23–26 Nov — Hy4 (quant unspecified) decode ~QFN, prefill ~250 PP 2× / ~525 4×, decode ~45–50 on Maya; hipBLAS ROCm 10 tables no PP gain. 26 Nov: `--layer-split 0` ~350→~475–500 PP on one 4-card host; conversation cache on tmpfs; load stayed on one card. Inkling-2-Mini on Strata still 2-GPU locked |
