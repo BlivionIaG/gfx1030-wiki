@@ -514,6 +514,18 @@ this as **Needs verify**.
 
 Keep the standalone-CPU + connector shape; expect **fork patches** before this is a recipe.
 
+## HI2 v6.1 is not supported {#hi2-v61-not-supported}
+
+Symptom (`#hix2`, 13 Dec): startup fails with
+
+```text
+Value error, hi2 version '6.1' is not supported (supported: ('4.0', '4.1', '5.0', '6.0'))
+```
+
+Root cause: vLLM-rdna `rdna_extras` after [`#270`](https://github.com/opengfx1030/vllm-rdna/pull/270) (`c534871d`) loads HI2 **v6.0** (`u24_trellis`). [`hi2.py`](https://github.com/opengfx1030/vllm-rdna/blob/rdna_extras/vllm/model_executor/layers/quantization/hi2.py) `SPEC_VERSIONS` is `("4.0", "4.1", "5.0", "6.0")`. hix2 loads **v6.1** since [`hix2#94`](https://github.com/BlivionIaG/hix2/pull/94); that is a different engine.
+
+**Fix:** point vLLM at a **v6.0** pack (Qwen4: [`BlivionIaG/Qwen4-35B-A3B-HI2-v6-4bpw`](https://huggingface.co/BlivionIaG/Qwen4-35B-A3B-HI2-v6-4bpw)). The public Qwen3.8 Flash-Next **3.9bpw** pack is v6.1 and also **does not fit 1× V620** — [resources](../meta/resources.md). Not a recipe for v6.1 on vLLM until `SPEC_VERSIONS` grows.
+
 ## Leftover vLLM / PLE workers after a restart {#leftover-vllm-workers}
 
 `#vllm-rdna` (Sep 18): killing the OpenAI API process is **not** enough. `VLLM::Worker`,

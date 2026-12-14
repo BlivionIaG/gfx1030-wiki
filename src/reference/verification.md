@@ -367,6 +367,7 @@ they were written against (`recipes.md`, `overview.md`, `configuration.md`).
 | v6 PPL 6.85 vs 7.20 | **Fork-source** | `#270` compares to **pre-`#268`** v5 (7.20), not post-`#268` (6.53) |
 | Stock llama.cpp Qwen4 tok/s | **Community / Needs verify** | `#general` 4 Dec. Not a vLLM recipe |
 | HI2 v6 `lm_head` quant load fail | **Community / Needs verify** | `#hi2` 10 Dec. Not the published v6 pack |
+| HI2 v6.1 not supported on vLLM-rdna | **Fork-source / Community** | `hi2.py` `SPEC_VERSIONS` = 4.0/4.1/5.0/6.0. `#hix2` 13 Dec error on a v6.1 pack. hix2 loads v6.1; vLLM does not |
 | BetterBench 1×/2×/4× | **Community / Needs verify** | Public report on tree `6f64da6d` (pre-`#268`) |
 
 ### `radiance.md` {#radiancemd}
@@ -383,8 +384,10 @@ they were written against (`recipes.md`, `overview.md`, `configuration.md`).
 | Launch / spill `#12` (`1258aa28`) | **Fork-source** | Merged 12 Dec. Community 13 Dec 1× benches used this tree |
 | Gemma 4 ~26B on Radiance 1× | **Community / Needs verify** | `#radiance` / `#general` 12 Dec decode table. Still unfinished on vLLM. Not a recipe |
 | Qwen4 IQ4R-V4 1× V620 long context | **Community / Needs verify** | `#benchmarks` 13 Dec + public `davetha/Qwen4-35B-A3B-Radiance-IQ4R-V4` (HF card R9700). MTP 2, kv i8, max-model-len 163840, thinking off. ROCm 10.2 lab bucket. Not a vLLM recipe |
-| No PP; DeepSeek / GLM / ERNIE load gap | **Community / Needs verify** | `#radiance` / `#general` 10 Dec. README model table still lists those families |
-| Community tok/s | **Community / Needs verify** | `#radiance` 9–13 Dec. Not a serve recipe |
+| Radiance TP8 `#20` / `#21` | **Fork-source / Community** | Open `#20` 13 Dec: 8-rank AR + `h256_gqa3_bs4`. `#21` merged into that branch 14 Dec. Not on default `gfx1030` as of 14 Dec. `#radiance` 13–14 Dec: QFN IQR-v4 started at TP8; concurrency lagged vLLM w8a8. Not a recipe |
+| Radiance `rocprofv3 --kernel-trace` deadlock | **Community / Needs verify** | `#radiance` 14 Dec. Use `rad-kbench` |
+| No PP; DeepSeek / GLM / ERNIE load gap | **Community / Needs verify** | `#radiance` / `#general` 10 Dec; `#radiance` 14 Dec: never expected. README model table still lists those families |
+| Community tok/s | **Community / Needs verify** | `#radiance` 9–14 Dec. Not a serve recipe |
 
 ### `host-venv.md`
 
@@ -525,6 +528,7 @@ they were written against (`recipes.md`, `overview.md`, `configuration.md`).
 | `tuning/power.md` Fedora path | **Solid** | From `v620_toolbox` powertuning |
 | `tuning/power.md` Ubuntu 26.04 path | **Community** | `ubuntu_powertuning/` — validated kernel `7.0.0-30-generic`; re-verify after kernel upgrades |
 | `tuning/power.md` Fedora Server 44 / kernel 6.19 | **Community** | Ice Lake 4× V620 host — power floor + 180 W + ~7 W idle |
+| `tuning/power.md` / `tuning/p2p.md` idle 8–10 W/GPU; PLX ~75–100 W | **Community / Needs verify** | `#tools` 13 Dec — nvtop/amdtop and wall. 8× + dual PLX idle ~250–300 W excluding the rest of the system |
 | `tuning/power.md` V620 slot-power / `setperflevel` | **Community** | `#llamacpp` — TDP from slot, not 8-pin |
 | `tuning/power.md` soft unlock (`amd-v620-soft-unlock`) | **Community** | Upstream README + `#general`. OD range **232–275 W**. `--power-floor` accepts **125–232 W**; only **170 W** is tested. Wiki-unverified TFLOPS |
 | `setup/hardware.md` prefer soft unlock over W6800 flash | **Community** | Soft unlock keeps 72 CUs; W6800 flash → 54 CU |
@@ -662,7 +666,7 @@ they were written against (`recipes.md`, `overview.md`, `configuration.md`).
 | `choose-a-stack.md` / `meta/resources.md` Strata 2× QFN ballpark | **Community / Needs verify** | `#strata` 10 Nov — 2× V620 IQ3-class Qwen Flash-Next clustered ~1200–1600 PP / ~40–70 TG with 128 GB DRAM; one Q3 host ~800/40. 11 Nov: OS-level 2 MiB hugepages (`vm.nr_hugepages`) required for stability on one 2× host (Strata 0.2.7 DeepSeek note; not a JSON flag; container untested); that IQ3_S host ~1200–2000 PP / ~50–70 TG. Prefer QFN / q3.8fn over Mix-128G-class DeepSeek packs. 16 Nov: 0.2.14.1 vs 0.2.12 on one 2× V620 POWER8 S822LC IQ4_XS host — 16k PP ~1199→~1286 (2×), ~962→~1043 (1×); decode noise. Not a recipe |
 | `choose-a-stack.md` / `meta/resources.md` Strata/Maya Hy4 + Inkling | **Community / Needs verify** | `#strata` 23–26 Nov — Hy4 (quant unspecified) decode ~QFN, prefill ~250 PP 2× / ~525 4×, decode ~45–50 on Maya; hipBLAS ROCm 10 tables no PP gain. 26 Nov: `--layer-split 0` ~350→~475–500 PP on one 4-card host; conversation cache on tmpfs; load stayed on one card. Inkling-2-Mini on Strata still 2-GPU locked |
 | `choose-a-stack.md` / `meta/resources.md` Cilla-v620 Maya fork | **Community / Needs verify** | `#general` 9 Nov + public `crispyging/cilla-v620` `release/cilla-v620`. README: DeepSeek-V4.1-Flash-1017, ROCm 7.2.4, Python 3.11, four-V620 opt-in LAUNCHING.md. No wiki serve recipe. Mixed first-tries; 8× untested. `#strata` 10 Nov: 2× V620 + 128 GB DDR4 Maya DeepSeek ~30 t/s / ~200 PP vs ~1.5k Qwen Flash PP on the same host. 11 Nov: Mix-128G-class DeepSeek packs a poor 2× fit; Engram on NVMe can drop decode to single digits |
-| hix2 | **Fork-source / Needs verify** | [resources](../meta/resources.md). v6.0 since `#75`, v6.1 since `#94`. `#89` is `MissingHi2Tensor`, not v6 support. Do not cite **93.85** or “v5 only” / “does not load”. `#hix2` 11 Dec: Qwen3.8 Flash-Next HI2 **3.9bpw** pack exists; **1× V620 does not fit**; hix2 QFN support still landing. Not a vLLM recipe |
+| hix2 | **Fork-source / Needs verify** | [resources](../meta/resources.md). v6.0 since `#75`, v6.1 since `#94`. `#89` is `MissingHi2Tensor`, not v6 support. Do not cite **93.85** or “v5 only” / “does not load”. `#hix2` 11 Dec: Qwen3.8 Flash-Next HI2 **3.9bpw** pack exists; **1× V620 does not fit**; hix2 QFN support still landing. `#hix2` 13 Dec: vLLM-rdna rejects v6.1 (`SPEC_VERSIONS` ends at 6.0). Not a vLLM recipe |
 | Strata Qwen4 9–11 Dec | **Community / Needs verify** | `#strata`. Not a recipe. 9 Dec: W6800+V620 Qwen4 Q8 median decode 81.70, 4K prompt 1470.60, 16K 1856.00. 10 Dec: 1× 180 W Qwen4 PP 1487→2485, Flash-Next IQ4_XS 1040→1301, decode ~100. 11 Dec: 2×, 8 concurrent, Mix-33G [`orcarouter/Qwen4-35B-A3B-abliterated-GGUF`](https://huggingface.co/orcarouter/Qwen4-35B-A3B-abliterated-GGUF), decode ~100–120, prefill up to ~2600 |
 | Radiance / Qwen4 / fs KV / host↔switch gen3 | **Community / Needs verify** | [radiance.md](../radiance.md), [qwen4.md](../vllm/qwen4.md). `#vllm-rdna` 4 Dec filesystem KV tier is not a recipe. `#general` 5–7 Dec: Tyan S8030 class uplink pinned to PCIe gen3. `#vllm-rdna` 4 Dec: ROCm **10.2** stays a lab bucket; pin remains 7.14 |
 | `vllm/fork.md` / `fork-progress.md` RidgeFill `#155` | **Fork-source** | Public `#155` + `#vllm-rdna` 4–6 Nov. `VLLM_RDNA_RIDGEFILL` defaults off; quality gate not met 6 Nov; not a recipe |

@@ -135,7 +135,7 @@ cat /sys/class/hwmon/hwmon*/power1_cap_min
 sudo ./powertuning/scripts/v620-verify.sh
 ```
 
-`v620-verify.sh` checks two things separately: at least one `V620 powerfix` dmesg line per V620, and `power1_cap_min=120000000` (120 W in µW) on each card. A non-zero exit means one of those checks failed. If the kernel log has rolled the notice off, read `power1_cap_min` itself. The floor is inactive only when that file is not `120000000`. Chat idle-watt figures (~7 W, ~50 W) had no receipt.
+`v620-verify.sh` checks two things separately: at least one `V620 powerfix` dmesg line per V620, and `power1_cap_min=120000000` (120 W in µW) on each card. A non-zero exit means one of those checks failed. If the kernel log has rolled the notice off, read `power1_cap_min` itself. The floor is inactive only when that file is not `120000000`. `#tools` (13 Dec): one host reported **8–10 W** per V620 at idle on **nvtop/amdtop and wall**. An **8×** box with **PLX** switches sat **~250–300 W** idle excluding the rest of the system; community attributed **~75–100 W per switch**, not the cards. **Community / Needs verify.** Older chat ~7 W / ~50 W lines had no receipt.
 
 ### Token cost vs stock 250 W
 

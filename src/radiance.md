@@ -28,9 +28,9 @@ Keys are in [`docs/GUIDE.md`](https://github.com/opengfx1030/radiance/blob/gfx10
 
 | Constraint | Status |
 |---|---|
-| Pipeline parallelism | `#general` (10 Dec): no PP, and none expected. Use TP. **Community / Needs verify.** |
+| Pipeline parallelism | `#general` (10 Dec) / `#radiance` (14 Dec): no PP, and **none expected**. Eight cards use **TP8**, not PP. DISAGG is a prefill/decode split, not PP. **Community.** |
 | DeepSeek-V4.1 / GLM-5.3 / ERNIE-5.5 | `#radiance` (10 Dec): speculation off, they still did not load on gfx1030 (missing `quant_roundtrip` / `mhc_collapse`). The fork README model table still lists those families. **Needs verify.** [Cilla](https://github.com/crispyging/cilla-v620) is the other HIP path. |
-| TP8 | [`#2`](https://github.com/opengfx1030/radiance/pull/2) adds it. **Needs verify** on 8 cards. |
+| TP8 | Merged [`#2`](https://github.com/opengfx1030/radiance/pull/2) (10 Dec) declared TP8. Open [`#20`](https://github.com/opengfx1030/radiance/pull/20) (13 Dec) completes 8-rank all-reduce (`ar_twoshot_8rank_ti8`) and QSA `h256_gqa3_bs4` (gqa=3 at TP8). [`#21`](https://github.com/opengfx1030/radiance/pull/21) merged into that branch (physical 8-card selftests). Not on default `gfx1030` as of 14 Dec. `#radiance` (13–14 Dec): Qwen3.8-Next-Flash IQR-v4 **started** at TP8 with `#20`. **Needs verify.** [TP8](#tp8). |
 | Inkling-2-Mini | Merged [`#3`](https://github.com/opengfx1030/radiance/pull/3) (11 Dec): fused q/k/v/r/gate GEMM is optional so gfx1030 can load Inkling 2. Not a vLLM recipe. |
 | Same-engine concurrency | `#radiance` (11 Dec): still being worked on. Prefill/decode **disaggregation** is the documented split — [DISAGG](#disagg). **Community / Needs verify.** |
 | Launch / spill tuning | Merged [`#12`](https://github.com/opengfx1030/radiance/pull/12) (12 Dec, `1258aa28`): libgfx1030 review fixes and gfx1030 launch/spill tuning. **Fork-source.** Community 13 Dec 1× benches used this tree — [1× V620](#community-1x). |
@@ -46,6 +46,22 @@ models:
     tp: 4
     tp-wire: wht6
 ```
+
+`#radiance` (14 Dec): try **`tp-wire: wht6`** and **`exact`** when A/B-ing TP8. GUIDE documents both. **Needs verify.**
+
+## TP8 (8 cards) {#tp8}
+
+Not a recipe. Default `gfx1030` still has the `#2` TP8 declaration. Community 8-card serving used open [`#20`](https://github.com/opengfx1030/radiance/pull/20) (13 Dec):
+
+- 8-rank compressed all-reduce for `tp-wire: wht6` (`ar_twoshot_8rank_ti8`); exact oneshot/twoshot fallback below `min_bytes`.
+- TP8 QSA paged attention `h256_gqa3_bs4` (24 Q / 2 KV heads at TP8 = **gqa=3**, `head_dim=256`, `block_size=4`) across `bf16kv` / `fp8kv` / `i8` / `i4r` / `i6r`. Without that kernel, Qwen3.8-Flash-Next TP8 failed startup (`gqa=3` had no `attn_paged` row).
+- [`#21`](https://github.com/opengfx1030/radiance/pull/21) (14 Dec, merged into the `#20` branch) adds opt-in physical 8-card `r2d_selftest` cases. The PR body is labeled AI-generated.
+
+`#radiance` (14 Dec): one **8× V620** host served `qwen3.8-next-flash-iqr-v4.rad` (~**121.7 GB**, IQR-v4 weights, i8 KV, spechub MTP `num-speculative-tokens: 5`) on that tree. Aggregate decode at concurrency **c4–c16** lagged vLLM-rdna **w8a8** on the same class of host. Community attributed the Radiance side to TP8 all-reduce plus scheduler knobs `mixed-step-target-ms: 100` / `prefill-span: 2`. **Community / Needs verify.** Copy keys, not host paths. vLLM still reports more KV per GPU on that comparison.
+
+### `rocprofv3` hangs {#rocprofv3}
+
+`#radiance` (14 Dec): `rocprofv3 --kernel-trace` deadlocks in `queue_interposition.cpp:374` on Radiance AQL signals. Use `rad-kbench` or Radiance’s own profiler instead. **Community / Needs verify.**
 
 ## Prefill / decode split {#disagg}
 

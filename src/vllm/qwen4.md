@@ -82,7 +82,7 @@ MODEL=/path/to/Qwen4-35B-A3B-HI2-v6-4bpw VENV=/path/to/venv \
 
 `#hi2` (10 Dec): a custom v6 pack that quantizes `lm_head` did not load in vLLM-rdna (v5 did). That is not [`Qwen4-35B-A3B-HI2-v6-4bpw`](https://huggingface.co/BlivionIaG/Qwen4-35B-A3B-HI2-v6-4bpw). **Community / Needs verify.**
 
-hix2 loads this v6 pack (v6.0 since `#75`, v6.1 since `#94`). Details and the README MTP number: [resources](../meta/resources.md). Radiance `.rad` packs are [Radiance](../radiance.md).
+hix2 loads this v6 pack (v6.0 since `#75`, v6.1 since `#94`). **vLLM-rdna does not load v6.1:** [`hi2.py`](https://github.com/opengfx1030/vllm-rdna/blob/rdna_extras/vllm/model_executor/layers/quantization/hi2.py) `SPEC_VERSIONS` is `("4.0", "4.1", "5.0", "6.0")`. `#hix2` (13 Dec): HEAD at `c534871d` / `#270` refused a HI2 **v6.1** pack with `hi2 version '6.1' is not supported (supported: ('4.0', '4.1', '5.0', '6.0'))`. Use the published **v6.0** pack for these recipes. Details: [resources](../meta/resources.md). Radiance `.rad` packs are [Radiance](../radiance.md).
 
 ## Related
 
