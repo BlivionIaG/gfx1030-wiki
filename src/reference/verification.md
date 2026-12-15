@@ -384,10 +384,14 @@ they were written against (`recipes.md`, `overview.md`, `configuration.md`).
 | Launch / spill `#12` (`1258aa28`) | **Fork-source** | Merged 12 Dec. Community 13 Dec 1× benches used this tree |
 | Gemma 4 ~26B on Radiance 1× | **Community / Needs verify** | `#radiance` / `#general` 12 Dec decode table. Still unfinished on vLLM. Not a recipe |
 | Qwen4 IQ4R-V4 1× V620 long context | **Community / Needs verify** | `#benchmarks` 13 Dec + public `davetha/Qwen4-35B-A3B-Radiance-IQ4R-V4` (HF card R9700). MTP 2, kv i8, max-model-len 163840, thinking off. ROCm 10.2 lab bucket. Not a vLLM recipe |
-| Radiance TP8 `#20` / `#21` | **Fork-source / Community** | Open `#20` 13 Dec: 8-rank AR + `h256_gqa3_bs4`. `#21` merged into that branch 14 Dec. Not on default `gfx1030` as of 14 Dec. `#radiance` 13–14 Dec: QFN IQR-v4 started at TP8; concurrency lagged vLLM w8a8. Not a recipe |
+| Radiance TP8 `#20` / `#21` / `#23` | **Fork-source / Community** | Merged `#20` 14 Dec onto default `gfx1030` (`1bf3e634`): 8-rank AR + `h256_gqa3_bs4`. Folded `#21` phys8 selftests and `#23` TP8 prefill (ring AR). `#radiance` 13–14 Dec: QFN IQR-v4 started at TP8; concurrency lagged vLLM w8a8. Not a recipe |
+| Radiance Flash-Next / Qwen4 prefill `#24` | **Fork-source / Needs verify** | Merged 14 Dec. Author-host 4× V620: QFN IQR-v4 TP4 mean 2K–64K **4394 → 5008** tok/s (+14%). Qwen4-35B bf16 TP4 **6854 → 7320** (+6.8%). Decode c=1 slightly down on QFN. Not wiki-tested |
+| Radiance `ngram-placement` | **Fork-source / Community** | Engine key (`disk`/`ram`/`vram`). ARCHITECTURES.md: DeepSeek `disk`. `#radiance` 15 Dec: one TP8 host faster after disk→ram. PLE table can be tens of GiB |
+| Radiance `draft-depth-load` | **Fork-source / Community** | `core/config.cpp`. `#radiance` 15 Dec community A/B. Not in the GUIDE key table. Not a recipe |
+| Radiance DeepSeek `#26` | **Needs verify** | Draft 15 Dec (not merged): gfx1030 DeepSeek-V4.1-Flash kernels. Official weights `deepseek-ai/DeepSeek-V4.1-Flash-1214` (14 Dec). `#hi2` HI2 2.5–3.0 bpw still unpublished. Not a recipe |
 | Radiance `rocprofv3 --kernel-trace` deadlock | **Community / Needs verify** | `#radiance` 14 Dec. Use `rad-kbench` |
-| No PP; DeepSeek / GLM / ERNIE load gap | **Community / Needs verify** | `#radiance` / `#general` 10 Dec; `#radiance` 14 Dec: never expected. README model table still lists those families |
-| Community tok/s | **Community / Needs verify** | `#radiance` 9–14 Dec. Not a serve recipe |
+| No PP; DeepSeek / GLM / ERNIE load gap | **Community / Needs verify** | `#radiance` / `#general` 10 Dec; `#radiance` 14 Dec: never expected. README model table still lists those families. Draft `#26` is the DeepSeek kernel track |
+| Community tok/s | **Community / Needs verify** | `#radiance` 9–15 Dec. Not a serve recipe |
 
 ### `host-venv.md`
 
@@ -646,6 +650,7 @@ they were written against (`recipes.md`, `overview.md`, `configuration.md`).
 | `vllm/quantization.md` INT4 KV `#138` / `#226` / `#238` | **Fork-source** | `#138` 25 Oct — `int4_fp16_block`; native QSA; not Hub. `#226` 27 Nov accepts QSA `slot_outer`; 4× 2.90× KV. `#238` 29 Nov v2 RHT + `int8_fp16_block`; concurrent `MAXBAT=4096` |
 | `troubleshooting/vllm.md` mixed stall / CUDA-graph range | **Needs verify** | `#vllm-rdna` Oct 9–10 — no public flag; DSV4 expected after |
 | `vllm/flash-next-serve.md` DSV4 on extras WIP | **Needs verify** | `#vllm-rdna` Oct 10 — will work after stall fix; stay on yiminyuan tree |
+| `vllm/flash-next-serve.md` / `fork.md` DeepSeek V4.1-Flash-1214 + `7mxy/vllm-rdna` | **Community / Needs verify** | Official HF 14 Dec. `#vllm-rdna` 14 Dec personal fork of org extras; README 4× V620 IQ2 C1 31.7 / C2 45.8 / 8K PP 525 on ROCm 10.1. Not Hub. `#hi2` 15 Dec HI2 2.5–3.0 bpw unpublished. Radiance `#26` still draft |
 | `llama-cpp/rdna2-serving.md` froggeric tool calls | **Needs verify** | `#general` Oct 9 — OG Qwen3.8 + Open WebUI |
 | `troubleshooting/llama-cpp.md` Windows Unsloth Vulkan | **Needs verify** | `#general` Oct 10 — 2× V620 Q8 ~12–13 t/s; check both GPUs / Q4_0 |
 | `troubleshooting/llama-cpp.md` V620 not in WSL / Windows P2P CPU fallback | **Needs verify** | `#general` Oct 11 — silent CPU path for GPU↔GPU; install Linux |

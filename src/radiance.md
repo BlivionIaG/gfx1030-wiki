@@ -29,10 +29,11 @@ Keys are in [`docs/GUIDE.md`](https://github.com/opengfx1030/radiance/blob/gfx10
 | Constraint | Status |
 |---|---|
 | Pipeline parallelism | `#general` (10 Dec) / `#radiance` (14 Dec): no PP, and **none expected**. Eight cards use **TP8**, not PP. DISAGG is a prefill/decode split, not PP. **Community.** |
-| DeepSeek-V4.1 / GLM-5.3 / ERNIE-5.5 | `#radiance` (10 Dec): speculation off, they still did not load on gfx1030 (missing `quant_roundtrip` / `mhc_collapse`). The fork README model table still lists those families. **Needs verify.** [Cilla](https://github.com/crispyging/cilla-v620) is the other HIP path. |
-| TP8 | Merged [`#2`](https://github.com/opengfx1030/radiance/pull/2) (10 Dec) declared TP8. Open [`#20`](https://github.com/opengfx1030/radiance/pull/20) (13 Dec) completes 8-rank all-reduce (`ar_twoshot_8rank_ti8`) and QSA `h256_gqa3_bs4` (gqa=3 at TP8). [`#21`](https://github.com/opengfx1030/radiance/pull/21) merged into that branch (physical 8-card selftests). Not on default `gfx1030` as of 14 Dec. `#radiance` (13–14 Dec): Qwen3.8-Next-Flash IQR-v4 **started** at TP8 with `#20`. **Needs verify.** [TP8](#tp8). |
+| DeepSeek-V4.1 / GLM-5.3 / ERNIE-5.5 | `#radiance` (10 Dec): speculation off, they still did not load on gfx1030 (missing `quant_roundtrip` / `mhc_collapse`). The fork README model table still lists those families. Draft [`#26`](https://github.com/opengfx1030/radiance/pull/26) (15 Dec) adds gfx1030 DeepSeek-V4.1-Flash kernels — **not merged**, not a recipe. [DeepSeek](#deepseek). [Cilla](https://github.com/crispyging/cilla-v620) is the other HIP path. |
+| TP8 | Merged [`#20`](https://github.com/opengfx1030/radiance/pull/20) (14 Dec, `1bf3e634`) onto default `gfx1030`: 8-rank all-reduce (`ar_twoshot_8rank_ti8`) and QSA `h256_gqa3_bs4`. Folded [`#21`](https://github.com/opengfx1030/radiance/pull/21) (physical 8-card selftests) and [`#23`](https://github.com/opengfx1030/radiance/pull/23) (TP8 prefill). [`#2`](https://github.com/opengfx1030/radiance/pull/2) only declared TP8. Community 8-card serving still **Needs verify.** [TP8](#tp8). |
+| Flash-Next / Qwen4 prefill | Merged [`#24`](https://github.com/opengfx1030/radiance/pull/24) (14 Dec). **Fork-source** 4× V620 tables — [prefill `#24`](#prefill-24). Not a vLLM recipe. |
 | Inkling-2-Mini | Merged [`#3`](https://github.com/opengfx1030/radiance/pull/3) (11 Dec): fused q/k/v/r/gate GEMM is optional so gfx1030 can load Inkling 2. Not a vLLM recipe. |
-| Same-engine concurrency | `#radiance` (11 Dec): still being worked on. Prefill/decode **disaggregation** is the documented split — [DISAGG](#disagg). **Community / Needs verify.** |
+| Same-engine concurrency | `#radiance` (11 Dec): still being worked on. Prefill/decode **disaggregation** is the documented split — [DISAGG](#disagg). Load-aware draft depth is an engine knob — [`draft-depth-load`](#draft-depth-load). **Community / Needs verify.** |
 | Launch / spill tuning | Merged [`#12`](https://github.com/opengfx1030/radiance/pull/12) (12 Dec, `1258aa28`): libgfx1030 review fixes and gfx1030 launch/spill tuning. **Fork-source.** Community 13 Dec 1× benches used this tree — [1× V620](#community-1x). |
 
 ## TP all-reduce (`tp-wire`) {#tp-wire}
@@ -51,17 +52,53 @@ models:
 
 ## TP8 (8 cards) {#tp8}
 
-Not a recipe. Default `gfx1030` still has the `#2` TP8 declaration. Community 8-card serving used open [`#20`](https://github.com/opengfx1030/radiance/pull/20) (13 Dec):
+Not a recipe. Merged [`#20`](https://github.com/opengfx1030/radiance/pull/20) (14 Dec, `1bf3e634`) onto default `gfx1030`:
 
-- 8-rank compressed all-reduce for `tp-wire: wht6` (`ar_twoshot_8rank_ti8`); exact oneshot/twoshot fallback below `min_bytes`.
+- 8-rank compressed all-reduce for `tp-wire: wht6` (`ar_twoshot_8rank_ti8`); exact oneshot/twoshot fallback below `min_bytes`. `#23` defaults large exact BF16 8-rank two-shot reductions to **ring** peer order (`R2D_AR8_FORM_RING`, ≥1 MiB / ≥524288 elements). Explicit `form` overrides still win.
 - TP8 QSA paged attention `h256_gqa3_bs4` (24 Q / 2 KV heads at TP8 = **gqa=3**, `head_dim=256`, `block_size=4`) across `bf16kv` / `fp8kv` / `i8` / `i4r` / `i6r`. Without that kernel, Qwen3.8-Flash-Next TP8 failed startup (`gqa=3` had no `attn_paged` row).
-- [`#21`](https://github.com/opengfx1030/radiance/pull/21) (14 Dec, merged into the `#20` branch) adds opt-in physical 8-card `r2d_selftest` cases. The PR body is labeled AI-generated.
+- [`#21`](https://github.com/opengfx1030/radiance/pull/21) adds opt-in physical 8-card `r2d_selftest` (`--phys8`). The `#21` / `#23` PR bodies are labeled AI-generated; `#20` says those commits were reviewed before merge.
+- Prefill extras folded from `#23`: 16-byte pinned checkpoint shard stride (disk layout unchanged) and coalesced `ngram_ids` writes.
 
-`#radiance` (14 Dec): one **8× V620** host served `qwen3.8-next-flash-iqr-v4.rad` (~**121.7 GB**, IQR-v4 weights, i8 KV, spechub MTP `num-speculative-tokens: 5`) on that tree. Aggregate decode at concurrency **c4–c16** lagged vLLM-rdna **w8a8** on the same class of host. Community attributed the Radiance side to TP8 all-reduce plus scheduler knobs `mixed-step-target-ms: 100` / `prefill-span: 2`. **Community / Needs verify.** Copy keys, not host paths. vLLM still reports more KV per GPU on that comparison.
+`#radiance` (14 Dec): one **8× V620** host served `qwen3.8-next-flash-iqr-v4.rad` (~**121.7 GB**, IQR-v4 weights, i8 KV, spechub MTP `num-speculative-tokens: 5`) on the `#20` tree. Aggregate decode at concurrency **c4–c16** lagged vLLM-rdna **w8a8** on the same class of host. Community attributed the Radiance side to TP8 all-reduce plus scheduler knobs `mixed-step-target-ms: 100` / `prefill-span: 2`. **Community / Needs verify.** Copy keys, not host paths. vLLM still reports more KV per GPU on that comparison.
 
 ### `rocprofv3` hangs {#rocprofv3}
 
 `#radiance` (14 Dec): `rocprofv3 --kernel-trace` deadlocks in `queue_interposition.cpp:374` on Radiance AQL signals. Use `rad-kbench` or Radiance’s own profiler instead. **Community / Needs verify.**
+
+### n-gram table placement {#ngram-placement}
+
+`ngram-placement` is an engine key (`disk`, `ram`, `vram`, plus `ram=DIR` / `disk=DIR`). [`docs/ARCHITECTURES.md`](https://github.com/opengfx1030/radiance/blob/gfx1030/docs/ARCHITECTURES.md) tells DeepSeek-V4.1 to use `ngram-placement: disk`. Flash-Next’s PLE table is large (compose notes ~**47.7 GiB**); `ram` wants a raised memlock limit — [`docs/DOCKER.md`](https://github.com/opengfx1030/radiance/blob/gfx1030/docs/DOCKER.md). `#radiance` (15 Dec): one TP8 host reported higher prefill after switching the table from disk to RAM. **Community / Needs verify.** Not a recipe. Copy the key, not a host path.
+
+```yaml
+models:
+  m:
+    model: /path/to/model.rad
+    ngram-placement: ram
+```
+
+### Load-aware draft depth {#draft-depth-load}
+
+`draft-depth-load` / `draft-depth-load-from` exist in `core/config.cpp` (NOTICE; example in `deploy/compose/unified-128.radiance.yaml`). A step that drafts for `draft-depth-load-from` or more sequences can drop extra MTP rounds when they do not pay. `#radiance` (15 Dec): community A/B used `draft-depth-load: on` and `draft-depth-load-from: 2`. **Not a recipe.** The GUIDE key table does not list these; they are still real flags.
+
+## Prefill `#24` (4× V620) {#prefill-24}
+
+Merged [`#24`](https://github.com/opengfx1030/radiance/pull/24) (14 Dec). Author-host **4× V620**, HIP 7.15. **Fork-source**, not wiki-tested. Decode c=1 is slightly down on Flash-Next; do not treat the prefill gain as a decode win.
+
+| Model | Topology | Prefill mean (2K–64K, tok/s) | Notes |
+|---|---|---:|---|
+| Qwen3.8-Flash-Next IQR-v4 | TP4 | **4,394 → 5,008 (+14%)** | Cold `bench_flashnext.py`. 8K+ mean **4,552 → 5,196**. |
+| Qwen4-35B-A3B bf16 | TP4 | **6,854 → 7,320 (+6.8%)** | `all_vram`. 64K **+9.2%**. Discord 14 Dec “~7300 tok/s” is this table. |
+| Qwen4-35B-A3B bf16 | TP2 / TP1 | **+1.2% / ~flat** | TP1 2K had a cold host-pool outlier. |
+
+Not a vLLM recipe — [Qwen4 on vLLM](./vllm/qwen4.md), [Flash-Next serve](./vllm/flash-next-serve.md).
+
+## DeepSeek-V4.1 (draft) {#deepseek}
+
+Not a recipe. Official weights [`deepseek-ai/DeepSeek-V4.1-Flash-1214`](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214) (14 Dec, MIT). Architecture is the same class as 1017; gfx1030 still has no FP4/FP8 instructions.
+
+Draft [`#26`](https://github.com/opengfx1030/radiance/pull/26) (15 Dec, **open**): `libgfx1030` DeepSeek-V4.1-Flash kernels (sparse MLA/indexer, GGML quant GEMM, mHC collectives), DSpark MXFP4 in `arch/deepseek41`, and draft-expert VRAM priority. `#radiance` (15 Dec) pointed at that PR. The PR body has a TP4 smoke on a 1017-uncensored `.rad` pack — **Needs verify**, not a serve line. [`docs/ARCHITECTURES.md`](https://github.com/opengfx1030/radiance/blob/gfx1030/docs/ARCHITECTURES.md) still says `placement: expert_tiered`, `kv-cache-dtype: fp8`, `ngram-placement: disk`. Copy those keys, not a home path.
+
+`#hi2` / `#general` (14–15 Dec): a public HI2 2.5–3.0 bpw pack is **planned**, not published. vLLM DeepSeek on gfx1030 stays [community / Needs verify](./vllm/flash-next-serve.md#deepseek-v4-flash) (`RECIPE=dsv4-flash` plus the public [`7mxy/vllm-rdna`](https://github.com/7mxy/vllm-rdna) fork of org extras — not day-to-day Hub).
 
 ## Prefill / decode split {#disagg}
 
@@ -138,3 +175,4 @@ Not a vLLM recipe — [Qwen4 on vLLM](./vllm/qwen4.md).
 - [Choose a stack](./choose-a-stack.md)
 - [Useful resources](./meta/resources.md)
 - [Qwen4 on vLLM](./vllm/qwen4.md) — different engine
+- [DeepSeek-V4 Flash on vLLM](./vllm/flash-next-serve.md#deepseek-v4-flash) — community / Needs verify

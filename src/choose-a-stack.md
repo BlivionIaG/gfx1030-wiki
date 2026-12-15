@@ -45,7 +45,7 @@ New to the cards? [RDNA2 serving](./llama-cpp/rdna2-serving.md), then [vLLM onbo
 | **Inkling-2-Mini** | `inkling2-mini-tp1` and the HI2 siblings `inkling2-hi2-tp1` / `-tp2`. Not a Hub `v0.31.0-extras` image. |
 | Dense **27B** | `27b-awq` (TP=4) and the TP=1 / TP=2 siblings. Prefill is the slow side of the step. |
 | **Flash-Next** | TP=4 recipe. Not a 1-card file. |
-| **GLM-5.3-Flash** / DeepSeek-class | No 1-card recipe in `tools/rdna/recipes/`. In-tree `dsv4-flash` is TP=4 and still needs a check on your host. |
+| **GLM-5.3-Flash** / DeepSeek-class | No 1-card recipe in `tools/rdna/recipes/`. In-tree `dsv4-flash` is TP=4 and still needs a check on your host. Newer V4.1-Flash-1214 weights and the `7mxy/vllm-rdna` fork are **Needs verify** — [DeepSeek](./vllm/flash-next-serve.md#deepseek-v4-flash). Radiance draft `#26` is not a recipe — [Radiance](./radiance.md#deepseek). |
 | ComfyUI / bf16 image models | Poor fit on **vLLM**: the fork launcher always passes `--dtype float16` because gfx1030 has no BF16 dot. See [hardware](./setup/hardware.md). Experimental Radiance image/TTS path: [Radiance](./radiance.md). |
 
 ## Next
