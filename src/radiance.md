@@ -29,7 +29,7 @@ Keys are in [`docs/GUIDE.md`](https://github.com/opengfx1030/radiance/blob/gfx10
 | Constraint | Status |
 |---|---|
 | Pipeline parallelism | `#general` (10 Dec) / `#radiance` (14 Dec): no PP, and **none expected**. Eight cards use **TP8**, not PP. DISAGG is a prefill/decode split, not PP. **Community.** |
-| DeepSeek-V4.1 / GLM-5.3 / ERNIE-5.5 | `#radiance` (10 Dec): speculation off, they still did not load on gfx1030 (missing `quant_roundtrip` / `mhc_collapse`). The fork README model table still lists those families. Draft [`#26`](https://github.com/opengfx1030/radiance/pull/26) (15 Dec) adds gfx1030 DeepSeek-V4.1-Flash kernels — **not merged**, not a recipe. [DeepSeek](#deepseek). [Cilla](https://github.com/crispyging/cilla-v620) is the other HIP path. |
+| DeepSeek-V4.1 / GLM-5.3 / ERNIE-5.5 | GLM / ERNIE still did not load on gfx1030 (`#radiance` 10 Dec). DeepSeek-V4.1-Flash kernels **merged** [`#26`](https://github.com/opengfx1030/radiance/pull/26) (15 Dec); 1214 IQR-V4 loader **merged** [`#28`](https://github.com/opengfx1030/radiance/pull/28) (16 Dec). **Fork-source**, not wiki-tested. [DeepSeek](#deepseek). [Cilla](https://github.com/crispyging/cilla-v620) is the other HIP path. |
 | TP8 | Merged [`#20`](https://github.com/opengfx1030/radiance/pull/20) (14 Dec, `1bf3e634`) onto default `gfx1030`: 8-rank all-reduce (`ar_twoshot_8rank_ti8`) and QSA `h256_gqa3_bs4`. Folded [`#21`](https://github.com/opengfx1030/radiance/pull/21) (physical 8-card selftests) and [`#23`](https://github.com/opengfx1030/radiance/pull/23) (TP8 prefill). [`#2`](https://github.com/opengfx1030/radiance/pull/2) only declared TP8. Community 8-card serving still **Needs verify.** [TP8](#tp8). |
 | Flash-Next / Qwen4 prefill | Merged [`#24`](https://github.com/opengfx1030/radiance/pull/24) (14 Dec). **Fork-source** 4× V620 tables — [prefill `#24`](#prefill-24). Not a vLLM recipe. |
 | Inkling-2-Mini | Merged [`#3`](https://github.com/opengfx1030/radiance/pull/3) (11 Dec): fused q/k/v/r/gate GEMM is optional so gfx1030 can load Inkling 2. Not a vLLM recipe. |
@@ -92,11 +92,36 @@ Merged [`#24`](https://github.com/opengfx1030/radiance/pull/24) (14 Dec). Author
 
 Not a vLLM recipe — [Qwen4 on vLLM](./vllm/qwen4.md), [Flash-Next serve](./vllm/flash-next-serve.md).
 
-## DeepSeek-V4.1 (draft) {#deepseek}
+## DeepSeek-V4.1-Flash-1214 {#deepseek}
 
-Not a recipe. Official weights [`deepseek-ai/DeepSeek-V4.1-Flash-1214`](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214) (14 Dec, MIT). Architecture is the same class as 1017; gfx1030 still has no FP4/FP8 instructions.
+Not a wiki-tested recipe. Official weights [`deepseek-ai/DeepSeek-V4.1-Flash-1214`](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214) (14 Dec, MIT). Architecture is the same class as 1017; gfx1030 still has no FP4/FP8 instructions — packs below decode those in software.
 
-Draft [`#26`](https://github.com/opengfx1030/radiance/pull/26) (15 Dec, **open**): `libgfx1030` DeepSeek-V4.1-Flash kernels (sparse MLA/indexer, GGML quant GEMM, mHC collectives), DSpark MXFP4 in `arch/deepseek41`, and draft-expert VRAM priority. `#radiance` (15 Dec) pointed at that PR. The PR body has a TP4 smoke on a 1017-uncensored `.rad` pack — **Needs verify**, not a serve line. [`docs/ARCHITECTURES.md`](https://github.com/opengfx1030/radiance/blob/gfx1030/docs/ARCHITECTURES.md) still says `placement: expert_tiered`, `kv-cache-dtype: fp8`, `ngram-placement: disk`. Copy those keys, not a home path.
+Merged [`#26`](https://github.com/opengfx1030/radiance/pull/26) (15 Dec, `b19df7eb`): `libgfx1030` DeepSeek-V4.1-Flash kernels (sparse MLA/indexer, GGML quant GEMM, mHC collectives), DSpark MXFP4 in `arch/deepseek41`, and draft-expert VRAM priority. **Fork-source.** The PR body also smoked a 1017-uncensored `.rad` pack on 4× V620 — **Needs verify**.
+
+Merged [`#28`](https://github.com/opengfx1030/radiance/pull/28) (16 Dec, `c19d01b9`): Wave 4 multi-rate IQR-V4 loader for the public pack [`Pearcenator/DeepSeek-V4.1-Flash-1214-YOCO-RCO-IQR-V4-RAD`](https://huggingface.co/Pearcenator/DeepSeek-V4.1-Flash-1214-YOCO-RCO-IQR-V4-RAD) (`deepseek-v4.1-flash-1214-yoco-rco-u2fast.rad`, ~252 GiB, MIT), high-priority collective stream (`lane1`), sample compose [`deploy/compose/deepseek41-tp4-gfx1030.radiance.yaml`](https://github.com/opengfx1030/radiance/blob/gfx1030/deploy/compose/deepseek41-tp4-gfx1030.radiance.yaml), and [`docs/DEEPSEEK41-GFX1030.md`](https://github.com/opengfx1030/radiance/blob/gfx1030/docs/DEEPSEEK41-GFX1030.md). **Fork-source.** Not wiki-tested. Copy keys, not a home path.
+
+The sample compose is **4× 32 GiB**, `p2p: "off"`, `tp: 4`, 768K context, `ngram-placement: disk`. `kernels` includes **`spechub`**. `tp-wire: wht6` with **`tp-wire-min-kb: 1024`** — the GUIDE default 128 KiB floor pulled concurrent decode into `ti8` on that host. Sidecars named in the compose comments: Minja chat template and a 43-layer expert profile next to the `.rad`. Env knobs the guide **kept**: `RADIANCE_DS41_DSPARK_CAND=32`, `RADIANCE_DS41_COUPLE_QTEMP=0.95`. `RADIANCE_DS41_CHAIN`, `RADIANCE_DS41_STEP_TRIM`, and `RADIANCE_DS41_DEDUP_Q` were **reverted** in that write-up. Asymmetric PCIe (`x8` + `x16`) may want `expert-split`; symmetric `x16` does not.
+
+```yaml
+models:
+  deepseek-v4.1-flash:
+    model: /path/to/deepseek-v4.1-flash-1214-yoco-rco-u2fast.rad
+    tp: 4
+    p2p: "off"
+    tp-wire: wht6
+    tp-wire-min-kb: 1024
+    placement: expert_tiered
+    ngram-placement: disk
+    kv-cache-dtype: fp8
+    max-model-len: 786432
+    num-speculative-tokens: 3
+```
+
+`#radiance` (15–16 Dec): one host whose build did **not** ship `spechub` hit `invalid argument` on coupled DSpark (`dflash_couple_propose`). Rebuild with `spechub` in `kernels` (the sample compose), or disable coupling (`num-speculative-tokens: 0`). **Community / Needs verify.**
+
+PR `#28` author-host (4× V620, P2P off, 150 W, ROCm 10.2, ~252 GiB DDR4): full 6-category decode ~**31.3** tok/s, c=4 aggregate ~**60** tok/s, 2K–16K cold prefill ~**860–867** tok/s at 768K. **Fork-source / Needs verify.** Discord TP4/TP8 tok/s from 15–16 Dec stay **Community / Needs verify** — [verification](./reference/verification.md#radiancemd). **ROCm 10.2** is a lab bucket here, not the vLLM pin.
+
+Merged [`#29`](https://github.com/opengfx1030/radiance/pull/29) (16 Dec): W5NL whole-expert down-projection kernels. The PR title says **AI-generated, not human-verified**. No config change. **Needs verify.**
 
 `#hi2` / `#general` (14–15 Dec): a public HI2 2.5–3.0 bpw pack is **planned**, not published. vLLM DeepSeek on gfx1030 stays [community / Needs verify](./vllm/flash-next-serve.md#deepseek-v4-flash) (`RECIPE=dsv4-flash` plus the public [`7mxy/vllm-rdna`](https://github.com/7mxy/vllm-rdna) fork of org extras — not day-to-day Hub).
 

@@ -166,6 +166,21 @@ Host user still needs `render`/`video` as in [General troubleshooting](./general
 `VLLM_LOGGING_LEVEL=DEBUG`. If the same compose worked on an older tag, `docker pull` a known-good
 image — a bad rebuild can also fail AMDSMI init.
 
+## `unsupported target: 'gfx1030'` in `causal_conv1d` {#triton-unsupported-target-gfx1030}
+
+`#vllm-rdna` (15 Dec): a **HEAD / CI** image rebuild failed compiling
+`vllm/model_executor/layers/mamba/ops/causal_conv1d.py` with
+`unsupported target: 'gfx1030'`. Community diagnosis: the **base image** pulled a
+**newer Triton** than the gfx1030 pin.
+
+[Triton 3.9.0](https://github.com/triton-lang/triton/releases/tag/v3.9.0) (2026-10-27)
+drops gfx10 and tells you to stay on **3.8**. Hub `-extras` and the fork README pin
+**3.7.1**. Do **not** `pip install` Triton 3.9+ into a gfx1030 venv or bake.
+
+Workaround: rebuild against the pinned Triton (3.7.1 on 7.14, 3.5.1 on 7.2) or wait
+for the org base-image pin. This is **not** a Hub `v0.31.0-extras` retraction.
+See [Building the images](../vllm/images.md) and [Host venv](../vllm/host-venv.md).
+
 ## `ROCM_ATTN` hangs for hours (Triton compile)
 
 AMD Triton flash-attention compile on gfx1030 can sit there for **hours** (RCCL vs Triton). On `-extras`,

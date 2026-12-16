@@ -661,8 +661,10 @@ pack is **planned**, not published. `#vllm-rdna` (14 Dec): public
 fork of org extras (author intends to upstream). README `main` (14 Dec): 4×
 V620 IQ2, DSpark, 450k context; C1 **31.7** / C2 **45.8** tok/s, 8K PP **525**
 on ROCm **10.1** / torch **2.13** — **Community / Needs verify**. That pin is
-not the wiki 7.14 / torch 2.12 line. **Not** Hub. Radiance DeepSeek kernels are
-still a draft PR — [Radiance DeepSeek](../radiance.md#deepseek).
+not the wiki 7.14 / torch 2.12 line. **Not** Hub. Radiance DeepSeek-V4.1-Flash
+kernels merged [`#26`](https://github.com/opengfx1030/radiance/pull/26) (15 Dec);
+the 1214 IQR-V4 compose is [`#28`](https://github.com/opengfx1030/radiance/pull/28)
+(16 Dec) — [Radiance DeepSeek](../radiance.md#deepseek). **Not** Hub.
 
 ---
 

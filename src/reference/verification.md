@@ -26,7 +26,7 @@ community report, and which still need a second host.
 | Env-var recipes | **Community** | Common stacks from Discord; A/B on your topology. |
 | ROCm 7.2.1+ multi-card RCCL bug | **Community** | `#vllm-rdna` (fork author): stay on **7.2.0** or **7.14.0**. Not an AMD release-note ID |
 | gfx1030 official ROCm support | **Solid** | As of the [ROCm 7.14.0 matrix](https://rocm.docs.amd.com/en/docs-7.14.0/compatibility/compatibility-matrix.html) (2026-09-02): **W6800** and **V620** only. RX 6000 Navi 21 cards are the same LLVM target and are not listed |
-| Triton on gfx1030 | **Solid** | Live image pin is **3.7.1** (`vllm-rdna-docker` `base-rocm714`). [Triton 3.9.0](https://github.com/triton-lang/triton/releases/tag/v3.9.0) (2026-10-27) drops gfx10 and says to use **3.8**. Do not install 3.9+ |
+| Triton on gfx1030 | **Solid** | Live image pin is **3.7.1** (`vllm-rdna-docker` `base-rocm714`). [Triton 3.9.0](https://github.com/triton-lang/triton/releases/tag/v3.9.0) (2026-10-27) drops gfx10 and says to use **3.8**. Do not install 3.9+. `#vllm-rdna` (15 Dec): a CI base-image rebuild with newer Triton failed `causal_conv1d` (`unsupported target: 'gfx1030'`). Stay on **3.7.1** / **3.8** |
 | `expandable_segments` | **Solid** | Leave unset. [pytorch#207633](https://github.com/pytorch/pytorch/issues/207633) (2026-12-02, gfx1100). Default is False |
 
 ---
@@ -388,10 +388,12 @@ they were written against (`recipes.md`, `overview.md`, `configuration.md`).
 | Radiance Flash-Next / Qwen4 prefill `#24` | **Fork-source / Needs verify** | Merged 14 Dec. Author-host 4× V620: QFN IQR-v4 TP4 mean 2K–64K **4394 → 5008** tok/s (+14%). Qwen4-35B bf16 TP4 **6854 → 7320** (+6.8%). Decode c=1 slightly down on QFN. Not wiki-tested |
 | Radiance `ngram-placement` | **Fork-source / Community** | Engine key (`disk`/`ram`/`vram`). ARCHITECTURES.md: DeepSeek `disk`. `#radiance` 15 Dec: one TP8 host faster after disk→ram. PLE table can be tens of GiB |
 | Radiance `draft-depth-load` | **Fork-source / Community** | `core/config.cpp`. `#radiance` 15 Dec community A/B. Not in the GUIDE key table. Not a recipe |
-| Radiance DeepSeek `#26` | **Needs verify** | Draft 15 Dec (not merged): gfx1030 DeepSeek-V4.1-Flash kernels. Official weights `deepseek-ai/DeepSeek-V4.1-Flash-1214` (14 Dec). `#hi2` HI2 2.5–3.0 bpw still unpublished. Not a recipe |
+| Radiance DeepSeek `#26` / `#28` | **Fork-source / Needs verify** | `#26` merged 15 Dec (`b19df7eb`): gfx1030 DeepSeek-V4.1-Flash kernels. `#28` merged 16 Dec (`c19d01b9`): Wave 4 IQR-V4 loader, `lane1`, compose `deepseek41-tp4-gfx1030.radiance.yaml`, `docs/DEEPSEEK41-GFX1030.md`. Pack `Pearcenator/DeepSeek-V4.1-Flash-1214-YOCO-RCO-IQR-V4-RAD`. Official weights `deepseek-ai/DeepSeek-V4.1-Flash-1214` (14 Dec). `#28` author-host 4× V620 P2P-off 150 W ROCm 10.2: ~31.3 / ~60 c=4 / ~860–867 PP at 768K. Not wiki-tested. `#hi2` HI2 2.5–3.0 bpw still unpublished |
+| Radiance `#29` W5NL down-proj | **Needs verify** | Merged 16 Dec. PR title: AI-generated, not human-verified. No config change |
+| Radiance DeepSeek without `spechub` | **Community / Needs verify** | `#radiance` 15–16 Dec: `dflash_couple_propose` `invalid argument` when `spechub` missing. Sample compose includes it. Workaround: rebuild with `spechub`, or `num-speculative-tokens: 0` |
 | Radiance `rocprofv3 --kernel-trace` deadlock | **Community / Needs verify** | `#radiance` 14 Dec. Use `rad-kbench` |
-| No PP; DeepSeek / GLM / ERNIE load gap | **Community / Needs verify** | `#radiance` / `#general` 10 Dec; `#radiance` 14 Dec: never expected. README model table still lists those families. Draft `#26` is the DeepSeek kernel track |
-| Community tok/s | **Community / Needs verify** | `#radiance` 9–15 Dec. Not a serve recipe |
+| No PP; GLM / ERNIE load gap | **Community / Needs verify** | `#radiance` / `#general` 10 Dec; `#radiance` 14 Dec: never expected. DeepSeek kernel track is merged `#26`/`#28` |
+| Community tok/s | **Community / Needs verify** | `#radiance` 9–16 Dec. Not a serve recipe |
 
 ### `host-venv.md`
 
@@ -571,7 +573,7 @@ they were written against (`recipes.md`, `overview.md`, `configuration.md`).
 | `reference/env-vars.md` `HSA_KERNARG_POOL_SIZE` | **Community / Needs verify** | `#vllm-rdna` 17 Oct — TP=8 ~14 GB; not a 4× recipe |
 | `vllm/flash-next-serve.md` MonoKernel `#94` ITL table | **Fork-source** | PR `#94` 16 Oct; Hub lags |
 | `vllm/flash-next-serve.md` MonoKernel second-host PP | **Community / Needs verify** | `#vllm-rdna` 16 Oct |
-| `vllm/host-venv.md` / `images.md` Triton 3.9 drop | **Solid** (release) / pages still say "do not bump past 3.7.1" | [Triton 3.9.0 notes](https://github.com/triton-lang/triton/releases/tag/v3.9.0): use 3.8 for gfx10. Those pages are outside this audit |
+| `vllm/host-venv.md` / `images.md` Triton 3.9 drop | **Solid** (release) | [Triton 3.9.0 notes](https://github.com/triton-lang/triton/releases/tag/v3.9.0): use 3.8 for gfx10. Pin stays 3.7.1. `#vllm-rdna` 15 Dec: newer Triton in a CI base image failed `causal_conv1d` (`unsupported target: 'gfx1030'`) |
 | `reference/env-vars.md` `VLLM_FA_RDNA2_GQA_DECODE` | **Fork-source** | launcher `ATTN=fa` sets `1`; not a Flash-Next QSA lever |
 | `vllm/quantization.md` asymmetric W4A16 MoE `#98` | **Fork-source** | `#98` 14 Oct; not Hub |
 | `vllm/flash-next-serve.md` PP3 HEAD 16k/1k table | **Community** | `#general` 13 Oct author-host; not wiki-tested |
@@ -623,7 +625,8 @@ they were written against (`recipes.md`, `overview.md`, `configuration.md`).
 | `vllm/fork.md` / `fork-progress.md` / `inkling.md` `#243`/`#247`–`#249`/`#251` | **Fork-source** | 30 Nov. W8A8 MTP4; 2× offload ping-pong; TP=8 HI2; hier AR auto; TP DBO. Open `#250` is not a recipe |
 | `tuning/p2p.md` / `troubleshooting/vllm.md` ROMED8 `hipIpc` | **Community / Needs verify** | `#motherboard` 30 Nov–2 Dec |
 | `tuning/p2p.md` Rome 1P multi-root-complex | **Community / Needs verify** | `#motherboard` 1 Dec — EPYC 7402 / ROMED8-2T; same-RC ~25.5 GB/s; cross-root reads ~7.5 GB/s. No PCI BDFs |
-| `troubleshooting/general.md` single-card PCI drop | **Community / Needs verify** | `#vllm-rdna` 1–2 Dec — PCI lock / “dead” card may be PSU or overheat; isolate one card |
+| `troubleshooting/general.md` single-card PCI drop | **Community / Needs verify** | `#vllm-rdna` 1–2 Dec — PCI lock / “dead” card may be PSU or overheat; isolate one card. `#radiance` 15 Dec: one host recovered after SCLK cap ~2200 MHz even at 150 W |
+| `troubleshooting/general.md` Navi 21 GPU reset | **Community / Needs verify** | `#welp` 16 Dec — W6800 LXC passthrough: qcm fence / KFD quiesce fail, then KIQ/KCQ fail after warm reboot. Cold PSU cycle 30–60 s. Unresolved when logged |
 | `vllm/hy4-flash.md` / `fork-progress.md` Hy4-flash `#253`/`#258` | **Fork-source / Needs verify** | Merged 2–3 Dec. Recipe `hy4-flash-hi2-tp4-rust`. `#vllm-rdna` 3 Dec. Not Hub |
 | `vllm/quantization.md` QSA KV `#254` | **Fork-source / Needs verify** | Merged 2 Dec. Default off |
 | `vllm/fork-progress.md` dense INT8 `#259` | **Fork-source** | Merged 2 Dec. W8A8 `ONLY` path |
@@ -650,7 +653,7 @@ they were written against (`recipes.md`, `overview.md`, `configuration.md`).
 | `vllm/quantization.md` INT4 KV `#138` / `#226` / `#238` | **Fork-source** | `#138` 25 Oct — `int4_fp16_block`; native QSA; not Hub. `#226` 27 Nov accepts QSA `slot_outer`; 4× 2.90× KV. `#238` 29 Nov v2 RHT + `int8_fp16_block`; concurrent `MAXBAT=4096` |
 | `troubleshooting/vllm.md` mixed stall / CUDA-graph range | **Needs verify** | `#vllm-rdna` Oct 9–10 — no public flag; DSV4 expected after |
 | `vllm/flash-next-serve.md` DSV4 on extras WIP | **Needs verify** | `#vllm-rdna` Oct 10 — will work after stall fix; stay on yiminyuan tree |
-| `vllm/flash-next-serve.md` / `fork.md` DeepSeek V4.1-Flash-1214 + `7mxy/vllm-rdna` | **Community / Needs verify** | Official HF 14 Dec. `#vllm-rdna` 14 Dec personal fork of org extras; README 4× V620 IQ2 C1 31.7 / C2 45.8 / 8K PP 525 on ROCm 10.1. Not Hub. `#hi2` 15 Dec HI2 2.5–3.0 bpw unpublished. Radiance `#26` still draft |
+| `vllm/flash-next-serve.md` / `fork.md` DeepSeek V4.1-Flash-1214 + `7mxy/vllm-rdna` | **Community / Needs verify** | Official HF 14 Dec. `#vllm-rdna` 14 Dec personal fork of org extras; README 4× V620 IQ2 C1 31.7 / C2 45.8 / 8K PP 525 on ROCm 10.1. Not Hub. `#hi2` 15 Dec HI2 2.5–3.0 bpw unpublished. Radiance `#26`/`#28` merged 15–16 Dec — [radiance.md](../radiance.md#deepseek) |
 | `llama-cpp/rdna2-serving.md` froggeric tool calls | **Needs verify** | `#general` Oct 9 — OG Qwen3.8 + Open WebUI |
 | `troubleshooting/llama-cpp.md` Windows Unsloth Vulkan | **Needs verify** | `#general` Oct 10 — 2× V620 Q8 ~12–13 t/s; check both GPUs / Q4_0 |
 | `troubleshooting/llama-cpp.md` V620 not in WSL / Windows P2P CPU fallback | **Needs verify** | `#general` Oct 11 — silent CPU path for GPU↔GPU; install Linux |
