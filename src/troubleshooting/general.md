@@ -177,6 +177,17 @@ reboot leaves the card in the post-reset state.
 5. This thread was **unresolved** when logged — **Needs verify.** Do not treat
    it as a dead-GPU verdict. Related: [single-card PCI drop](#v620-pci-drop).
 
+`#welp` (16–17 Dec) follow-up, still **unresolved**:
+
+- Reseating the same slot can restore `renderD*` for a few boots; the next ROCm
+  touch from an LXC can hang the host again.
+- After adding `amdgpu.*` power-management flags, one host went to a **two-stage**
+  cycle (GPU init hangs the box, then the next boot is the familiar KIQ/KCQ fail).
+  That is a lead, not a flag recipe.
+- Community topology: pass Navi 21 cards into a **VM** (ROCm + drivers in the
+  guest, Docker / llama.cpp **inside** that VM) instead of LXC device passthrough.
+  LXC shares the host kernel. **Community / Needs verify.**
+
 ## IOMMU faults then a PSU group of cards disappears {#iommu-psu-group-drop}
 
 `#general` (31 Oct): on an **8× V620** host, a **TP8** request or sometimes

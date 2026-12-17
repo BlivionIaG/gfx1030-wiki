@@ -664,6 +664,7 @@ on ROCm **10.1** / torch **2.13** — **Community / Needs verify**. That pin is
 not the wiki 7.14 / torch 2.12 line. **Not** Hub. Radiance DeepSeek-V4.1-Flash
 kernels merged [`#26`](https://github.com/opengfx1030/radiance/pull/26) (15 Dec);
 the 1214 IQR-V4 compose is [`#28`](https://github.com/opengfx1030/radiance/pull/28)
+(16 Dec); prefill/decode/collectives [`#34`](https://github.com/opengfx1030/radiance/pull/34)
 (16 Dec) — [Radiance DeepSeek](../radiance.md#deepseek). **Not** Hub.
 
 ---

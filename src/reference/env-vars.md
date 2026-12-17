@@ -127,6 +127,15 @@ A cheat-sheet of the settings that matter most when running ML workloads on gfx1
 | `VLLM_FA_RDNA2_UNFUSED_PREFILL` | `1` | [`#217`](https://github.com/opengfx1030/vllm-rdna/pull/217). `27b-awq` / HI2 TP=2 recipes: rocBLAS GEMM + softmax prefill attention (`head_dim` 256). **Not** Hub. |
 | `VLLM_RDNA_GDN_DECODE_INPLACE` | `1` | Same PR. In-place paged GDN state (fewer launches / extra KV). On `27b-awq` and HI2 TP=2 recipes. **Not** Hub. |
 
+### Radiance (`#radiance`)
+
+| Variable | Example | What it does |
+| --- | --- | --- |
+| `RADIANCE_PREFILL_RING_SCALE` | `1.5` | Merged [`radiance#34`](https://github.com/opengfx1030/radiance/pull/34) (16 Dec). Uneven prefill staging rings on TP4 DeepSeek-V4.1-Flash. Sample compose sets **1.5**. Copy from [`docs/DEEPSEEK41-GFX1030.md`](https://github.com/opengfx1030/radiance/blob/gfx1030/docs/DEEPSEEK41-GFX1030.md), not a vLLM flag. [Radiance DeepSeek](../radiance.md#deepseek). |
+| `RADIANCE_DS41_DSPARK_CAND` | `32` | DeepSeek-V4.1 DSpark candidate count. GUIDE **kept** this. |
+| `RADIANCE_DS41_COUPLE_QTEMP` | `0.95` | Coupled DSpark temperature. GUIDE **kept** this. Needs `spechub` in `kernels`. |
+| `RADIANCE_DS41_CHAIN` | — | `#28` write-up **reverted** this. `#radiance` (16 Dec) asked about `=1`; unanswered. Do not treat as a recipe. |
+
 ### llama.cpp RDNA2 fork (`#llamacpp`)
 
 Prefer the **short stack** below. Long lists of `GGML_HIP_GFX1030_*` knobs are usually redundant with
