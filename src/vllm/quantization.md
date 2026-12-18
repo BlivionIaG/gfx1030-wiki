@@ -209,7 +209,9 @@ Pack author: a same-size quality pass is still in flight. — [community table](
 on **1–2×** V620 (`RECIPE=inkling2-hi2-tp1` / `-tp2`; Rust siblings `#242` are
 text-only). Default `VLLM_RDNA2_HI2_ACT_MODE=a8`. **Not** Hub. This is a
 different checkpoint from the NVFP4/MXFP8 `inkling2-mini-*` recipes (software decode onto fdot2, not FP4/FP8 instructions) — [Inkling HI2](inkling.md#hi2-35bpw).
-Qwen4 HI2 v5/v6 (`#265`–`#270`) is [Qwen4](qwen4.md), after the 4 Dec pin.
+Qwen4 HI2 v5/v6 (`#265`–`#270`) is [Qwen4](qwen4.md), after the 4 Dec pin. vLLM-rdna
+accepts HI2 **`format_version` 4.0 / 4.1 / 5.0 / 6.0** only. `#hix2` (13 Dec): a **v6.1** pack
+fails with `hi2 version '6.1' is not supported`. hix2 loads v6.1; vLLM does not yet.
 
 `#vllm-rdna` (12–15 Nov): **oQ6e** Flash-Next packs are public on Hugging Face (search
 [`Qwen3.8-Flash-Next-oQ6e`](https://huggingface.co/models?search=Qwen3.8-Flash-Next-oQ6e);

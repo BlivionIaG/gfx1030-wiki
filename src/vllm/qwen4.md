@@ -10,7 +10,7 @@ Official [`Qwen/Qwen4-35B-A3B`](https://huggingface.co/Qwen/Qwen4-35B-A3B) (**Ap
 | HI2 v5.0 ~4 bpw | **1×** or **2×** | `qwen4-35b-hi2-tp1` / `qwen4-35b-hi2-tp2` | [`BlivionIaG/Qwen4-35B-A3B-HI2-4bpw`](https://huggingface.co/BlivionIaG/Qwen4-35B-A3B-HI2-4bpw) |
 | HI2 v6.0 ~4 bpw (`u24_trellis`) | **1×** or **2×** | same `qwen4-35b-hi2-tp*` (auto-dispatch on `format_version`) | [`BlivionIaG/Qwen4-35B-A3B-HI2-v6-4bpw`](https://huggingface.co/BlivionIaG/Qwen4-35B-A3B-HI2-v6-4bpw) |
 
-Day-to-day Flash-Next stays `RECIPE=flashnext-mtp2`. This is not that replacement. Stock llama.cpp on the BF16 checkpoint is a separate community path — [verification](../reference/verification.md#qwen4md).
+Day-to-day Flash-Next stays `RECIPE=flashnext-mtp2`. This is not that replacement. Stock llama.cpp on the BF16 checkpoint is a separate community path — [verification](../reference/verification.md#qwen4md). Radiance **1×** IQ4R-V4 (public `.rad` pack, not these recipes): [Radiance](../radiance.md#qwen4-iq4r-v4).
 
 ## Stock BF16 (4×)
 
@@ -82,7 +82,7 @@ MODEL=/path/to/Qwen4-35B-A3B-HI2-v6-4bpw VENV=/path/to/venv \
 
 `#hi2` (10 Dec): a custom v6 pack that quantizes `lm_head` did not load in vLLM-rdna (v5 did). That is not [`Qwen4-35B-A3B-HI2-v6-4bpw`](https://huggingface.co/BlivionIaG/Qwen4-35B-A3B-HI2-v6-4bpw). **Community / Needs verify.**
 
-hix2 loads this v6 pack (v6.0 since `#75`, v6.1 since `#94`). Details and the README MTP number: [resources](../meta/resources.md). Radiance `.rad` packs are [Radiance](../radiance.md).
+hix2 loads this v6 pack (v6.0 since `#75`, v6.1 since `#94`). **vLLM-rdna does not load v6.1:** [`hi2.py`](https://github.com/opengfx1030/vllm-rdna/blob/rdna_extras/vllm/model_executor/layers/quantization/hi2.py) `SPEC_VERSIONS` is `("4.0", "4.1", "5.0", "6.0")`. `#hix2` (13 Dec): HEAD at `c534871d` / `#270` refused a HI2 **v6.1** pack with `hi2 version '6.1' is not supported (supported: ('4.0', '4.1', '5.0', '6.0'))`. Use the published **v6.0** pack for these recipes. Details: [resources](../meta/resources.md). Radiance `.rad` packs are [Radiance](../radiance.md).
 
 ## Related
 

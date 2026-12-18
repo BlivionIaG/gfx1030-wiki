@@ -41,12 +41,12 @@ New to the cards? [RDNA2 serving](./llama-cpp/rdna2-serving.md), then [vLLM onbo
 | Workload | What the tree supports |
 |---|---|
 | **MoE** (Qwen3.6 35B-A3B class, Flash-Next, Inkling) | The recipes above. Dense prefill stays on vector ALUs (`v_dot2_f32_f16` / `v_dot4` sdot4), not matrix cores. |
-| **Qwen4-35B-A3B** | Official [`Qwen/Qwen4-35B-A3B`](https://huggingface.co/Qwen/Qwen4-35B-A3B). vLLM recipes are after the 4 Dec pin — [Qwen4](./vllm/qwen4.md). Stock llama.cpp tok/s are **Community / Needs verify**. |
+| **Qwen4-35B-A3B** | Official [`Qwen/Qwen4-35B-A3B`](https://huggingface.co/Qwen/Qwen4-35B-A3B). vLLM recipes are after the 4 Dec pin — [Qwen4](./vllm/qwen4.md). Stock llama.cpp tok/s are **Community / Needs verify**. Radiance **1×** IQ4R-V4 community path: [Radiance](./radiance.md#qwen4-iq4r-v4). |
 | **Inkling-2-Mini** | `inkling2-mini-tp1` and the HI2 siblings `inkling2-hi2-tp1` / `-tp2`. Not a Hub `v0.31.0-extras` image. |
 | Dense **27B** | `27b-awq` (TP=4) and the TP=1 / TP=2 siblings. Prefill is the slow side of the step. |
 | **Flash-Next** | TP=4 recipe. Not a 1-card file. |
-| **GLM-5.3-Flash** / DeepSeek-class | No 1-card recipe in `tools/rdna/recipes/`. In-tree `dsv4-flash` is TP=4 and still needs a check on your host. |
-| ComfyUI / bf16 image models | Poor fit: the fork launcher always passes `--dtype float16` because gfx1030 has no BF16 dot. See [hardware](./setup/hardware.md). |
+| **GLM-5.3-Flash** / DeepSeek-class | No 1-card recipe in `tools/rdna/recipes/`. In-tree `dsv4-flash` is TP=4 and still needs a check on your host. Newer V4.1-Flash-1214 weights and the `7mxy/vllm-rdna` fork are **Needs verify** — [DeepSeek](./vllm/flash-next-serve.md#deepseek-v4-flash). Radiance `#26`/`#28`/`#34` are fork-source, not wiki-tested — [Radiance](./radiance.md#deepseek). |
+| ComfyUI / bf16 image models | Poor fit on **vLLM**: the fork launcher always passes `--dtype float16` because gfx1030 has no BF16 dot. See [hardware](./setup/hardware.md). Experimental Radiance image/TTS path (DiT `#32`): [Radiance](./radiance.md#image-video-audio). |
 
 ## Next
 

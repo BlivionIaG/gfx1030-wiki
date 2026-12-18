@@ -13,6 +13,7 @@ Source: [`opengfx1030/vllm-rdna`](https://github.com/opengfx1030/vllm-rdna) `rdn
 | **Hub `blivioniag/vllm-rdna:v0.31.0-extras`** | 11 Oct 2026 extras bake (ROCm 7.14, torch 2.12, Triton 3.7.1). Historical relative to this tip. Older tags `v0.27.1-extras*` / `v0.28.0-extras` are A/B only. |
 | **[`leapdragon/vllm-rdna2-qwen`](https://github.com/leapdragon/vllm-rdna2-qwen)** | Older Flash-Next container. Not the moving kernel tree. |
 | **`blivioniag/vllm` @ `rdna2_extras`** | Predecessor. Public repo is gone. Do not file PRs there. |
+| **[`7mxy/vllm-rdna`](https://github.com/7mxy/vllm-rdna)** | Personal DeepSeek V4 / V4.1 Flash fork of this tree. `#vllm-rdna` (14 Dec). **Not** Hub, **not** day-to-day extras. [DeepSeek](flash-next-serve.md#deepseek-v4-flash). |
 
 Companion recipe notes also live in [`leapdragon/vllm-rdna2-recipe`](https://github.com/leapdragon/vllm-rdna2-recipe) (mirror [`opengfx1030/vllm-rdna2-recipe`](https://github.com/opengfx1030/vllm-rdna2-recipe)). The launcher that this wiki serves with is `tools/rdna/serve_rdna.sh` in the official tree.
 

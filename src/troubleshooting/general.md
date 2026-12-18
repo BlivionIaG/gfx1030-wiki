@@ -141,6 +141,57 @@ A **16 GB** RX 6800 XT / 6900 XT can stand in for one missing V620 on a 4-card
 box, but you lose the **32 GB** that is the V620’s point —
 [hardware](../setup/hardware.md).
 
+`#radiance` (15 Dec): one multi-card host that **lost GPUs** under load even at a
+**150 W** cap recovered after **capping SCLK around 2200 MHz**. **Community /
+Needs verify** — not a toolbox default. Still check cooling and 8-pin first.
+
+## Navi 21 GPU reset: warm reboot is not enough {#navi21-gpu-reset}
+
+`#welp` (16 Dec), **W6800** (same gfx1030 class as V620) in a Proxmox LXC
+passthrough: the card **locked mid-inference**, then after warm reboots `amdgpu`
+still bound but **`renderD*` did not come back**.
+
+Leading kernel lines (redact PCI BDFs before you paste logs):
+
+- `Runlist is getting oversubscribed due to too many queues. Expect reduced ROCm performance.`
+  (hours before the drop)
+- `qcm fence wait loop timeout expired`
+- `The cp might be in an unrecoverable state due to an unsuccessful queues preemption`
+- `Failed to quiesce KFD`
+- `GPU reset begin`
+- After a **warm** reboot: `ring kiq_* test failed`, `KCQ enable failed`,
+  `hw_init of IP block <gfx_v10_0> failed`
+
+Navi 21 often does **not** fully reset without cutting **slot power**. A warm
+reboot leaves the card in the post-reset state.
+
+1. **Cold power cycle:** shut down, switch the PSU off or unplug for **30–60 s**,
+   press the power button once to drain, then boot.
+2. After that boot, `journalctl -k -b 0 | grep -i amdgpu` should show a clean
+   KIQ/KCQ init. If `renderD*` is still missing, the reset did not take.
+3. Check ECC / RAS counters on Pro cards (`MEM ECC is active` is normal on
+   W6800 / V620): `/sys/class/drm/card*/device/ras/umc_err_count` and
+   `gpu_vram_bad_pages`.
+4. Confirm the PCIe link came back at the expected generation (a x16 4.0 card
+   sitting at 8.0 GT/s is a lead, not a diagnosis).
+5. This thread was **unresolved** when logged — **Needs verify.** Do not treat
+   it as a dead-GPU verdict. Related: [single-card PCI drop](#v620-pci-drop).
+
+`#welp` (16–17 Dec) follow-up, still **unresolved**:
+
+- Reseating the same slot can restore `renderD*` for a few boots; the next ROCm
+  touch from an LXC can hang the host again.
+- After adding `amdgpu.*` power-management flags, one host went to a **two-stage**
+  cycle (GPU init hangs the box, then the next boot is the familiar KIQ/KCQ fail).
+  That is a lead, not a flag recipe.
+- Community topology: pass Navi 21 cards into a **VM** (ROCm + drivers in the
+  guest, Docker / llama.cpp **inside** that VM) instead of LXC device passthrough.
+  LXC shares the host kernel. **Community / Needs verify.**
+
+A different gfx1030 failure with the same KFD “too many queues” warning is
+Radiance opening an eighth AQL queue — idle `gpu_busy_percent` ~99%, card still
+up. That is [Radiance HWS queues](../radiance.md#hws-queues), not this reset.
+
 ## IOMMU faults then a PSU group of cards disappears {#iommu-psu-group-drop}
 
 `#general` (31 Oct): on an **8× V620** host, a **TP8** request or sometimes
