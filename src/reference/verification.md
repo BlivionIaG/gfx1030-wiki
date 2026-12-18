@@ -374,7 +374,7 @@ they were written against (`recipes.md`, `overview.md`, `configuration.md`).
 
 | Statement | Status | Verify how |
 |---|---|---|
-| gfx1030 fork, branch `gfx1030`, `#2` 2.9.0 | **Fork-source** | [`opengfx1030/radiance`](https://github.com/opengfx1030/radiance) |
+| gfx1030 fork, branch `gfx1030`, `#2` 2.9.0 then `#38` v2.10.1 | **Fork-source** | [`opengfx1030/radiance`](https://github.com/opengfx1030/radiance). `#38` merged 17 Dec |
 | `i4r` / `i6r` bytes/tok | **Fork-source / Needs verify** | `#1` table is **per rank at TP=4**. Not wiki-tested |
 | Inkling load `#3` | **Fork-source** | Merged 11 Dec |
 | `tp-wire: wht6` | **Fork-source / Community** | GUIDE.md key. `#radiance` 11 Dec PCIe-limited 4× host. Not a recipe |
@@ -394,6 +394,13 @@ they were written against (`recipes.md`, `overview.md`, `configuration.md`).
 | Radiance DeepSeek `#26` / `#28` / `#34` | **Fork-source / Needs verify** | `#26` merged 15 Dec (`b19df7eb`): gfx1030 DeepSeek-V4.1-Flash kernels. `#28` merged 16 Dec (`c19d01b9`): Wave 4 IQR-V4 loader, `lane1`, compose `deepseek41-tp4-gfx1030.radiance.yaml`, `docs/DEEPSEEK41-GFX1030.md`. `#34` merged 16 Dec (`db918171`): prefill/decode/collectives/Engram; compose now `tp-wire: exact`, `gpu-headroom-mib: 96`, `RADIANCE_PREFILL_RING_SCALE=1.5`. Pack `Pearcenator/DeepSeek-V4.1-Flash-1214-YOCO-RCO-IQR-V4-RAD`. Official weights `deepseek-ai/DeepSeek-V4.1-Flash-1214` (14 Dec). `#28` author-host 4× V620 P2P-off 150 W: ~31.3 / ~60 c=4 / ~860–867 PP. `#34` author-host 180 W: 16K PP **796.5 → 1334** / c=4 **50.56 → 70.32**. `#radiance` 16 Dec: ~180 GiB DRAM, ~22 s cold load. Not wiki-tested. `#hi2` HI2 2.5–3.0 bpw still unpublished |
 | Radiance `#29` W5NL down-proj | **Needs verify** | Merged 16 Dec. PR title: AI-generated, not human-verified. No config change |
 | Radiance `#35` Qwen4 16/20-expert routing | **Needs verify** | Open **draft** 17 Dec. PR title: AI-generated, not human-verified. Do not treat as guidance |
+| Radiance org GHCR `ghcr.io/opengfx1030/radiance:nightly` | **Fork-source / Needs verify** | `#radiance` 17 Dec + `.github/workflows/docker-image.yml` (`ROCM_VERSION` 10.2.0, `Dockerfile.rdna`). Aliases `:gfx1030`, `:nightly-rocm10.2.0`, `:nightly-2.10.1-rocm10.2.0`. Hub `stilldeadcode/radiance` is not this fork. Anonymous pull not confirmed |
+| Radiance Docker `#36` | **Fork-source** | Merged 17 Dec: FFmpeg 9.1, default `WITH_HFGET=1`. Host `amdgpu` only |
+| Radiance v2.10.1 `#38` | **Fork-source / Needs verify** | Merged 17 Dec (`12a59566`). Author-host 4× V620 Flash-Next TP4 16K PP **4749.8 → 5252.7** tok/s after `g.chain` IQR prefill fix. ABI 51 |
+| Radiance HWS queues `#37` | **Fork-source / Needs verify** | Merged 17 Dec. gfx1030 `num_cp_queues=8`; 8th AQL queue → ~99% idle busy. `queue-reserve: 0` allowed. `RADIANCE_AQL_HIGH_PRIORITY`. Author-host 3-model fleet T2I **9.53 → 7.90 s** |
+| Radiance exact TP4 `#43` / `#44` | **Fork-source / Needs verify** | Merged 18 Dec. `#43` coded-coarse exact AR −68% 16K AR time; `#44` M=9..64 cliffs + wider MTP table. Author-host 4× V620 `tp-wire: exact` i8 KV. Not wiki-tested |
+| bakon3 DeepSeek-1214 uncensored `.rad` | **Community / Needs verify** | `#radiance` 17 Dec named `bakon3/DeepSeek-V4.1-Flash-1214-Uncensored-Radiance`. HF card is **R9700**, not V620. Do not copy those tok/s |
+| Radiance DeepSeek concurrent-agent stall | **Community / Needs verify** | `#radiance` 17 Dec after `#34`. Multi-agent prefill+decode. Not a recipe |
 | Radiance DeepSeek without `spechub` | **Community / Needs verify** | `#radiance` 15–16 Dec: `dflash_couple_propose` `invalid argument` when `spechub` missing. Sample compose includes it. Workaround: rebuild with `spechub`, or `num-speculative-tokens: 0` |
 | Radiance `rocprofv3 --kernel-trace` deadlock | **Community / Needs verify** | `#radiance` 14 Dec. Use `rad-kbench` |
 | No PP; GLM / ERNIE load gap | **Community / Needs verify** | `#radiance` / `#general` 10 Dec; `#radiance` 14 Dec: never expected. DeepSeek kernel track is merged `#26`/`#28` |

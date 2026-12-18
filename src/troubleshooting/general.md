@@ -188,6 +188,10 @@ reboot leaves the card in the post-reset state.
   guest, Docker / llama.cpp **inside** that VM) instead of LXC device passthrough.
   LXC shares the host kernel. **Community / Needs verify.**
 
+A different gfx1030 failure with the same KFD “too many queues” warning is
+Radiance opening an eighth AQL queue — idle `gpu_busy_percent` ~99%, card still
+up. That is [Radiance HWS queues](../radiance.md#hws-queues), not this reset.
+
 ## IOMMU faults then a PSU group of cards disappears {#iommu-psu-group-drop}
 
 `#general` (31 Oct): on an **8× V620** host, a **TP8** request or sometimes
