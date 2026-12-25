@@ -32,7 +32,7 @@ flowchart TD
 | Inkling-2-Mini | **vLLM** `inkling2-mini-tp1` (32 GB) or `-tp1-offload` (16 GB) | Recipes in `tools/rdna/recipes/`. |
 | Hy4-flash HI2 on **4×** | **vLLM** `hy4-flash-hi2-tp4-rust` | [Hy4-flash](./vllm/hy4-flash.md). |
 | Qwen4-35B-A3B | **vLLM** after the 4 Dec pin | `qwen4-35b-mtp2` on **4×** (BF16 served as FP16). HI2 v5/v6: `qwen4-35b-hi2-tp1` / `-tp2`. **Not** Hub. [Qwen4](./vllm/qwen4.md). |
-| Strata, Cilla, hix2, Radiance | **Experimental** | Not `rdna_extras` recipes. [Radiance](./radiance.md). [hix2](./meta/resources.md). Strata and Cilla notes: [verification](./reference/verification.md). |
+| Strata, Cilla, hix2, Radiance | **Experimental** | Not `rdna_extras` recipes. `#welp` (23–24 Dec): **hi2** is the quant format; **hix2** is the engine. Community: Strata on V620 is mainly Qwen; Mistral 5 Nano on Strata was a miss. [Radiance](./radiance.md). [hix2](./meta/resources.md). Strata and Cilla notes: [verification](./reference/verification.md). |
 
 New to the cards? [RDNA2 serving](./llama-cpp/rdna2-serving.md), then [vLLM onboard](./vllm/onboarding.md) when you need the recipe launcher. Multi-GPU tensor parallel wants [PCIe P2P](./tuning/p2p.md).
 
