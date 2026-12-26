@@ -135,13 +135,17 @@ cat /sys/class/hwmon/hwmon*/power1_cap_min
 sudo ./powertuning/scripts/v620-verify.sh
 ```
 
-`v620-verify.sh` checks two things separately: at least one `V620 powerfix` dmesg line per V620, and `power1_cap_min=120000000` (120 W in µW) on each card. A non-zero exit means one of those checks failed. If the kernel log has rolled the notice off, read `power1_cap_min` itself. The floor is inactive only when that file is not `120000000`. Chat idle-watt figures (~7 W, ~50 W) had no receipt.
+`v620-verify.sh` checks two things separately: at least one `V620 powerfix` dmesg line per V620, and `power1_cap_min=120000000` (120 W in µW) on each card. A non-zero exit means one of those checks failed. If the kernel log has rolled the notice off, read `power1_cap_min` itself. The floor is inactive only when that file is not `120000000`. `#tools` (13 Dec): one host reported **8–10 W** per V620 at idle on **nvtop/amdtop and wall**. An **8×** box with **PLX** switches sat **~250–300 W** idle excluding the rest of the system; community attributed **~75–100 W per switch**, not the cards. **Community / Needs verify.** Older chat ~7 W / ~50 W lines had no receipt.
 
 ### Token cost vs stock 250 W
 
-The toolbox’s supported point is the **120 W floor** and the **180 W** boot cap (`v620-powercap.service` runs `v620-cap-apply.sh 180`). Chat comparisons versus an Nvidia card, and chat tok/s at 125–300 W, named no receipt. They are not repeated. Cap lower than 180 W for PSU headroom, not because this page measured a speed cliff.
+The toolbox’s supported point is the **120 W floor** and the **180 W** boot cap (`v620-powercap.service` runs `v620-cap-apply.sh 180`). Cap lower than 180 W for PSU headroom, not because this wiki measured a speed cliff.
 
-Undervolt and core-clock experiments have been tied to garbage or looping tokens in chat, with no log named here. Leave clocks stock unless you are A/B-ing — [token loops](../troubleshooting/vllm.md#repeating-exclamation-tokens).
+`#general` (19 Dec) plus public [`quark-stack/amd-v620-power-limit-llm`](https://github.com/quark-stack/amd-v620-power-limit-llm): one **1× V620** host (Ubuntu 26.04, **amdgpu-dkms 7.2.3**, ROCm **10.2**, Radiance) swept 250→120 W on Qwen4-35B-A3B and Gemma 4 26B-A4B. README: decode is memory-bound (Qwen4 ~195–203 W generating; Gemma 4 ~229–247 W); prefill uses the full cap. At **180 W** vs stock: Qwen4 decode **−1.3%**, Gemma 4 **−3.6%**, both prefill **~−12%**; energy per generated token **−7% / −19%**. At **150 W** decode drops further (Qwen4 **−3.9%**, Gemma 4 **−7.5%**) and prefill **~−19–21%**. That write-up keeps **180 W** as the daily cap so Gemma 4 stays within ~4% of uncapped decode. **Community / Needs verify** (one card, Radiance, ROCm 10.2 lab bucket). Discord tok/s that duplicate the README are not copied here.
+
+The toolbox patch targets Ubuntu **in-tree** `amdgpu`. That host ran **ROCm amdgpu-dkms**, whose source does not match the toolbox anchors — the repo ships a **dkms 7.2.3-pinned** patch. Prefer [this page’s toolbox path](#the-fix) for in-tree kernels; use the dkms patch only if you actually run that DKMS version. Re-apply after dkms/kernel upgrades.
+
+`#general` (19 Dec): modest undervolt still makes the card unstable; community **1075 MHz** memory OC can generate garbage tokens later. Leave clocks stock unless you are A/B-ing — [token loops](../troubleshooting/vllm.md#repeating-exclamation-tokens).
 
 ## Slot power and PSU transients
 

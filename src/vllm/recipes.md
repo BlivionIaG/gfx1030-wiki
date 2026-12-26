@@ -91,8 +91,10 @@ Do not treat those tok/s as wiki-tested, and do not copy `PCI_BUSES`.
 
 ### Gemma 4 note
 
-Community reports **Gemma 4 ~26B** still fails or is unfinished on current gfx1030 vLLM paths
-(`#vllm-rdna`, Sep 13 2026). Prefer Qwen / Ornith until someone posts a working recipe.
+Community reports **Gemma 4 ~26B** still fails or is unfinished on current gfx1030 **vLLM** paths
+(`#vllm-rdna`, Sep 13 2026). Prefer Qwen / Ornith on vLLM until someone posts a working recipe.
+`#radiance` / `#general` (12 Dec): the same class **loads on Radiance 1× V620** — community
+decode table, **Needs verify**, not a vLLM recipe — [Radiance](../radiance.md#gemma4-26b).
 
 ## Model cheat sheet
 

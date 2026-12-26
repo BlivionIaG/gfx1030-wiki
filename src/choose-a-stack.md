@@ -32,7 +32,7 @@ flowchart TD
 | Inkling-2-Mini | **vLLM** `inkling2-mini-tp1` (32 GB) or `-tp1-offload` (16 GB) | Recipes in `tools/rdna/recipes/`. |
 | Hy4-flash HI2 on **4×** | **vLLM** `hy4-flash-hi2-tp4-rust` | [Hy4-flash](./vllm/hy4-flash.md). |
 | Qwen4-35B-A3B | **vLLM** after the 4 Dec pin | `qwen4-35b-mtp2` on **4×** (BF16 served as FP16). HI2 v5/v6: `qwen4-35b-hi2-tp1` / `-tp2`. **Not** Hub. [Qwen4](./vllm/qwen4.md). |
-| Strata, Cilla, hix2, Radiance | **Experimental** | Not `rdna_extras` recipes. [Radiance](./radiance.md). [hix2](./meta/resources.md). Strata and Cilla notes: [verification](./reference/verification.md). |
+| Strata, Cilla, hix2, Radiance | **Experimental** | Not `rdna_extras` recipes. `#welp` (23–24 Dec): **hi2** is the quant format; **hix2** is the engine. Community: Strata on V620 is mainly Qwen; Mistral 5 Nano on Strata was a miss. [Radiance](./radiance.md). [hix2](./meta/resources.md). Strata and Cilla notes: [verification](./reference/verification.md). |
 
 New to the cards? [RDNA2 serving](./llama-cpp/rdna2-serving.md), then [vLLM onboard](./vllm/onboarding.md) when you need the recipe launcher. Multi-GPU tensor parallel wants [PCIe P2P](./tuning/p2p.md).
 
@@ -41,12 +41,12 @@ New to the cards? [RDNA2 serving](./llama-cpp/rdna2-serving.md), then [vLLM onbo
 | Workload | What the tree supports |
 |---|---|
 | **MoE** (Qwen3.6 35B-A3B class, Flash-Next, Inkling) | The recipes above. Dense prefill stays on vector ALUs (`v_dot2_f32_f16` / `v_dot4` sdot4), not matrix cores. |
-| **Qwen4-35B-A3B** | Official [`Qwen/Qwen4-35B-A3B`](https://huggingface.co/Qwen/Qwen4-35B-A3B). vLLM recipes are after the 4 Dec pin — [Qwen4](./vllm/qwen4.md). Stock llama.cpp tok/s are **Community / Needs verify**. |
+| **Qwen4-35B-A3B** | Official [`Qwen/Qwen4-35B-A3B`](https://huggingface.co/Qwen/Qwen4-35B-A3B). vLLM recipes are after the 4 Dec pin — [Qwen4](./vllm/qwen4.md). Stock llama.cpp tok/s are **Community / Needs verify**. Radiance **1×** IQ4R-V4 community path: [Radiance](./radiance.md#qwen4-iq4r-v4). |
 | **Inkling-2-Mini** | `inkling2-mini-tp1` and the HI2 siblings `inkling2-hi2-tp1` / `-tp2`. Not a Hub `v0.31.0-extras` image. |
 | Dense **27B** | `27b-awq` (TP=4) and the TP=1 / TP=2 siblings. Prefill is the slow side of the step. |
 | **Flash-Next** | TP=4 recipe. Not a 1-card file. |
-| **GLM-5.3-Flash** / DeepSeek-class | No 1-card recipe in `tools/rdna/recipes/`. In-tree `dsv4-flash` is TP=4 and still needs a check on your host. |
-| ComfyUI / bf16 image models | Poor fit: the fork launcher always passes `--dtype float16` because gfx1030 has no BF16 dot. See [hardware](./setup/hardware.md). |
+| **GLM-5.3-Flash** / DeepSeek-class | No 1-card recipe in `tools/rdna/recipes/`. In-tree `dsv4-flash` is TP=4 and still needs a check on your host. Newer V4.1-Flash-1214 weights and the `7mxy/vllm-rdna` fork are **Needs verify** — [DeepSeek](./vllm/flash-next-serve.md#deepseek-v4-flash). Radiance `#26`/`#28`/`#34` are fork-source, not wiki-tested — [Radiance](./radiance.md#deepseek). |
+| ComfyUI / bf16 image models | Poor fit on **vLLM**: the fork launcher always passes `--dtype float16` because gfx1030 has no BF16 dot. See [hardware](./setup/hardware.md). Experimental Radiance image/TTS path (DiT `#32`): [Radiance](./radiance.md#image-video-audio). |
 
 ## Next
 

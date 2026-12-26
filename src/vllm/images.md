@@ -9,7 +9,7 @@ Current tip images are **not** built there. The fork README at [`32d4cd85`](http
 `#announcements` (11 Oct 2026): Hub **`v0.31.0-extras`** is the current published extras bake
 (ROCm 7.14 / torch 2.12 / Triton 3.7.1; Flash-Next MTP-2 served). The Sep 14–15 note about a
 pending **0.28** bake is **historical** — that line shipped as `v0.28.0-extras` and is now
-superseded by 0.31. Stay on Triton **3.7.1** with torch **2.12.0+rocm7.14.0**. That pin is the fork README install block. A chat note that Triton 3.9 removed gfx1030 was not checked against a Triton changelog in this pass, so it is not a verified reason — the pin is.
+superseded by 0.31. Stay on Triton **3.7.1** with torch **2.12.0+rocm7.14.0**. That pin is the fork README install block. [Triton 3.9.0](https://github.com/triton-lang/triton/releases/tag/v3.9.0) drops gfx10. `#vllm-rdna` (15 Dec): a CI base-image rebuild with newer Triton failed `causal_conv1d.py` (`unsupported target: 'gfx1030'`). Do not bump Triton past **3.8**. See [troubleshooting](../troubleshooting/vllm.md#triton-unsupported-target-gfx1030).
 
 `#vllm-rdna` (1 Nov 2026): the **source** repo also publishes
 `ghcr.io/opengfx1030/vllm-rdna:nightly` from
