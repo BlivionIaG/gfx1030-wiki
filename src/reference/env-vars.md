@@ -135,6 +135,7 @@ A cheat-sheet of the settings that matter most when running ML workloads on gfx1
 | `RADIANCE_DS41_DSPARK_CAND` | `32` | DeepSeek-V4.1 DSpark candidate count. GUIDE **kept** this. |
 | `RADIANCE_DS41_COUPLE_QTEMP` | `0.95` | Coupled DSpark temperature. GUIDE **kept** this. Needs `spechub` in `kernels`. |
 | `RADIANCE_DS41_CHAIN` | — | `#28` write-up **reverted** this. `#radiance` (16 Dec) asked about `=1`; unanswered. Do not treat as a recipe. |
+| `RADIANCE_AQL_CHAIN` | `0` | Engine-wide AQL chained launches. Merged [`radiance#81`](https://github.com/opengfx1030/radiance/pull/81) (25 Dec): DeepSeek-V4.1-Flash-1214 **8K+** prefill can hang on gfx1030 with the default on; set **`0`**. Distinct from `RADIANCE_DS41_CHAIN`. [Radiance DeepSeek](../radiance.md#deepseek). |
 
 ### llama.cpp RDNA2 fork (`#llamacpp`)
 

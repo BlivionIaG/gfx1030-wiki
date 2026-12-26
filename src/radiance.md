@@ -2,7 +2,7 @@
 
 Experimental HIP server. Not a default next to [vLLM](./vllm/overview.md) or [llama.cpp](./llama-cpp/overview.md). Community tok/s are **Needs verify** in [Verification status](./reference/verification.md#radiancemd).
 
-[`opengfx1030/radiance`](https://github.com/opengfx1030/radiance) is the gfx1030 fork (`libgfx1030` for gfx1030–gfx1036 takes priority over upstream `libr2d`). Default branch **`gfx1030`**. `#radiance` (24 Dec): the former Codeberg upstream [`StillDeadcode/radiance`](https://codeberg.org/StillDeadcode/radiance) returned **404**. Clone this GitHub fork, not Codeberg. Merged [`#2`](https://github.com/opengfx1030/radiance/pull/2) (10 Dec 2026) is the **2.9.0** rebase plus TP8. Merged [`#38`](https://github.com/opengfx1030/radiance/pull/38) (17 Dec) is upstream **v2.10.1**. `#radiance` / `#general` (9–11 Dec); `#radiance` (17–24 Dec).
+[`opengfx1030/radiance`](https://github.com/opengfx1030/radiance) is the gfx1030 fork (`libgfx1030` for gfx1030–gfx1036 takes priority over upstream `libr2d`). Default branch **`gfx1030`**. `#radiance` (24 Dec): the former Codeberg upstream [`StillDeadcode/radiance`](https://codeberg.org/StillDeadcode/radiance) returned **404**. Clone this GitHub fork, not Codeberg. Merged [`#2`](https://github.com/opengfx1030/radiance/pull/2) (10 Dec 2026) is the **2.9.0** rebase plus TP8. Merged [`#38`](https://github.com/opengfx1030/radiance/pull/38) (17 Dec) is upstream **v2.10.1**. Merged [`#79`](https://github.com/opengfx1030/radiance/pull/79) (25 Dec) is upstream **v2.13.0** (`RAD_ABI_VERSION` **53**). `#radiance` / `#general` (9–11 Dec); `#radiance` (17–25 Dec).
 
 ## Docker {#docker}
 
@@ -12,7 +12,7 @@ Hub [`stilldeadcode/radiance`](https://hub.docker.com/r/stilldeadcode/radiance) 
 
 ```sh
 docker pull ghcr.io/opengfx1030/radiance:nightly
-# same digest: :gfx1030, :nightly-rocm10.2.0, :nightly-2.10.1-rocm10.2.0
+# aliases follow gfx1030; older :nightly-2.10.1-rocm10.2.0 is the #38 tag
 ```
 
 Merged [`#36`](https://github.com/opengfx1030/radiance/pull/36) (17 Dec): FFmpeg **9.1**; default `WITH_HFGET=1` so `--model org/repo` works (`curl` / `jq` / CA bundle). Host needs Docker plus an `amdgpu` driver that can run **ROCm 10.2** — not a host ROCm SDK. **ROCm 10.2** is a lab bucket here, not the vLLM pin. Flags and compose: fork [`docs/DOCKER.md`](https://github.com/opengfx1030/radiance/blob/gfx1030/docs/DOCKER.md). Copy keys, not a home path. **Fork-source / Needs verify** (anonymous GHCR pull not confirmed on this wiki).
@@ -42,12 +42,13 @@ Keys are in [`docs/GUIDE.md`](https://github.com/opengfx1030/radiance/blob/gfx10
 | Constraint | Status |
 |---|---|
 | Pipeline parallelism | `#general` (10 Dec) / `#radiance` (14 Dec): no PP, and **none expected**. Eight cards use **TP8**, not PP. DISAGG is a prefill/decode split, not PP. **Community.** |
-| DeepSeek-V4.1 / GLM-5.3 / ERNIE-5.5 | GLM / ERNIE still did not load on gfx1030 (`#radiance` 10 Dec). DeepSeek-V4.1-Flash kernels **merged** [`#26`](https://github.com/opengfx1030/radiance/pull/26) (15 Dec); 1214 IQR-V4 loader **merged** [`#28`](https://github.com/opengfx1030/radiance/pull/28) (16 Dec); prefill/decode/collectives **merged** [`#34`](https://github.com/opengfx1030/radiance/pull/34) (16 Dec). Open [`#53`](https://github.com/opengfx1030/radiance/pull/53) (bf16 compressor GEMM) and [`#61`](https://github.com/opengfx1030/radiance/pull/61) (IQR prefill) are **not merged**. **Fork-source**, not wiki-tested. [DeepSeek](#deepseek). [Cilla](https://github.com/crispyging/cilla-v620) is the other HIP path. |
+| DeepSeek-V4.1 / GLM-5.3 / ERNIE-5.5 | GLM / ERNIE still did not load on gfx1030 (`#radiance` 10 Dec). DeepSeek-V4.1-Flash kernels **merged** [`#26`](https://github.com/opengfx1030/radiance/pull/26) (15 Dec); 1214 IQR-V4 loader **merged** [`#28`](https://github.com/opengfx1030/radiance/pull/28) (16 Dec); prefill/decode/collectives **merged** [`#34`](https://github.com/opengfx1030/radiance/pull/34) (16 Dec). After **v2.13.0** [`#79`](https://github.com/opengfx1030/radiance/pull/79), 1214 would not load until [`#81`](https://github.com/opengfx1030/radiance/pull/81) (25 Dec). 8K+ prefill can hang unless `RADIANCE_AQL_CHAIN=0` — [DeepSeek](#deepseek). Open [`#53`](https://github.com/opengfx1030/radiance/pull/53) and [`#61`](https://github.com/opengfx1030/radiance/pull/61) are **not merged**. **Fork-source**, not wiki-tested. [Cilla](https://github.com/crispyging/cilla-v620) is the other HIP path. |
 | TP8 | Merged [`#20`](https://github.com/opengfx1030/radiance/pull/20) (14 Dec, `1bf3e634`) onto default `gfx1030`: 8-rank all-reduce (`ar_twoshot_8rank_ti8`) and QSA `h256_gqa3_bs4`. Folded [`#21`](https://github.com/opengfx1030/radiance/pull/21) (physical 8-card selftests) and [`#23`](https://github.com/opengfx1030/radiance/pull/23) (TP8 prefill). [`#2`](https://github.com/opengfx1030/radiance/pull/2) only declared TP8. Community 8-card serving still **Needs verify.** [TP8](#tp8). |
 | Flash-Next / Qwen4 prefill | Merged [`#24`](https://github.com/opengfx1030/radiance/pull/24) (14 Dec). **Fork-source** 4× V620 tables — [prefill `#24`](#prefill-24). Not a vLLM recipe. |
 | Flash-Next decode `#30` | Merged [`#30`](https://github.com/opengfx1030/radiance/pull/30) (16 Dec). **Fork-source** 4× V620 BetterBench — [decode `#30`](#decode-30). Prefill unchanged. |
 | Org GHCR image | [`ghcr.io/opengfx1030/radiance:nightly`](https://github.com/opengfx1030/radiance/pkgs/container/radiance) (`#36`, 17 Dec). Not Hub `stilldeadcode/radiance`. [Docker](#docker). |
 | Upstream v2.10.1 | Merged [`#38`](https://github.com/opengfx1030/radiance/pull/38) (17 Dec). `RAD_ABI_VERSION` **51**. [v2.10.1](#v2101). |
+| Upstream v2.13.0 | Merged [`#79`](https://github.com/opengfx1030/radiance/pull/79) (25 Dec). `RAD_ABI_VERSION` **53**. Keeps `arch/nemochonk` next to upstream `arch/mistrallarge5`. [v2.13.0](#v2130). |
 | gfx1030 HWS queues | Merged [`#37`](https://github.com/opengfx1030/radiance/pull/37) (17 Dec). Eight AQL queues oversubscribe KFD. [HWS](#hws-queues). |
 | Exact TP4 `#43` / `#44` | Merged 18 Dec. `tp-wire: exact` AR + decode cliffs. [Exact pass](#exact-pass). |
 | Inkling-2-Mini | Merged [`#3`](https://github.com/opengfx1030/radiance/pull/3) (11 Dec): fused q/k/v/r/gate GEMM is optional so gfx1030 can load Inkling 2. Not a vLLM recipe. |
@@ -55,8 +56,8 @@ Keys are in [`docs/GUIDE.md`](https://github.com/opengfx1030/radiance/blob/gfx10
 | Launch / spill tuning | Merged [`#12`](https://github.com/opengfx1030/radiance/pull/12) (12 Dec, `1258aa28`): libgfx1030 review fixes and gfx1030 launch/spill tuning. **Fork-source.** Community 13 Dec 1× benches used this tree — [1× V620](#community-1x). |
 | NemoChonk / Mistral 5 | Merged [`#48`](https://github.com/opengfx1030/radiance/pull/48) (23 Dec): Nano-95B / Flash-422B, native MTP, MXFP4 on gfx1030. **Fork-source.** [NemoChonk](#nemochonk). |
 | Muse Glimmer 1.5 | Merged [`#55`](https://github.com/opengfx1030/radiance/pull/55) (20 Dec) TP4 prefill; [`#60`](https://github.com/opengfx1030/radiance/pull/60) (21 Dec) stops Muse channel headers leaking into content. **Fork-source.** [Muse](#muse-glimmer). |
-| Hy4.1-flash | Open [`#76`](https://github.com/opengfx1030/radiance/pull/76) (25 Dec). **Not merged.** Do not treat as guidance. [Hy4.1](#hy41-flash). |
-| Flash-Next `#73` | Open [`#73`](https://github.com/opengfx1030/radiance/pull/73) (24 Dec) QFN TP4 prefill/decode. **Not merged.** Author planned ~26 Dec. Discord tok/s stay **Needs verify**. |
+| Hy4.1-flash | Merged [`#76`](https://github.com/opengfx1030/radiance/pull/76) (25 Dec): RDNA2 kernels + DFly2.1. **Fork-source.** [Hy4.1](#hy41-flash). |
+| Flash-Next `#73` | Merged [`#73`](https://github.com/opengfx1030/radiance/pull/73) (25 Dec) QFN TP4 prefill/decode. **Fork-source.** Discord tok/s stay **Needs verify**. [QFN `#73`](#qfn-73). |
 
 ## TP all-reduce (`tp-wire`) {#tp-wire}
 
@@ -127,7 +128,11 @@ Not a vLLM recipe — [Flash-Next serve](./vllm/flash-next-serve.md).
 
 ## v2.10.1 {#v2101}
 
-Merged [`#38`](https://github.com/opengfx1030/radiance/pull/38) (17 Dec, `12a59566`): StillDeadcode tag **v2.10.1** into default `gfx1030`, `RAD_ABI_VERSION` **51**. Author-host **4× V620** Flash-Next TP4 `tp-wire: wht6` / `kv-cache-dtype: i8` 16K cold prefill **4,749.8 → 5,252.7** tok/s after the `r2d_moe_iqr` `g.chain` prefill fix. **Fork-source**, not wiki-tested. Nightly GHCR tags that version — [Docker](#docker).
+Merged [`#38`](https://github.com/opengfx1030/radiance/pull/38) (17 Dec, `12a59566`): StillDeadcode tag **v2.10.1** into default `gfx1030`, `RAD_ABI_VERSION` **51**. Author-host **4× V620** Flash-Next TP4 `tp-wire: wht6` / `kv-cache-dtype: i8` 16K cold prefill **4,749.8 → 5,252.7** tok/s after the `r2d_moe_iqr` `g.chain` prefill fix. **Fork-source**, not wiki-tested. Nightly GHCR follows `gfx1030` — [Docker](#docker).
+
+## v2.13.0 {#v2130}
+
+Merged [`#79`](https://github.com/opengfx1030/radiance/pull/79) (25 Dec, `75d3f7ee`): StillDeadcode tag **v2.13.0** into default `gfx1030`, `RAD_ABI_VERSION` **53**. Non-rebasing merge so open PRs stay. Keeps fork `arch/nemochonk` (and `libgfx1030/r2d_nemochonk.hip`) next to upstream `arch/mistrallarge5` so existing `arch=nemochonk` `.rad` files still load. `#73` QFN kernel work is supposed to stay intact. **Fork-source.** DeepSeek-V4.1-Flash-1214 did **not** load on this tree until [`#81`](https://github.com/opengfx1030/radiance/pull/81) — [DeepSeek](#deepseek).
 
 ## gfx1030 HWS queues {#hws-queues}
 
@@ -187,6 +192,10 @@ PR `#34` author-host (4× V620, P2P off, **180 W**, ROCm 10.2, ~251 GiB DDR4, mi
 Merged [`#29`](https://github.com/opengfx1030/radiance/pull/29) (16 Dec): W5NL whole-expert down-projection kernels. The PR title says **AI-generated, not human-verified**. No config change. **Needs verify.** Open draft [`#35`](https://github.com/opengfx1030/radiance/pull/35) (17 Dec, Qwen4 16/20-expert routing) is also labeled **AI-generated, not human-verified** — do not treat it as guidance.
 
 `#radiance` (17 Dec) named public [`bakon3/DeepSeek-V4.1-Flash-1214-Uncensored-Radiance`](https://huggingface.co/bakon3/DeepSeek-V4.1-Flash-1214-Uncensored-Radiance) (~265 GiB). The Hugging Face card is **R9700 (gfx1201)**, not V620. Do not copy that card’s tok/s here. **Community / Needs verify** on gfx1030. The gfx1030 sample pack remains Pearcenator IQR-V4 above.
+
+Merged [`#81`](https://github.com/opengfx1030/radiance/pull/81) (25 Dec, `19566f61`): after the v2.13.0 sync, 1214 IQR trunk + MXFP4 DSpark failed at declare (`rad_arch_declare returned invalid argument`). The PR keeps profile-driven expert dealing, the gfx1030 group-128 MXFP4 DSpark path (no MXFP8 activation kernel on `libgfx1030`), and avoids declaring DSpark expert buffers twice. **Fork-source.** Pull a tree that includes `#81` before serving 1214 on HEAD.
+
+`#81` did **not** fix chained-launch prefill hangs. With the model loaded, prompts of **8K tokens or more** can stall all four cards (`the device has advanced nothing for 60 s`, gather stuck in `r2d_r4dchain_ar_gather_wide<4>`). Workaround: **`RADIANCE_AQL_CHAIN=0`**. The PR body: 8K / 32K / 131K prompts then complete; 131K prefill ~**930** tok/s on that 4× V620 host. `#radiance` (25 Dec) reported the same hang. **Fork-source / Needs verify.** Not a recipe for other models.
 
 Open [`#53`](https://github.com/opengfx1030/radiance/pull/53) (19 Dec): gfx1030 DeepSeek-1214 compressor GEMM is declared with **bf16** weights but the kernel only served **f32**. **Not merged.** `#radiance` (19–21 Dec): some 1214 prefill crashes may still need this. Open [`#61`](https://github.com/opengfx1030/radiance/pull/61) shards exact index scoring and tunes IQR prefill — also **not merged**. Discord 32K/128K/200K tok/s attached to `#61` stay **Needs verify**.
 
@@ -270,7 +279,7 @@ Not a vLLM recipe — [Qwen4 on vLLM](./vllm/qwen4.md).
 
 ## NemoChonk / Mistral 5 {#nemochonk}
 
-Merged [`#48`](https://github.com/opengfx1030/radiance/pull/48) (23 Dec): Mistral 5 / NemoChonk (Nano-95B, Flash-422B), native MTP, Tekken, Pixtral vision, MXFP4 on gfx1030. **Fork-source**, not wiki-tested. Public pack [`Crispyginger/NemoChonk-Nano-95B-A7B-Preview-RAD`](https://huggingface.co/Crispyginger/NemoChonk-Nano-95B-A7B-Preview-RAD). `#radiance` (18–20 Dec) also named [`Pearcenator/NemoChonk-Nano-95B-IQ8R-Head-TP4-RAD`](https://huggingface.co/Pearcenator/NemoChonk-Nano-95B-IQ8R-Head-TP4-RAD). Discord tok/s stay **Community / Needs verify**. Not a vLLM recipe.
+Merged [`#48`](https://github.com/opengfx1030/radiance/pull/48) (23 Dec): Mistral 5 / NemoChonk (Nano-95B, Flash-422B), native MTP, Tekken, Pixtral vision, MXFP4 on gfx1030. **Fork-source**, not wiki-tested. Public pack [`Crispyginger/NemoChonk-Nano-95B-A7B-Preview-RAD`](https://huggingface.co/Crispyginger/NemoChonk-Nano-95B-A7B-Preview-RAD). `#radiance` (18–20 Dec) also named [`Pearcenator/NemoChonk-Nano-95B-IQ8R-Head-TP4-RAD`](https://huggingface.co/Pearcenator/NemoChonk-Nano-95B-IQ8R-Head-TP4-RAD). Discord tok/s stay **Community / Needs verify**. Not a vLLM recipe. [`#79`](https://github.com/opengfx1030/radiance/pull/79) (25 Dec) kept `arch/nemochonk` so those `.rad` files still load after the v2.13.0 `mistrallarge5` plugin landed.
 
 ## Muse Glimmer 1.5 {#muse-glimmer}
 
@@ -278,9 +287,58 @@ Merged [`#55`](https://github.com/opengfx1030/radiance/pull/55) (20 Dec): `libgf
 
 Public packs named in `#radiance` (20–23 Dec): [`freqmodn/Muse-Glimmer-1.5-30B-iq4r-v4-df2`](https://huggingface.co/freqmodn/Muse-Glimmer-1.5-30B-iq4r-v4-df2), [`Danielkgr/Muse-Glimmer-1.5-30B-Uncensored-IQ4R-Radiance`](https://huggingface.co/Danielkgr/Muse-Glimmer-1.5-30B-Uncensored-IQ4R-Radiance). Official Meta INT4 QAT is [`meta-models/Muse-Glimmer-1.5-30B-INT4`](https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B-INT4) — native ingest is a `rad-convert` recipe (`import codes=u4`), not a new kernel, but **Needs verify** on gfx1030. Discord IQ4R vs IQ8R quality talk is **Opinion**. Not a vLLM recipe.
 
-## Hy4.1-flash (open) {#hy41-flash}
+## Hy4.1-flash {#hy41-flash}
 
-Open [`#76`](https://github.com/opengfx1030/radiance/pull/76) (25 Dec): Hy4.1-flash RDNA2 kernels. **Not merged.** Official weights [`tencent/Hy4.1-flash`](https://huggingface.co/tencent/Hy4.1-flash) and INT4 [`tencent/Hy4.1-flash-INT4`](https://huggingface.co/tencent/Hy4.1-flash-INT4). `#radiance` (25 Dec) named preview packs [`Crispyginger/Hy4.1-flash-INT4-RAD`](https://huggingface.co/Crispyginger/Hy4.1-flash-INT4-RAD) and [`Crispyginger/Hy4.1-flash-IQ8R-RAD`](https://huggingface.co/Crispyginger/Hy4.1-flash-IQ8R-RAD). Do not treat open-PR tok/s as a recipe. Different model from vLLM [Hy4-flash](./vllm/hy4-flash.md).
+Not a wiki-tested recipe. Different model from vLLM [Hy4-flash](./vllm/hy4-flash.md).
+
+Merged [`#76`](https://github.com/opengfx1030/radiance/pull/76) (25 Dec, `1d58ba64`): `libgfx1030` Hy4.1-flash kernels plus DFly2.1 (`fuse012`, private `dfly` lm_head, depth 7). Official weights [`tencent/Hy4.1-flash`](https://huggingface.co/tencent/Hy4.1-flash) and INT4 [`tencent/Hy4.1-flash-INT4`](https://huggingface.co/tencent/Hy4.1-flash-INT4). `#radiance` (25 Dec) named packs [`Crispyginger/Hy4.1-flash-INT4-RAD`](https://huggingface.co/Crispyginger/Hy4.1-flash-INT4-RAD) and [`Crispyginger/Hy4.1-flash-IQ8R-RAD`](https://huggingface.co/Crispyginger/Hy4.1-flash-IQ8R-RAD). **Fork-source.**
+
+PR `#76` author-host **4× V620**, 180 W, `p2p: "off"`, ROCm 10.2, INT4 + native DFly2.1, Engram on NVMe, `placement: all_vram`, ~30.5–31.4 GiB/card:
+
+| Metric | After kernel opts (no DFly) | DFly2.1 (`depth=7`) |
+|---|---:|---:|
+| c=1 decode (code) | 45.2 tok/s | **74.0** greedy / **70.4** `T=0.6` |
+| c=1 decode (prose, `T=0.6`) | 45.2 tok/s | **62.1** tok/s |
+| c=1 decode (math) | 45.2 tok/s | **98.4** tok/s |
+| c=4 aggregate decode | 136.5 tok/s | **149.7** tok/s |
+| 4K cold prefill | 2,086 tok/s | **2,008** tok/s |
+
+Not wiki-tested. `#radiance` (25 Dec) community INT4 reports of ~2k prefill / ~100 tok/s decode on 4 cards stay **Needs verify**. Copy keys, not a host path.
+
+## Flash-Next `#73` {#qfn-73}
+
+Not a wiki-tested recipe. Merged [`#73`](https://github.com/opengfx1030/radiance/pull/73) (25 Dec, `6b7e23ab`): Qwen3.8-Flash-Next TP4 prefill/decode on **4× V620**. Author-host 200 W, P2P on, HIP 7.15. **Fork-source.** Keep `checkpoint-interval = max-num-batched-tokens / 2` so `prefill-span: 2` overlap stays on. At `max-model-len: 262144`, `16384 / 8192` is the QSA score-plane ceiling (2048 MiB); `18432 / 9216` refuses at startup.
+
+PR `#73` author-host cold ~64K prefill (`qwen38-flash-next`, vision on):
+
+| `batch / ckpt` | Mean tok/s | Peak tok/s |
+|---|---:|---:|
+| `4096 / 2048` | **7,509.5** | 7,573.6 |
+| `8192 / 4096` | **8,128.0** | 8,206.0 |
+| `16384 / 8192` | **8,347.1** | 8,417.8 |
+
+Decode (post-merge `d=10`, `4096/2048`): greedy mean **261.1** tok/s; sampled mean **269.7**. Copy keys, not a home path:
+
+```yaml
+defaults:
+  tp: 4
+  p2p: on
+  tp-wire: exact
+  placement: all_vram
+  ngram-placement: disk
+  kv-cache-dtype: i8
+  max-model-len: 262144
+  max-num-batched-tokens: 4096
+  checkpoint-interval: 2048
+  prefill-span: 2
+  num-speculative-tokens: 11
+  draft-depth: adaptive
+  draft-depth-stop: 0.80
+  draft-depth-load: on
+  draft-depth-load-from: 2
+```
+
+`#radiance` (25 Dec): one 4× V620 host at **180 W** with the PR config reported ~**6.6k** prefill and ~**163–287** decode at 64K/128K. Same window: putting the ngram table in RAM added ~**200–300** tok/s prefill, decode unchanged. **Community / Needs verify.** [`#79`](https://github.com/opengfx1030/radiance/pull/79) says these `#73` opts survived the v2.13.0 merge. Not a vLLM recipe — [Flash-Next serve](./vllm/flash-next-serve.md).
 
 ## Related
 
