@@ -536,6 +536,9 @@ host venv for PP3. Maintainer: **no vLLM gain** moving the day-to-day box to ROC
 10 (TunableOp redo). Community llama.cpp **did** see a ROCm 10 bump — not a vLLM
 recipe.
 
+`#vllm-rdna` (27 Dec): PP=3 on `12e29405` (`#267`) was reported **broken**.
+**Needs verify** — [PP3 HEAD](../troubleshooting/vllm-flash-next.md#flash-next-pp3-output-corruption).
+
 `#vllm-rdna` (26–27 Nov): after the **v0.34** rebase, `flashnext-pp3-mtp2` on
 `#217` (`93c59de2`) died on the last PP stage (`Qwen4ExpMTP needs the target
 input embedding`). **Merged** [`#225`](https://github.com/opengfx1030/vllm-rdna/pull/225)

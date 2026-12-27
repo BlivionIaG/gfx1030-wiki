@@ -56,8 +56,9 @@ per dollar) — mixed decode gains were small and **prefill collapsed**. Prefer 
 > that load a **W6800** BIOS on a **V620** drop active CUs from **72 → 54**. That 54 is the reported
 > result of the flash. A stock W6800 is **60** CUs
 > ([datasheet](https://www.amd.com/content/dam/amd/en/documents/products/graphics/workstation/radeon-pro-w6800-datasheet.pdf)),
-> not 54. Stay on **stock V620 BIOS**. Cooling shroud mods are fine; a BIOS swap is not a free
-> "Pro unlock."
+> not 54. `#general` (26 Dec) still pointed at that flash as the way to get Mini DP on a V620
+> (about a quarter of the CUs go away); flashing the other way does not restore a W6800. Stay on
+> **stock V620 BIOS**. Cooling shroud mods are fine; a BIOS swap is not a free "Pro unlock."
 >
 > Need OverDrive / unlocked clocks in a **passthrough VM** without flashing? Prefer the reversible
 > 4-byte PowerPlay soft unlock ([`Tamalero/amd-v620-soft-unlock`](https://github.com/Tamalero/amd-v620-soft-unlock))

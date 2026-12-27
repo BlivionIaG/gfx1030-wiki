@@ -410,11 +410,14 @@ they were written against (`recipes.md`, `overview.md`, `configuration.md`).
 | Radiance NemoChonk `#48` | **Fork-source / Needs verify** | Merged 23 Dec. Pack `Crispyginger/NemoChonk-Nano-95B-A7B-Preview-RAD`. Discord tok/s not a recipe |
 | Radiance Muse Glimmer `#55` / `#60` | **Fork-source / Needs verify** | `#55` merged 20 Dec TP4 prefill; `#60` merged 21 Dec channel-header leak. Packs `freqmodn/Muse-Glimmer-1.5-30B-iq4r-v4-df2`, `Danielkgr/Muse-Glimmer-1.5-30B-Uncensored-IQ4R-Radiance`. IQ4R vs IQ8R quality is Opinion |
 | Radiance vision cache `#41`/`#42`/`#47`/`#50`/`#62` | **Fork-source** | Merged 18–23 Dec. `--vision-cache-mib`; `#62` coalesces duplicate cold encodes |
-| Radiance DeepSeek `#53` / `#61` | **Needs verify** | Open 19–21 Dec. `#53` bf16 compressor GEMM; `#61` IQR prefill. Not merged. Discord 32K/128K/200K tok/s not a recipe |
+| Radiance DeepSeek `#53` / `#61` | **Fork-source / Needs verify** | Both **merged** 25 Dec. `#53` BF16 compressor GEMM; `#61` exact IQR MoE prefill. Discord 32K/128K/200K tok/s not a recipe. Follow-ups `#64`/`#65`/`#66`/`#78`/`#83` same window |
 | Radiance QFN `#73` | **Fork-source / Needs verify** | Merged 25 Dec (`6b7e23ab`). Author-host 4× V620 200 W P2P-on: 64K prefill **7509.5** tok/s at `4096/2048`, **8347.1** at `16384/8192`; decode greedy **261.1**. `#radiance` 25 Dec one 180 W host ~6.6k PP / ~163–287 TG. Not wiki-tested |
 | Radiance Hy4.1-flash `#76` | **Fork-source / Needs verify** | Merged 25 Dec (`1d58ba64`). DFly2.1. Packs `Crispyginger/Hy4.1-flash-INT4-RAD` / `-IQ8R-RAD`. Official `tencent/Hy4.1-flash`. Author-host 4× V620 180 W P2P-off INT4: 4K PP ~2008, c=1 code **74** greedy. Discord ~2k/~100 on 4 cards is Community |
 | Radiance v2.13.0 `#79` | **Fork-source** | Merged 25 Dec (`75d3f7ee`). ABI **53**. Keeps `arch/nemochonk`. `#73` opts intended intact |
 | Radiance DeepSeek `#81` / `RADIANCE_AQL_CHAIN=0` | **Fork-source / Needs verify** | `#81` merged 25 Dec (`19566f61`): 1214 loads again after `#79`. 8K+ prefill hang **not** fixed; set `RADIANCE_AQL_CHAIN=0`. `#radiance` 25 Dec same hang |
+| Radiance HEAD 25–27 Dec (`#70`/`#71`/`#72`/`#74`/`#87`/`#93`) | **Fork-source / Needs verify** | Tip `33b7c029` 27 Dec 06:02 UTC. `#70` QSA GQA-8 +31% prefill (PR). Inkling `#71`/`#72`. TP3 `#74`/`#75`/`#88`/`#89`/`#92`. Hy4.1 `#87`. `#93` 180 W / 8K+ decode. Open [`#95`](https://github.com/opengfx1030/radiance/issues/95): Qwen4 `qwen4exp` repeated ~4K prompt fails after `659a9eb5b`. `#radiance` 27 Dec V620 crashes. Not a serve pin |
+| Radiance weightless `#49` / CAST `#59` | **Needs verify** | Still **open** 27 Dec. `#radiance` / `#general` 26–27 Dec. Not a recipe |
+| vLLM Flash-Next PP3 after `#267` | **Community / Needs verify** | `#vllm-rdna` 27 Dec — PP=3 reported broken on `12e29405` (`#267`). No in-tree `VLLM_RDNA_QSA_DENSE_CAUSAL` match. Not a recipe |
 
 ### `host-venv.md`
 
