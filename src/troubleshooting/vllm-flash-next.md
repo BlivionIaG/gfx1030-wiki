@@ -104,6 +104,12 @@ arbitrary mid-September org pin as a drop-in for PP3.
 **gibberish**. Prefer GHCR `nightly-rocm7.14.0` after [`#172`](https://github.com/opengfx1030/vllm-rdna/pull/172).
 **Needs verify.**
 
+`#vllm-rdna` (27 Dec): one host reported **PP=3 broken** on `12e29405`
+([`#267`](https://github.com/opengfx1030/vllm-rdna/pull/267), Flash-Next prefill
+kernels). That is a **single-message** report — **Needs verify**. Do not treat an
+undocumented `VLLM_RDNA_QSA_DENSE_CAUSAL=0` workaround as in-tree (no match on
+`rdna_extras`). 4× TP=4 recipes are the day-to-day path.
+
 ## Flash-Next PP3 MTP does not boot after the 0.34 rebase {#flash-next-pp3-mtp-034}
 
 `#vllm-rdna` (26–27 Nov): `RECIPE=flashnext-pp3-mtp2` on `rdna_extras` **v0.34**
