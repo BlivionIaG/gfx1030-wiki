@@ -2,7 +2,7 @@
 
 This page answers what is on `rdna_extras` versus the October Hub bake, and which drafts are still not recipes. Progress note **11 Dec 2026**.
 
-Kernel text below is [`opengfx1030/vllm-rdna`](https://github.com/opengfx1030/vllm-rdna) `rdna_extras` [`32d4cd85`](https://github.com/opengfx1030/vllm-rdna/commit/32d4cd8589dc655794d33ea8959e54f16069f123) (4 Dec 2026). That pin was not moved. Public merges after it are [listed separately](#after-the-4-dec-pin) and were not re-audited line by line. On 10 Dec the branch tip was [`151e579b`](https://github.com/opengfx1030/vllm-rdna/commit/151e579b25d04ac15afa8f1063869836005d8baf) (CI only). Kernel paths at the pin: [Fork](fork.md). Serve files: [Serve scripts](serve-scripts.md).
+Kernel text below is [`opengfx1030/vllm-rdna`](https://github.com/opengfx1030/vllm-rdna) `rdna_extras` [`32d4cd85`](https://github.com/opengfx1030/vllm-rdna/commit/32d4cd8589dc655794d33ea8959e54f16069f123) (4 Dec 2026). That kernel pin was not moved. Live tip is [`4569f249`](https://github.com/opengfx1030/vllm-rdna/commit/4569f249bdfbecd2959912cdd384e5a457fbafca) (15 Dec, restore 7.14.0 base). Public merges after the kernel pin are [listed separately](#after-the-4-dec-pin) and were not re-audited line by line. Kernel paths at the pin: [Fork](fork.md). Serve files: [Serve scripts](serve-scripts.md).
 
 Tok/s that this wiki did not tie to a named receipt file are omitted. The old day-by-day Discord chronicle lived here and on [fork.md](fork.md); it is not repeated.
 
@@ -11,8 +11,8 @@ Tok/s that this wiki did not tie to a named receipt file are omitted. The old da
 | Layer | What you get |
 |---|---|
 | **Hub `v0.31.0-extras`** (11 Oct 2026 announcement) | Last published Hub extras bake named in-channel. ROCm 7.14, torch 2.12, Triton 3.7.1. It is not this tip. |
-| **`rdna_extras`** | Upstream **v0.34.0** plus the RDNA port. Kernel pin `32d4cd85` (4 Dec). Branch tip on 10 Dec was `151e579b` (CI). Clone and [host venv](host-venv.md), or GHCR `nightly`. |
-| **Org GHCR** | `ghcr.io/opengfx1030/vllm-rdna:nightly` and `:nightly-0.34.0-rocm7.14.0`, built from `docker/Dockerfile.rdna` in this repo ([README](https://github.com/opengfx1030/vllm-rdna/blob/32d4cd8589dc655794d33ea8959e54f16069f123/README.md)). `:v0.34.0` is the 19 Nov tag, before Inkling. |
+| **`rdna_extras`** | Upstream **v0.34.0** plus the RDNA port. Kernel pin `32d4cd85` (4 Dec). Live tip [`4569f249`](https://github.com/opengfx1030/vllm-rdna/commit/4569f249bdfbecd2959912cdd384e5a457fbafca) (15 Dec). Clone and [host venv](host-venv.md), or GHCR `nightly`. |
+| **Org GHCR** | `ghcr.io/opengfx1030/vllm-rdna:nightly` and `:nightly-0.34.0-rocm7.14.0`, built from `docker/Dockerfile.rdna` in this repo ([README @ `4569f249`](https://github.com/opengfx1030/vllm-rdna/blob/4569f249bdfbecd2959912cdd384e5a457fbafca/README.md)). Workflow `ROCM_VERSION` is still `10.2.0`. `:v0.34.0` is the 19 Nov tag, before Inkling. |
 | **Open PRs** | Not recipes. |
 
 Serve pin stays **ROCm 7.14.0**, **torch 2.12.0+rocm7.14.0**, **Triton 3.7.1**. Library `VLLM_RDNA_AR` stays **0** ([`envs.py`](https://github.com/opengfx1030/vllm-rdna/blob/32d4cd8589dc655794d33ea8959e54f16069f123/vllm/envs.py)). EXL3 packs on the 27B recipe are **mul1**. W4A16 decode stays **`v_dot2_f32_f16`**.
@@ -49,7 +49,7 @@ These merges are on `rdna_extras` and are not in `32d4cd85`. Recipes: [Qwen4](qw
 | Goal | Use |
 |---|---|
 | Least friction, kernels from October | Hub **`v0.31.0-extras`**. It does not contain FITQ, Hy4, Inkling, or `#256`. |
-| This tip | GHCR **`nightly`** / `:nightly-0.34.0-rocm7.14.0` built after `32d4cd85`, or a clone of that commit. |
+| This tip | GHCR **`nightly`** built from [`4569f249`](https://github.com/opengfx1030/vllm-rdna/commit/4569f249bdfbecd2959912cdd384e5a457fbafca), or a clone of that commit. Workflow tags may still say `rocm10.2.0`. |
 | 4× Flash-Next | `RECIPE=flashnext-mtp2`. `ATTN=fa`, MTP=2, `CG_MODE=FULL_AND_PIECEWISE`. The file sets `VLLM_RDNA_AR=1` and `VLLM_RDNA2_W4A8_SDOT4=1`. Library default for AR remains 0. |
 | FITQ Flash-Next | `flashnext-fitq-mtp0` or `flashnext-fitq-dflash2`. `--load-format fitq`. Text only on the MTP=0 file. |
 | 3× Flash-Next | `flashnext-pp3` or `flashnext-pp3-mtp2` (needs the drafter checkpoint). |

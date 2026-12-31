@@ -2,9 +2,11 @@
 
 This page answers the shortest path from a bare V620 to one successful `vllm` request.
 
-Path A is Hub **`v0.31.0-extras`** (11 Oct 2026 bake). Path B is `rdna_extras` tip [`32d4cd85`](https://github.com/opengfx1030/vllm-rdna/commit/32d4cd8589dc655794d33ea8959e54f16069f123) (README: vLLM **0.34.0**). The 25 Nov “HEAD is 0.34” note is the version line, not the commit. See [Verification status](../reference/verification.md#onboardingmd).
+This is the secondary vLLM path. Main engine: [Radiance](../radiance.md).
 
-Not sure vLLM is the right stack? Read [llama.cpp or vLLM](../choose-a-stack.md) first.
+Path A is Hub **`v0.31.0-extras`** (11 Oct 2026 bake). Path B is `rdna_extras` tip [`4569f249`](https://github.com/opengfx1030/vllm-rdna/commit/4569f249bdfbecd2959912cdd384e5a457fbafca) (README: vLLM **0.34.0**). Kernel audit pin [`32d4cd85`](https://github.com/opengfx1030/vllm-rdna/commit/32d4cd8589dc655794d33ea8959e54f16069f123) is older. See [Verification status](../reference/verification.md#onboardingmd).
+
+Not sure vLLM is the right stack? Read [Choose a stack](../choose-a-stack.md) first.
 
 ## What you need
 
@@ -154,7 +156,7 @@ Full matrix: [Recipes](./recipes.md). Workload fit: [What fits on V620](../choos
 | Flash-Next PP3 / graphs / prefix cache | [Flash-Next troubleshooting](../troubleshooting/vllm-flash-next.md) |
 | Multi-GPU RCCL weirdness on ROCm 7.2.1–7.13 | [ROCm pin](../setup/installing-rocm.md#multi-gpu-pin-rocm-720-or-7140) |
 
-Ask in Discord `#vllm-rdna` — [invite](https://discord.gg/mESex2aBp).
+Ask in Discord `#vllm-rdna` — [invite](https://discord.gg/n4VYYE9vAZ).
 
 ## Next steps
 

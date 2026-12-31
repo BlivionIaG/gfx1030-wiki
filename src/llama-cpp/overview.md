@@ -32,11 +32,12 @@ This page answers whether to build stock llama.cpp or the RDNA2 fork for GGUF on
   series. README: **gfx1030 is best-effort**. Do not treat it as the V620 default —
   [RDNA2 overview](rdna2-overview.md#other-rdna-patch-series).
 
-## llama.cpp vs vLLM
+## llama.cpp vs the other engines
 
 The comparison table and the "what fits on a V620" notes live on
-[llama.cpp or vLLM](../choose-a-stack.md). Short version: GGUF and single-stream start here;
-concurrency and 4× Flash-Next go to vLLM. Large DeepSeek-class MoE on 4× HIP
-(not llama.cpp) is experimental [Cilla](../choose-a-stack.md) / [resources](../meta/resources.md).
+[Choose a stack](../choose-a-stack.md). Short version: GGUF and single-stream start here.
+Default gfx1030 serve is [Radiance](../radiance.md). Custom engine: [hix2](../hix2.md).
+vLLM recipes stay on the [secondary vLLM path](../vllm/overview.md). Large DeepSeek-class MoE
+on 4× HIP (not llama.cpp) also has [Cilla](../choose-a-stack.md) / [resources](../meta/resources.md).
 
 Multi-GPU tensor parallel benefits greatly from [PCIe P2P](../tuning/p2p.md).

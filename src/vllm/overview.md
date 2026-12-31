@@ -1,13 +1,13 @@
 # vLLM on RDNA — Overview
 
-This page answers where to start serving on gfx1030, and how a recipe becomes a kernel.
+This page answers where to start the **secondary** vLLM path on gfx1030, and how a recipe becomes a kernel. Main engine: [Radiance](../radiance.md). Custom engine: [hix2](../hix2.md).
 
-Not sure whether to use vLLM or llama.cpp? Start with [llama.cpp or vLLM](../choose-a-stack.md).
+Not sure which engine? Start with [Choose a stack](../choose-a-stack.md).
 
 Two ways to run the fork [`opengfx1030/vllm-rdna`](https://github.com/opengfx1030/vllm-rdna) `rdna_extras`:
 
 - Hub [`blivioniag/vllm-rdna:v0.31.0-extras`](https://hub.docker.com/r/blivioniag/vllm-rdna) — the 11 Oct 2026 extras bake (ROCm 7.14, torch 2.12, Triton 3.7.1). It is not the current tip.
-- Tip [`32d4cd85`](https://github.com/opengfx1030/vllm-rdna/commit/32d4cd8589dc655794d33ea8959e54f16069f123) (vLLM 0.34.0 + RDNA port) via GHCR `nightly` or a [host venv](./host-venv.md).
+- Tip [`4569f249`](https://github.com/opengfx1030/vllm-rdna/commit/4569f249bdfbecd2959912cdd384e5a457fbafca) (vLLM 0.34.0 + RDNA port; restores the 7.14.0 base) via GHCR `nightly` or a [host venv](./host-venv.md). Kernel audit pin [`32d4cd85`](https://github.com/opengfx1030/vllm-rdna/commit/32d4cd8589dc655794d33ea8959e54f16069f123) stays on [Fork](./fork.md).
 
 ```mermaid
 flowchart LR
@@ -52,7 +52,7 @@ Detail and file links: [Fork](./fork.md#kernel-dispatch-on-gfx1030). Pin stays R
 
 | Variant | When to use |
 |---|---|
-| `v0.31.0-extras` / `v0.31.0-extras-rocm7.14.0` | Official extras on **vLLM 0.31.0** — [`rdna_extras`](./fork.md#the-rdna_extras-fork). `#announcements` (11 Oct 2026): **recommended** day-to-day Docker path (ROCm 7.14). Flash-Next MTP-2 (BF16 + INT4-disk) served from this tag. Same digest under both names. Start at [Onboard](./onboarding.md). |
+| `v0.31.0-extras` / `v0.31.0-extras-rocm7.14.0` | Official extras on **vLLM 0.31.0** — [`rdna_extras`](./fork.md#the-rdna_extras-fork). `#announcements` (11 Oct 2026): published Hub extras bake (ROCm 7.14). Flash-Next MTP-2 (BF16 + INT4-disk) served from this tag. Same digest under both names. Start at [Onboard](./onboarding.md). Not the wiki default engine. |
 | `v0.28.0-extras` / `v0.27.1-extras*` | Historical extras bakes. Source for 0.28 is [`rdna_extra/v0.28.0`](https://github.com/opengfx1030/vllm-rdna/tree/rdna_extra/v0.28.0). Keep for A/B only. |
 | `v0.27.1` / `v0.27.1-rocm7.14.0` | Stock upstream vLLM — baseline or comparison. `#vllm-rdna` Sep 24: plain **`v0.27.1-rocm7.14.0`** is **stale / removable**; prefer `-extras` or [host venv](./host-venv.md). |
 
@@ -61,13 +61,13 @@ Image tags are **refreshed in place** when fixes land — always `docker pull` b
 `#vllm-rdna` (Aug 31 2026): `blivioniag/vllm-rdna:v0.27.1-extras` was refreshed again — re-pull even if
 you already had that tag.
 
-> **Official source:** [`opengfx1030/vllm-rdna`](https://github.com/opengfx1030/vllm-rdna) `rdna_extras` at [`32d4cd85`](https://github.com/opengfx1030/vllm-rdna/commit/32d4cd8589dc655794d33ea8959e54f16069f123) (README: upstream **v0.34.0**). Hub **`v0.31.0-extras`** is the October bake. First serve: [Onboard](./onboarding.md). Leapdragon’s Flash-Next container is not the kernel tree. Details: [Fork landscape](./fork.md#fork-landscape).
+> **vLLM source:** [`opengfx1030/vllm-rdna`](https://github.com/opengfx1030/vllm-rdna) `rdna_extras` tip [`4569f249`](https://github.com/opengfx1030/vllm-rdna/commit/4569f249bdfbecd2959912cdd384e5a457fbafca) (README: upstream **v0.34.0**). Kernel audit pin remains [`32d4cd85`](https://github.com/opengfx1030/vllm-rdna/commit/32d4cd8589dc655794d33ea8959e54f16069f123). Hub **`v0.31.0-extras`** is the October bake. First serve: [Onboard](./onboarding.md). Leapdragon’s Flash-Next container is not the kernel tree. Details: [Fork landscape](./fork.md#fork-landscape).
 >
 > **Upstream vLLM:** Official GPU docs still omit Navi 21 / gfx1030. Use this fork until they do.
 
 ## Related
 
-- [Choose a stack](../choose-a-stack.md) — llama.cpp vs vLLM, and what fits on a V620.
+- [Choose a stack](../choose-a-stack.md) — Radiance, hix2, vLLM, llama.cpp.
 - [Flash-Next](./flash-next.md) — card counts, AutoRound, and serve lines.
 - [Multi-GPU PCIe P2P](../tuning/p2p.md) — important for tensor parallel.
 - [Environment variables](../reference/env-vars.md) — cheat-sheet.

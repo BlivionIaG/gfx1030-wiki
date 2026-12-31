@@ -9,8 +9,9 @@ src/
   intro.md                 # Landing page (WIP banner)
   SUMMARY.md               # Sidebar navigation — edit this when adding pages
 
-  choose-a-stack.md        # llama.cpp vs vLLM, what fits on a V620
-  radiance.md              # Experimental gfx1030 Radiance fork (not vLLM)
+  choose-a-stack.md        # Radiance / hix2 / vLLM / llama.cpp, what fits on a V620
+  radiance.md              # Main gfx1030 Radiance engine
+  hix2.md                  # Custom Zig engine on /dev/kfd
 
   setup/                   # Hardware and ROCm install (getting-started first)
     getting-started.md
@@ -107,10 +108,10 @@ src/
 | First V620 vLLM serve (Docker or fork) | `vllm/onboarding.md` |
 | Which image / model / card-count recipe | `vllm/recipes.md` (Flash-Next serve lines: `vllm/flash-next-serve.md`; MonoKernel: `#flash-next-monokernel`; GGUF: `#flash-next-gguf`; FITQ: `vllm/serve-scripts.md`; Inkling-2-Mini: `vllm/inkling.md`; Hy4-flash: `vllm/hy4-flash.md`; Qwen4-35B-A3B: `vllm/qwen4.md`) |
 | Fork `tools/rdna/serve_rdna.sh` recipes | `vllm/serve-scripts.md` |
-| llama.cpp vs vLLM | `choose-a-stack.md` |
-| Cilla / Maya HIP (not vLLM) | `choose-a-stack.md` + `meta/resources.md` |
-| hix2 (Zig, not ROCm/vLLM) | `choose-a-stack.md` + `meta/resources.md` |
-| Radiance gfx1030 HIP fork (not vLLM) | `radiance.md` |
+| Which engine (Radiance, hix2, vLLM, llama.cpp) | `choose-a-stack.md` |
+| Cilla / Maya HIP | `choose-a-stack.md` + `meta/resources.md` |
+| hix2 (Zig, `/dev/kfd`) | `hix2.md` |
+| Radiance gfx1030 HIP engine | `radiance.md` |
 | Kernel source, fork branches | `vllm/fork.md` |
 | Hub vs HEAD vs backlog progress | `vllm/fork-progress.md` |
 | Docker image build (vllm-rdna-docker) | `vllm/images.md` |

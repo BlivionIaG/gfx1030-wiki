@@ -1,8 +1,10 @@
 # Radiance (gfx1030 fork)
 
-Experimental HIP server. Not a default next to [vLLM](./vllm/overview.md) or [llama.cpp](./llama-cpp/overview.md). Community tok/s are **Needs verify** in [Verification status](./reference/verification.md#radiancemd).
+Main gfx1030 inference engine since **2026-12-24** ([silicon lock @ `b6b265df`](https://github.com/BlivionIaG/rdna-hip-wiki/blob/b6b265dfaec8e34a314e80da94efba4963d712a6/silicon/hip-craft/radiance-libgfx1030.md)). Custom engine: [hix2](./hix2.md). Secondary vLLM path: [vLLM](./vllm/overview.md). Community tok/s are **Needs verify** in [Verification status](./reference/verification.md#radiancemd).
 
-[`opengfx1030/radiance`](https://github.com/opengfx1030/radiance) is the gfx1030 fork (`libgfx1030` for gfx1030–gfx1036 takes priority over upstream `libr2d`). Default branch **`gfx1030`**. `#radiance` (24 Dec): the former Codeberg upstream [`StillDeadcode/radiance`](https://codeberg.org/StillDeadcode/radiance) returned **404**. Clone this GitHub fork, not Codeberg. Merged [`#2`](https://github.com/opengfx1030/radiance/pull/2) (10 Dec 2026) is the **2.9.0** rebase plus TP8. Merged [`#38`](https://github.com/opengfx1030/radiance/pull/38) (17 Dec) is upstream **v2.10.1**. Merged [`#79`](https://github.com/opengfx1030/radiance/pull/79) (25 Dec) is upstream **v2.13.0** (`RAD_ABI_VERSION` **53**). `#radiance` / `#general` (9–11 Dec); `#radiance` (17–25 Dec).
+**2026-12-31.** Branch `gfx1030` tip is [`f8255c35`](https://github.com/opengfx1030/radiance/commit/f8255c35f421ccabff3495c5b07a484db2c124e3) (merge of [`#136`](https://github.com/opengfx1030/radiance/pull/136)). Earlier lock tips: [`6b7e23ab`](https://github.com/opengfx1030/radiance/commit/6b7e23aba1f1060acafeb0b2e405a270679629d5) (merge of [`#73`](https://github.com/opengfx1030/radiance/pull/73)), [`eff4f5a8`](https://github.com/opengfx1030/radiance/commit/eff4f5a8254144088b8dc09e7aa5e664c522762d) (merge of [`#117`](https://github.com/opengfx1030/radiance/pull/117)), and [`8a2249d1`](https://github.com/opengfx1030/radiance/commit/8a2249d1a401a6bc64e847128a8f99cbce9b789b) (merge of [`#132`](https://github.com/opengfx1030/radiance/pull/132)). HIP/ISA notes live on rdna-hip-wiki, not here: [PR #95 @ `a700c1c2`](https://github.com/BlivionIaG/rdna-hip-wiki/blob/a700c1c2e19bdd3a5eda4463bb0856a0ffd0c93c/silicon/hip-craft/radiance-libgfx1030.md) (`#73`), [PR #96 @ `f3687194`](https://github.com/BlivionIaG/rdna-hip-wiki/blob/f368719409a3c2cd986a0806a0bf5daf102c14be/silicon/hip-craft/radiance-libgfx1030.md) (`eff4f5a8`), [PR #97 @ `59bfcabb`](https://github.com/BlivionIaG/rdna-hip-wiki/blob/59bfcabb3555ae88fb8a8109fab5f59b27db0899/silicon/hip-craft/radiance-libgfx1030.md) (`8a2249d1`), [PR #98 @ `b6b265df`](https://github.com/BlivionIaG/rdna-hip-wiki/blob/b6b265dfaec8e34a314e80da94efba4963d712a6/silicon/hip-craft/radiance-libgfx1030.md) (`f8255c35`).
+
+[`opengfx1030/radiance`](https://github.com/opengfx1030/radiance) is the gfx1030 fork of [StillDeadcode/radiance](https://codeberg.org/StillDeadcode/radiance) (`libgfx1030` for gfx1030–gfx1036 takes priority over upstream `libr2d`). Default branch **`gfx1030`**. C++20 / HIP ([README @ `f8255c35`](https://github.com/opengfx1030/radiance/blob/f8255c35f421ccabff3495c5b07a484db2c124e3/README.md)). `#radiance` (24 Dec): Codeberg returned **404**. Clone this GitHub fork. Merged [`#2`](https://github.com/opengfx1030/radiance/pull/2) (10 Dec 2026) is the **2.9.0** rebase plus TP8. Merged [`#38`](https://github.com/opengfx1030/radiance/pull/38) (17 Dec) is upstream **v2.10.1**. Merged [`#79`](https://github.com/opengfx1030/radiance/pull/79) (25 Dec) is upstream **v2.13.0** (`RAD_ABI_VERSION` **53**). `#radiance` / `#general` (9–11 Dec); `#radiance` (17–25 Dec).
 
 ## Docker {#docker}
 
@@ -53,7 +55,7 @@ Keys are in [`docs/GUIDE.md`](https://github.com/opengfx1030/radiance/blob/gfx10
 | Exact TP4 `#43` / `#44` | Merged 18 Dec. `tp-wire: exact` AR + decode cliffs. [Exact pass](#exact-pass). |
 | Inkling-2-Mini | Merged [`#3`](https://github.com/opengfx1030/radiance/pull/3) (11 Dec): fused q/k/v/r/gate GEMM is optional so gfx1030 can load Inkling 2. Prefill Q/K f16 [`#71`](https://github.com/opengfx1030/radiance/pull/71) (26 Dec); packed-verify f16 scores [`#72`](https://github.com/opengfx1030/radiance/pull/72) (27 Dec). Not a vLLM recipe. |
 | TP3 | `#radiance` (26 Dec) asked; 27 Dec merges [`#74`](https://github.com/opengfx1030/radiance/pull/74) / [`#75`](https://github.com/opengfx1030/radiance/pull/75) / [`#88`](https://github.com/opengfx1030/radiance/pull/88) / [`#89`](https://github.com/opengfx1030/radiance/pull/89) / [`#92`](https://github.com/opengfx1030/radiance/pull/92) put three-rank collectives on `gfx1030`. **Fork-source.** Community 3-card serving **Needs verify.** [HEAD 25–27 Dec](#head-25-27-dec). |
-| `#93` / [`#95`](https://github.com/opengfx1030/radiance/issues/95) | Merged [`#93`](https://github.com/opengfx1030/radiance/pull/93) (27 Dec) 8K+ prefill / 180 W decode. Open issue **#95**: Qwen4 `qwen4exp` repeated ~4K prompt fails since `659a9eb5b` (HcWCache decode recorded into a draft pass). `#radiance` (27 Dec) reported V620 crashes. Tip `33b7c029` (27 Dec 06:02 UTC) still includes `#93`. Not a stable serve pin until a fix. [HEAD](#head-25-27-dec). |
+| `#93` / [`#95`](https://github.com/opengfx1030/radiance/issues/95) | Merged [`#93`](https://github.com/opengfx1030/radiance/pull/93) (27 Dec) 8K+ prefill / 180 W decode. Issue **#95** (Qwen4 `qwen4exp` repeated ~4K prompt) is **closed** 27 Dec 2026. Tip is now [`f8255c35`](https://github.com/opengfx1030/radiance/commit/f8255c35f421ccabff3495c5b07a484db2c124e3). [HEAD](#head-25-27-dec). |
 | Same-engine concurrency | `#radiance` (11 Dec): still being worked on. Prefill/decode **disaggregation** is the documented split — [DISAGG](#disagg). Load-aware draft depth is an engine knob — [`draft-depth-load`](#draft-depth-load). **Community / Needs verify.** |
 | Launch / spill tuning | Merged [`#12`](https://github.com/opengfx1030/radiance/pull/12) (12 Dec, `1258aa28`): libgfx1030 review fixes and gfx1030 launch/spill tuning. **Fork-source.** Community 13 Dec 1× benches used this tree — [1× V620](#community-1x). |
 | NemoChonk / Mistral 5 | Merged [`#48`](https://github.com/opengfx1030/radiance/pull/48) (23 Dec): Nano-95B / Flash-422B, native MTP, MXFP4 on gfx1030. **Fork-source.** [NemoChonk](#nemochonk). |
@@ -159,7 +161,7 @@ Merged [`#44`](https://github.com/opengfx1030/radiance/pull/44) (18 Dec, Pass 2,
 
 ## DeepSeek-V4.1-Flash-1214 {#deepseek}
 
-Not a wiki-tested recipe. Official weights [`deepseek-ai/DeepSeek-V4.1-Flash-1214`](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214) (14 Dec, MIT). Architecture is the same class as 1017; gfx1030 still has no FP4/FP8 instructions — packs below decode those in software.
+Not a wiki-tested recipe. Official weights [`deepseek-ai/DeepSeek-V4.1-Flash-1214`](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214) (Dec 2026, MIT). Architecture is the same class as 1017; gfx1030 still has no FP4/FP8 instructions — packs below decode those in software.
 
 Merged [`#26`](https://github.com/opengfx1030/radiance/pull/26) (15 Dec, `b19df7eb`): `libgfx1030` DeepSeek-V4.1-Flash kernels (sparse MLA/indexer, GGML quant GEMM, mHC collectives), DSpark MXFP4 in `arch/deepseek41`, and draft-expert VRAM priority. **Fork-source.** The PR body also smoked a 1017-uncensored `.rad` pack on 4× V620 — **Needs verify**.
 
@@ -347,7 +349,7 @@ defaults:
 
 ## HEAD after 25 Dec {#head-25-27-dec}
 
-Tip as of **27 Dec 06:02 UTC**: [`33b7c029`](https://github.com/opengfx1030/radiance/commit/33b7c0295ed2c83a4fbb88aeca1c715e6abee879) (merge [`#89`](https://github.com/opengfx1030/radiance/pull/89)). `#radiance` (25–27 Dec). **Fork-source**, not wiki-tested. Not a vLLM recipe.
+Tip as of **31 Dec 2026**: [`f8255c35`](https://github.com/opengfx1030/radiance/commit/f8255c35f421ccabff3495c5b07a484db2c124e3) (merge [`#136`](https://github.com/opengfx1030/radiance/pull/136)). Earlier tips [`8a2249d1`](https://github.com/opengfx1030/radiance/commit/8a2249d1a401a6bc64e847128a8f99cbce9b789b), [`eff4f5a8`](https://github.com/opengfx1030/radiance/commit/eff4f5a8254144088b8dc09e7aa5e664c522762d), and [`33b7c029`](https://github.com/opengfx1030/radiance/commit/33b7c0295ed2c83a4fbb88aeca1c715e6abee879) are historical. Silicon locks: [PR #95](https://github.com/BlivionIaG/rdna-hip-wiki/pull/95), [PR #96](https://github.com/BlivionIaG/rdna-hip-wiki/pull/96), [PR #97](https://github.com/BlivionIaG/rdna-hip-wiki/pull/97), [PR #98](https://github.com/BlivionIaG/rdna-hip-wiki/pull/98). **Fork-source**, not wiki-tested. The table below is the 25–27 Dec window, not a full `#118`–`#136` chronicle.
 
 | Merge | What landed |
 |---|---|
@@ -358,13 +360,14 @@ Tip as of **27 Dec 06:02 UTC**: [`33b7c029`](https://github.com/opengfx1030/radi
 | [`#87`](https://github.com/opengfx1030/radiance/pull/87) (27 Dec) | Hy4.1-flash MLA / indexer / junction / decode chaining after `#76`. |
 | [`#93`](https://github.com/opengfx1030/radiance/pull/93) (27 Dec 02:04 UTC) | 8K+ prefill and 180 W single-stream decode. Author-host 4× V620 tables stay in the PR. **Do not pin this as a serve default.** |
 
-Open [`#95`](https://github.com/opengfx1030/radiance/issues/95) (27 Dec): since `659a9eb5b` (inside `#93`), Qwen4-35B-A3B (`qwen4exp`, TP 1, MTP 2, int8 KV) fails a **repeat** of a ~4K-token prompt (`issued differently from its recording` — 21 vs 20 dispatches). First request records; replay crashes. `#radiance` (27 Dec) reported V620 crashes on that tip. The public `gfx1030` tip at 06:02 UTC still includes `#93`; there was no revert commit on that SHA. If you hit the replay error, do not treat `#93` as stable. **Needs verify.**
+[`#95`](https://github.com/opengfx1030/radiance/issues/95) (opened 27 Dec, **closed** 27 Dec 16:37 UTC): Qwen4-35B-A3B (`qwen4exp`) repeated ~4K prompt failed after `659a9eb5b` (inside `#93`). The issue body named a HcWCache dispatch-count mismatch. Tip `f8255c35` is later than that close. Wiki has not re-run the repro.
 
 Open [`#49`](https://github.com/opengfx1030/radiance/pull/49) (weightless GLP) and [`#59`](https://github.com/opengfx1030/radiance/pull/59) (CAST steering) are **not merged**. `#radiance` / `#general` (26–27 Dec) discussed them. Not recipes.
 
 ## Related
 
 - [Choose a stack](./choose-a-stack.md)
+- [hix2](./hix2.md)
 - [Useful resources](./meta/resources.md)
 - [Qwen4 on vLLM](./vllm/qwen4.md) — different engine
 - [DeepSeek-V4 Flash on vLLM](./vllm/flash-next-serve.md#deepseek-v4-flash) — community / Needs verify

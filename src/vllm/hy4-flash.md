@@ -31,7 +31,7 @@ decode (recipe `DFLY=1`, `DFLY_TOKENS=5`, engine method `dfly`), INT8 UVA **Engr
 Rust HTTP frontend (`RUST_FRONTEND=1`). `#vllm-rdna` (3 Dec): the in-tree recipe
 **runs** on a 4× V620 host. This is **not** a 4-card Flash-Next replacement.
 
-Day-to-day Flash-Next stays `RECIPE=flashnext-mtp2`. Hy4 is in the tree at tip [`32d4cd85`](https://github.com/opengfx1030/vllm-rdna/commit/32d4cd8589dc655794d33ea8959e54f16069f123) (after `#258`). Use a GHCR `nightly` built from that commit, or a clone of it. `01ff11c860` is an older tip.
+Day-to-day Flash-Next stays `RECIPE=flashnext-mtp2`. Hy4 is in the tree at kernel pin [`32d4cd85`](https://github.com/opengfx1030/vllm-rdna/commit/32d4cd8589dc655794d33ea8959e54f16069f123) (after `#258`). Live tip is [`4569f249`](https://github.com/opengfx1030/vllm-rdna/commit/4569f249bdfbecd2959912cdd384e5a457fbafca). Use a GHCR `nightly` built from the live tip, or a clone of it. `01ff11c860` is an older tip.
 
 ## Recipe
 
