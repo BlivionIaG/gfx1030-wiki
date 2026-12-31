@@ -161,7 +161,7 @@ Merged [`#44`](https://github.com/opengfx1030/radiance/pull/44) (18 Dec, Pass 2,
 
 ## DeepSeek-V4.1-Flash-1214 {#deepseek}
 
-Not a wiki-tested recipe. Official weights [`deepseek-ai/DeepSeek-V4.1-Flash-1214`](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214) (14 Dec, MIT). Architecture is the same class as 1017; gfx1030 still has no FP4/FP8 instructions — packs below decode those in software.
+Not a wiki-tested recipe. Official weights [`deepseek-ai/DeepSeek-V4.1-Flash-1214`](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214) (Dec 2026, MIT). Architecture is the same class as 1017; gfx1030 still has no FP4/FP8 instructions — packs below decode those in software.
 
 Merged [`#26`](https://github.com/opengfx1030/radiance/pull/26) (15 Dec, `b19df7eb`): `libgfx1030` DeepSeek-V4.1-Flash kernels (sparse MLA/indexer, GGML quant GEMM, mHC collectives), DSpark MXFP4 in `arch/deepseek41`, and draft-expert VRAM priority. **Fork-source.** The PR body also smoked a 1017-uncensored `.rad` pack on 4× V620 — **Needs verify**.
 
