@@ -1,6 +1,6 @@
 # Running vLLM (Docker)
 
-This page answers which image tag to pull. Hub `v0.31.0-extras` is the October bake. GHCR `nightly` tracks `rdna_extras` tip `32d4cd85`.
+This page answers which image tag to pull. Hub `v0.31.0-extras` is the October bake. GHCR `nightly` tracks `rdna_extras` tip [`4569f249`](https://github.com/opengfx1030/vllm-rdna/commit/4569f249bdfbecd2959912cdd384e5a457fbafca).
 
 > See [Verification status](../reference/verification.md#vllm).
 
@@ -13,9 +13,12 @@ This page answers which image tag to pull. Hub `v0.31.0-extras` is the October b
 | `7.2.0` | 7.2.0 | 2.12.0 | 3.5.1 |
 | `7.14.0` | 7.14.0 | **2.12.0** | 3.7.1 |
 
-Bake target `base-rocm714` pins torch **`2.12.0+rocm7.14.0`**. The docker-repo README still
-says 2.13.0 for this tag — treat that README cell as stale; confirm with
-`python -c "import torch; print(torch.__version__)"` inside a pulled container.
+The frozen Hub tag `blivioniag/rocm-rdna:7.14.0` is ROCm 7.14.0 / torch 2.12.0 / Triton 3.7.1
+([rocm-base README legacy note](https://github.com/opengfx1030/vllm-rdna-docker/blob/master/README.md)).
+Live [`docker-bake.hcl`](https://github.com/opengfx1030/vllm-rdna-docker/blob/master/docker-bake.hcl)
+now publishes `base-rocm1020` (ROCm 10.2.0 / torch 2.14.0 / Triton 3.9.0). That bake is not the
+vLLM serve pin. Confirm a pulled 7.14 container with
+`python -c "import torch; print(torch.__version__)"`.
 
 These are a general-purpose **ROCm PyTorch base for RDNA** — useful on their own if you just want a
 working `torch` on a Radeon card.

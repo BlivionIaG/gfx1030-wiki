@@ -9,13 +9,16 @@ Radeon selector. Consumer Navi 21 cards (RX 6800 / 6800 XT / 6900 XT / 6950 XT) 
 target and are **not** listed. A stock install is the right path for W6800 and V620. Other RDNA2
 dies still need [HSA_OVERRIDE](./hsa-override.md).
 
-The live vLLM image, [`vllm-rdna-docker` target `base-rocm714`](https://github.com/opengfx1030/vllm-rdna-docker/blob/master/docker-bake.hcl),
-pins **ROCm 7.14.0**, **torch 2.12.0+rocm7.14.0**, and **Triton 3.7.1** from
+The vLLM serve pin is the fork README at
+[`4569f249`](https://github.com/opengfx1030/vllm-rdna/blob/4569f249bdfbecd2959912cdd384e5a457fbafca/README.md):
+**ROCm 7.14.0**, **torch 2.12.0+rocm7.14.0**, **Triton 3.7.1** from
 `https://repo.amd.com/rocm/whl-multi-arch/`. Triton **3.9.0** (2026-10-27) removed gfx10
 (`gfx101x`, `gfx103x`) and says to use Triton 3.8 for those GPUs
 ([release notes](https://github.com/triton-lang/triton/releases/tag/v3.9.0),
 [PR #12042](https://github.com/triton-lang/triton/pull/12042)). Do not install Triton 3.9 or newer
-on gfx1030. The image pin stays 3.7.1.
+on gfx1030. The vLLM pin stays 3.7.1. Live
+[`docker-bake.hcl`](https://github.com/opengfx1030/vllm-rdna-docker/blob/master/docker-bake.hcl)
+no longer has `base-rocm714`; it publishes `base-rocm1020` (Triton 3.9.0).
 
 ```mermaid
 flowchart LR

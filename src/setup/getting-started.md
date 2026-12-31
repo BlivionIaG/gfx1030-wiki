@@ -1,7 +1,7 @@
 # Getting Started
 
 **What this page answers:** how to go from a Linux host with a gfx1030 card to a ROCm install you can
-check, then which inference page to open next.
+check, then which inference page to open next. Default engine is [Radiance](../radiance.md).
 
 ## 1. Confirm your hardware
 
@@ -31,12 +31,18 @@ rocminfo
 clinfo | grep -i 'gfx\|Board'
 ```
 
-The live vLLM image pin, from
-[`vllm-rdna-docker` `base-rocm714`](https://github.com/opengfx1030/vllm-rdna-docker/blob/master/docker-bake.hcl),
-is **ROCm 7.14.0 / torch 2.12.0+rocm7.14.0 / Triton 3.7.1**. Triton **3.9** drops gfx1030; 3.8 still
-has it
-([Triton 3.9.0 release notes](https://github.com/triton-lang/triton/releases/tag/v3.9.0), 2026-10-27).
-Stay on the 3.7.1 pin unless you are deliberately testing 3.8.
+The vLLM serve pin, from the fork README at
+[`4569f249`](https://github.com/opengfx1030/vllm-rdna/blob/4569f249bdfbecd2959912cdd384e5a457fbafca/README.md),
+is **ROCm 7.14.0 / torch 2.12.0+rocm7.14.0 / Triton 3.7.1**.
+[`docker/Dockerfile.rdna` @ `4569f249`](https://github.com/opengfx1030/vllm-rdna/blob/4569f249bdfbecd2959912cdd384e5a457fbafca/docker/Dockerfile.rdna)
+bases on `docker.io/blivioniag/rocm-rdna:7.14.0`. The image workflow still sets
+`ROCM_VERSION: 10.2.0`
+([`docker-image.yml` @ `rdna_extras`](https://github.com/opengfx1030/vllm-rdna/blob/rdna_extras/.github/workflows/docker-image.yml)).
+That label is not the Dockerfile base. Triton **3.9.0** drops gfx10
+([release notes](https://github.com/triton-lang/triton/releases/tag/v3.9.0), 2026-10-27).
+Stay on the 3.7.1 pin unless you are deliberately testing 3.8. Current
+[`vllm-rdna-docker` / `rocm-base` bake](https://github.com/opengfx1030/vllm-rdna-docker/blob/master/docker-bake.hcl)
+is ROCm **10.2.0** / Triton **3.9.0** — not this vLLM pin.
 
 ## 3. (Optional) Tune the card
 
@@ -67,25 +73,28 @@ re-read `power1_cap_default` on hardware.
 Baremetal power floor + P2P come from the [`v620_toolbox`](https://github.com/opengfx1030/v620_toolbox)
 repo.
 
-## 4. Run an inference stack (Docker)
+## 4. Run an inference stack
 
-The fastest path is the prebuilt images — no local ROCm/PyTorch/vLLM build required:
+Default: [Radiance](../radiance.md) (`opengfx1030/radiance`, branch `gfx1030`).
 
-- [Onboard vLLM on V620](../vllm/onboarding.md) — short happy path for Hub **`v0.31.0-extras`** or the
+Custom engine: [hix2](../hix2.md).
+
+Secondary vLLM path (Docker):
+
+- [Onboard vLLM on V620](../vllm/onboarding.md) — Hub **`v0.31.0-extras`** or the
   fork launcher (`serve_rdna.sh`).
 - [Running vLLM (Docker)](../vllm/running.md) — [`blivioniag/vllm-rdna`](https://hub.docker.com/r/blivioniag/vllm-rdna)
   on a [`blivioniag/rocm-rdna`](https://hub.docker.com/r/blivioniag/rocm-rdna) PyTorch base.
 - [vLLM recipes](../vllm/recipes.md) — Hub `-extras` vs recipe container vs Flash-Next by card count.
 
-Prefer GGUF and building from source? See [Building & Running llama.cpp](../llama-cpp/building.md) (ROCm or Vulkan).
+Prefer GGUF? See [Building & Running llama.cpp](../llama-cpp/building.md) (ROCm or Vulkan).
 
-Want to build the images yourself, or use the RDNA-tuned kernels? See
-[Building the Images](../vllm/images.md) and [The rdna_extras fork](../vllm/fork.md).
-
-Need the same stack in a host `uv` venv instead of Docker? See
-[Host venv](../vllm/host-venv.md) (ROCm 7.2.0 index wheels, or 7.14.0 multi-arch wheels).
+vLLM image builds: [Building the Images](../vllm/images.md) and [The rdna_extras fork](../vllm/fork.md).
+Host `uv` venv: [Host venv](../vllm/host-venv.md).
 
 ## 5. Smoke test
+
+ROCm / vLLM smoke (skip for Radiance or hix2 host checks that do not use PyTorch):
 
 ```sh
 # Inside a rocm-rdna / vllm-rdna container, or a local ROCm PyTorch env:
@@ -97,7 +106,7 @@ You should see `True` and your Radeon card's name. If not, see [Troubleshooting]
 ## 6. Join the community Discord
 
 Questions, live benches, and fork updates land first on **gfx1030 club**:
-[https://discord.gg/mESex2aBp](https://discord.gg/mESex2aBp) (`#vllm-rdna`, `#llamacpp`, `#general`,
+[https://discord.gg/n4VYYE9vAZ](https://discord.gg/n4VYYE9vAZ) (`#vllm-rdna`, `#llamacpp`, `#general`,
 `#benchmarks`). See [Useful resources](../meta/resources.md#community-discord).
 
 Editors: local preview and page conventions are in [Contributing](../meta/contributing.md).

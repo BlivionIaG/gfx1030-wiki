@@ -1,8 +1,9 @@
 # Summary
 
 [Introduction](./intro.md)
-- [llama.cpp or vLLM](./choose-a-stack.md)
-- [Radiance (experimental)](./radiance.md)
+- [Choose a stack](./choose-a-stack.md)
+- [Radiance](./radiance.md)
+- [hix2](./hix2.md)
 
 # Setup
 

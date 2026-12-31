@@ -4,7 +4,7 @@ This page answers which repo builds which image.
 
 Hub [`blivioniag/vllm-rdna:v0.31.0-extras`](https://hub.docker.com/r/blivioniag/vllm-rdna) (11 Oct 2026, ROCm 7.14 / torch 2.12 / Triton 3.7.1) came from [`opengfx1030/vllm-rdna-docker`](https://github.com/opengfx1030/vllm-rdna-docker) (moved from [`BlivionIaG/vllm-rdna-docker`](https://github.com/BlivionIaG/vllm-rdna-docker)). That bake repo is the historical Hub path.
 
-Current tip images are **not** built there. The fork README at [`32d4cd85`](https://github.com/opengfx1030/vllm-rdna/blob/32d4cd8589dc655794d33ea8959e54f16069f123/README.md) says application images publish from `docker/Dockerfile.rdna` in [`opengfx1030/vllm-rdna`](https://github.com/opengfx1030/vllm-rdna) to `ghcr.io/opengfx1030/vllm-rdna`, and that `vllm-rdna-docker` is not involved in those builds. The ROCm/PyTorch base remains `docker.io/blivioniag/rocm-rdna:7.14.0`.
+Current tip images are **not** built there. The fork README at [`4569f249`](https://github.com/opengfx1030/vllm-rdna/blob/4569f249bdfbecd2959912cdd384e5a457fbafca/README.md) says application images publish from `docker/Dockerfile.rdna` in [`opengfx1030/vllm-rdna`](https://github.com/opengfx1030/vllm-rdna) to `ghcr.io/opengfx1030/vllm-rdna`, and that `vllm-rdna-docker` is not involved in those builds. [`Dockerfile.rdna` @ `4569f249`](https://github.com/opengfx1030/vllm-rdna/blob/4569f249bdfbecd2959912cdd384e5a457fbafca/docker/Dockerfile.rdna) bases on `docker.io/blivioniag/rocm-rdna:7.14.0`. The image workflow still sets `ROCM_VERSION: 10.2.0` ([workflow @ `4569f249`](https://github.com/opengfx1030/vllm-rdna/blob/4569f249bdfbecd2959912cdd384e5a457fbafca/.github/workflows/docker-image.yml)); that label is not the Dockerfile base.
 
 `#announcements` (11 Oct 2026): Hub **`v0.31.0-extras`** is the current published extras bake
 (ROCm 7.14 / torch 2.12 / Triton 3.7.1; Flash-Next MTP-2 served). The Sep 14–15 note about a
@@ -20,7 +20,7 @@ bake — [Running](running.md#ghcr-nightly). Merged
 builds [`opengfx1030/vllm-gguf-plugin`](https://github.com/opengfx1030/vllm-gguf-plugin)
 for **gfx1030** (pinned `GGUF_PLUGIN_REF`) so `flashnext-gguf-mtp0` works in the image.
 [`#198`](https://github.com/opengfx1030/vllm-rdna/pull/198) (24 Nov): also
-`:nightly-0.34.0-rocm7.14.0`. Git-tag **`:v0.34.0`** is 19 Nov (**no Inkling**). Current tip is [`32d4cd85`](https://github.com/opengfx1030/vllm-rdna/commit/32d4cd8589dc655794d33ea8959e54f16069f123), not `#232`. [`#245`](https://github.com/opengfx1030/vllm-rdna/pull/245)
+`:nightly-0.34.0-rocm7.14.0`. Git-tag **`:v0.34.0`** is 19 Nov (**no Inkling**). Current tip is [`4569f249`](https://github.com/opengfx1030/vllm-rdna/commit/4569f249bdfbecd2959912cdd384e5a457fbafca), not `#232`. [`#245`](https://github.com/opengfx1030/vllm-rdna/pull/245)
 (29 Nov) builds release `vllm-rs` into `Dockerfile.rdna` and wires wheel SDK
 `LD_LIBRARY_PATH` so `RUST_FRONTEND=1` recipes resolve in the image.
 

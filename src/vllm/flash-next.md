@@ -210,7 +210,7 @@ measured peak — size `--max-model-len` from a real request, not the banner
 before repeat prompts actually hit
 ([zero hits](../troubleshooting/vllm-flash-next.md#flash-next-prefix-cache-zero)).
 
-**FA-RDNA2 vs QSA:** FA-RDNA2 is the backend `ATTN=fa` selects (`RDNA_ATTN`). Flash-Next **QSA** full-attention does not use that kernel. At tip `32d4cd85`, QSA **decode** is HIP (`VLLM_RDNA_QSA_HIP` default 1, fp16). QSA **prefill split-K** is still Triton. `--attention-backend` does not retarget the QSA owner. Details:
+**FA-RDNA2 vs QSA:** FA-RDNA2 is the backend `ATTN=fa` selects (`RDNA_ATTN`). Flash-Next **QSA** full-attention does not use that kernel. At kernel pin `32d4cd85`, QSA **decode** is HIP (`VLLM_RDNA_QSA_HIP` default 1, fp16). QSA **prefill split-K** is still Triton. `--attention-backend` does not retarget the QSA owner. Details:
 [fork attention backends](./fork.md#attention-backends),
 [troubleshooting](../troubleshooting/vllm-flash-next.md#flash-next-fa-rdna2-partial).
 

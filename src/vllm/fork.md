@@ -1,6 +1,6 @@
 # vLLM forks (RDNA2 / gfx1030)
 
-This page answers which repo to clone, which kernels exist at tip `32d4cd85`, and how a recipe picks them.
+This page answers which repo to clone, which kernels exist at the 4 Dec audit pin `32d4cd85`, and how a recipe picks them. Live `rdna_extras` tip is [`4569f249`](https://github.com/opengfx1030/vllm-rdna/commit/4569f249bdfbecd2959912cdd384e5a457fbafca). This fork is the secondary vLLM path; main engine is [Radiance](../radiance.md).
 
 Source: [`opengfx1030/vllm-rdna`](https://github.com/opengfx1030/vllm-rdna) `rdna_extras` @ [`32d4cd85`](https://github.com/opengfx1030/vllm-rdna/commit/32d4cd8589dc655794d33ea8959e54f16069f123). Dated Hub-vs-HEAD notes: [Fork progress](fork-progress.md). Merges after this pin (Qwen4 `#264`–`#270`, Flash-Next `#267`/`#269`) are listed on [fork progress](fork-progress.md#after-the-4-dec-pin). The kernel sections below stay the 4 Dec pin.
 
@@ -8,7 +8,7 @@ Source: [`opengfx1030/vllm-rdna`](https://github.com/opengfx1030/vllm-rdna) `rdn
 
 | Repo / branch | Role |
 |---|---|
-| **[`opengfx1030/vllm-rdna` @ `rdna_extras`](https://github.com/opengfx1030/vllm-rdna)** | Official tree. Upstream vLLM **v0.34.0** plus the RDNA port ([README](https://github.com/opengfx1030/vllm-rdna/blob/32d4cd8589dc655794d33ea8959e54f16069f123/README.md)). File PRs here. |
+| **[`opengfx1030/vllm-rdna` @ `rdna_extras`](https://github.com/opengfx1030/vllm-rdna)** | Secondary vLLM tree. Upstream vLLM **v0.34.0** plus the RDNA port ([README @ `4569f249`](https://github.com/opengfx1030/vllm-rdna/blob/4569f249bdfbecd2959912cdd384e5a457fbafca/README.md)). File PRs here. |
 | **GHCR `ghcr.io/opengfx1030/vllm-rdna`** | Images of this tree (`nightly`, `nightly-0.34.0-rocm7.14.0`). Built from `docker/Dockerfile.rdna` in the same repo. The README says the separate `vllm-rdna-docker` repo is not part of these builds. |
 | **Hub `blivioniag/vllm-rdna:v0.31.0-extras`** | 11 Oct 2026 extras bake (ROCm 7.14, torch 2.12, Triton 3.7.1). Historical relative to this tip. Older tags `v0.27.1-extras*` / `v0.28.0-extras` are A/B only. |
 | **[`leapdragon/vllm-rdna2-qwen`](https://github.com/leapdragon/vllm-rdna2-qwen)** | Older Flash-Next container. Not the moving kernel tree. |

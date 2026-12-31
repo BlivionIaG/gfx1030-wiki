@@ -2,7 +2,7 @@
 
 This page answers how to build `rdna_extras` on the host without pulling a vLLM image.
 
-The pin is the fork README at [`32d4cd85`](https://github.com/opengfx1030/vllm-rdna/blob/32d4cd8589dc655794d33ea8959e54f16069f123/README.md): **ROCm 7.14**, **torch 2.12.0+rocm7.14.0**, **Triton 3.7.1**. Do not bump it. Hub `v0.31.0-extras` is the older Docker bake from [`vllm-rdna-docker`](https://github.com/opengfx1030/vllm-rdna-docker). GHCR `nightly` is built from `docker/Dockerfile.rdna` in the fork, not from that bake repo. See [Verification status](../reference/verification.md#host-venvmd).
+The pin is the fork README at [`4569f249`](https://github.com/opengfx1030/vllm-rdna/blob/4569f249bdfbecd2959912cdd384e5a457fbafca/README.md): **ROCm 7.14**, **torch 2.12.0+rocm7.14.0**, **Triton 3.7.1**. Do not bump it. Hub `v0.31.0-extras` is the older Docker bake. GHCR `nightly` is built from `docker/Dockerfile.rdna` in the fork. Live [`docker-bake.hcl`](https://github.com/opengfx1030/vllm-rdna-docker/blob/master/docker-bake.hcl) is the 10.2.0 / Triton 3.9.0 base, not this pin. See [Verification status](../reference/verification.md#host-venvmd).
 
 Stable day-to-day Docker is Hub **`v0.31.0-extras`** — [Onboard](onboarding.md) /
 [Running (Docker)](running.md). Use this page when you want kernels **newer than that bake**,
@@ -44,19 +44,19 @@ Then [build FlashAttention, causal-conv1d, and vLLM](#build-into-the-venv). On 7
 Do **not** swap the 7.2 index for `https://download.pytorch.org/whl/rocm7.14`. On Python 3.12
 x86_64 that index has no matching `torchaudio` wheel (`#vllm-rdna`, 21 Sep 2026).
 
-Bake target `base-rocm714` uses the multi-arch index and then installs the per-GPU device
-packages. `triton==3.7.1` on that index is a wheel (`triton-3.7.1+git….rocm7.14.0`), not a
-source build. gfx103X still has no aotriton, so PyTorch's SDPA flash path stays off; that is
-separate from the Triton package.
+The 7.14 host install uses the multi-arch index
+`https://repo.amd.com/rocm/whl-multi-arch/` and then the per-GPU device packages
+([README @ `4569f249`](https://github.com/opengfx1030/vllm-rdna/blob/4569f249bdfbecd2959912cdd384e5a457fbafca/README.md)).
+`triton==3.7.1` on that index is a wheel, not a source build. gfx103X still has no aotriton,
+so PyTorch's SDPA flash path stays off; that is separate from the Triton package.
 
-`docker-bake.hcl` pins torch `2.12.0+rocm7.14.0` for `base-rocm714`. The docker-repo README
-still claims PyTorch **2.13.0** for published `7.14.0` — that README cell is **stale**; the
-[image matrix](running.md#image-matrix) matches the bake (**2.12.0**). Recreate with the pins
-below; if you are matching an image you already pulled, use whatever `torch.__version__` that
-container prints (a true 2.13 wheel would pair with `torchvision==0.28.0+rocm7.14.0` and
-`amd-torch-device-gfx1030==2.13.0+rocm7.14.0` on the same index).
+Live `docker-bake.hcl` no longer has `base-rocm714`. The frozen
+`blivioniag/rocm-rdna:7.14.0` tag is torch **2.12.0** / Triton **3.7.1**
+([legacy note](https://github.com/opengfx1030/vllm-rdna-docker/blob/master/README.md)).
+Recreate with the pins below; if you are matching an image you already pulled, use whatever
+`torch.__version__` that container prints.
 
-`#vllm-rdna` (17 Oct): Triton **3.9+ removes RDNA1/RDNA2**. Stay on the bake pin
+`#vllm-rdna` (17 Oct): Triton **3.9+ removes RDNA1/RDNA2**. Stay on the README pin
 (`triton==3.7.1` here, `3.5.1` on ROCm 7.2). Do not `uv pip install -U triton`. The
 `rdna_extras` HIP path is the long-term escape; a 3.9 wheel will not grow gfx1030
 support back.

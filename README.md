@@ -2,15 +2,16 @@
 
 A focused, markdown-based documentation site for running LLM inference on AMD **gfx1030** (RDNA2 /
 Navi 21) GPUs — with a bias toward the Radeon PRO V620. Covers V620/gfx1030 **tuning** (power cap, PCIe
-P2P) and **vLLM** via the `blivioniag/vllm-rdna` Docker images and the official
-`opengfx1030/vllm-rdna` extras fork.
+P2P). Main engine: [`opengfx1030/radiance`](https://github.com/opengfx1030/radiance). Custom engine:
+[`BlivionIaG/hix2`](https://github.com/BlivionIaG/hix2). Secondary vLLM path:
+`opengfx1030/vllm-rdna` extras and `blivioniag/vllm-rdna` images.
 
 Powered by **[mdBook](https://rust-lang.github.io/mdBook/)** and automatically deployed to GitHub Pages
 via GitHub Actions. Anyone is welcome to contribute — just open a pull request.
 
 **Live site:** https://blivioniag.github.io/gfx1030-wiki/ (after the first Pages deployment)
 
-**Community Discord (gfx1030 club):** https://discord.gg/mESex2aBp — where most tuning tips and fork
+**Community Discord (gfx1030 club):** https://discord.gg/n4VYYE9vAZ — where most tuning tips and fork
 updates land first (`#vllm-rdna`, `#llamacpp`, `#general`, `#benchmarks`).
 
 ## Contributing
