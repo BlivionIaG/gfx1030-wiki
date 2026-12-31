@@ -2,7 +2,7 @@
 
 This page answers which engine to start with on a V620 (Navi 21, gfx1030, 32 GB).
 
-Owner decision **2026-12-24**, recorded on the silicon lock ([rdna-hip-wiki `radiance-libgfx1030.md` @ `59bfcabb`](https://github.com/BlivionIaG/rdna-hip-wiki/blob/59bfcabb3555ae88fb8a8109fab5f59b27db0899/silicon/hip-craft/radiance-libgfx1030.md)):
+Owner decision **2026-12-24**, recorded on the silicon lock ([rdna-hip-wiki `radiance-libgfx1030.md` @ `b6b265df`](https://github.com/BlivionIaG/rdna-hip-wiki/blob/b6b265dfaec8e34a314e80da94efba4963d712a6/silicon/hip-craft/radiance-libgfx1030.md)):
 
 | Role | Engine |
 |---|---|
@@ -32,7 +32,7 @@ flowchart TD
 
 | Workload | Prefer | Why |
 |---|---|---|
-| Default gfx1030 serve | **[Radiance](./radiance.md)** | Main engine since 2026-12-24. Tip [`8a2249d1`](https://github.com/opengfx1030/radiance/commit/8a2249d1a401a6bc64e847128a8f99cbce9b789b). |
+| Default gfx1030 serve | **[Radiance](./radiance.md)** | Main engine since 2026-12-24. Tip [`f8255c35`](https://github.com/opengfx1030/radiance/commit/f8255c35f421ccabff3495c5b07a484db2c124e3). |
 | Custom engine, no ROCm runtime | **[hix2](./hix2.md)** | README: `/dev/kfd`, Zig 0.17.1, V620 qualified. |
 | GGUF, single stream, or CPU/RAM expert offload | **[llama.cpp](./llama-cpp/overview.md)** | Fork README launch path is `llama-server` plus `HSA_OVERRIDE_GFX_VERSION=10.3.0`. |
 | vLLM recipes (`serve_rdna.sh`) | **[vLLM](./vllm/overview.md)** | Secondary path. Flash-Next file is `flashnext-mtp2` (TP=4). |
@@ -54,7 +54,7 @@ New to the cards? [Getting started](./setup/getting-started.md), then [Radiance]
 | **Qwen4-35B-A3B** | Official [`Qwen/Qwen4-35B-A3B`](https://huggingface.co/Qwen/Qwen4-35B-A3B). vLLM recipes after the 4 Dec pin — [Qwen4](./vllm/qwen4.md). Radiance **1×** IQ4R-V4 community path: [Radiance](./radiance.md#qwen4-iq4r-v4). hix2 README lists Qwen4 HI2 v5/v6/v7. |
 | **Inkling-2-Mini** | vLLM `inkling2-mini-tp1` and HI2 siblings. Not a Hub `v0.31.0-extras` image. hix2 README: `HI2 v4.1`. |
 | Dense **27B** | vLLM `27b-awq` (TP=4) and the TP=1 / TP=2 siblings. |
-| **Flash-Next** | vLLM TP=4 recipe. Radiance `#73` / tip `8a2249d1`. Not a 1-card vLLM file. |
+| **Flash-Next** | vLLM TP=4 recipe. Radiance `#73` / tip `f8255c35`. Not a 1-card vLLM file. |
 | **GLM-5.3-Flash** / DeepSeek-class | No 1-card vLLM recipe in `tools/rdna/recipes/`. In-tree `dsv4-flash` is TP=4 and still needs a check on your host. Radiance DeepSeek: [Radiance](./radiance.md#deepseek). hix2 README: DeepSeek-V4.1. |
 | ComfyUI / bf16 image models | Poor fit on **vLLM**: the fork launcher always passes `--dtype float16`. Radiance image/TTS: [Radiance](./radiance.md#image-video-audio). |
 
