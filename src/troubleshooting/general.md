@@ -39,6 +39,22 @@ branch exists for hipBLASLt + Tensile bring-up — **Needs verify**, not a
 replacement for the rocBLAS workaround above. vLLM Inkling recipes skip rocBLAS
 on the serving path. See [Installing ROCm](../setup/installing-rocm.md).
 
+## gfx1030 compute queues stall (MEC idle, HQDs pending) {#hsa-enable-sdma}
+
+Public [ROCm/TheRock#9306](https://github.com/ROCm/TheRock/issues/9306) (open): on **2× V620**, a
+pipelined LLM decode can leave **HQDs active with pending AQL packets** while the **MEC pipes are
+idle**, with **no waves and no dmesg fault**. `#strata` (31 Dec 2026) pointed at that issue and
+reported **`HSA_ENABLE_SDMA=0` also unblocks** the hang.
+
+```sh
+export HSA_ENABLE_SDMA=0
+```
+
+Issue comments also A/B **`GPU_MAX_HW_QUEUES`** (keep the HWS runlist from oversubscribing gfx1030’s
+**8** compute HQDs) and treat SDMA-off as one workaround, not a root-cause fix. This is the same
+KFD oversubscribe class as [Radiance HWS queues](../radiance.md#hws-queues). **Community / Needs
+verify** on vLLM and Radiance — do not add it to a day-to-day recipe until you reproduce the stall.
+
 ## BF16 is extremely slow
 
 Force **FP16** everywhere (`--dtype float16` in vLLM, `dtype=torch.float16` in PyTorch). See
@@ -115,11 +131,12 @@ HSA topology init — VM passthrough or unbind is the reliable fix when mixed AM
 | Unducted case 120 mm | `#general` (Sep 13 2026): loud **5000 rpm** 120 mm fans and **no ducts** still hit ~**95 °C** at a **120 W** cap. A **blower / ducted** shroud on the card immediately dropped temps enough to hold **180 W**. |
 | Ducted 120 mm (push) | Community dual-V620: Arctic **P12 Pro** through a duct, ~**62–70 °C** at **175 W** depending on ambient. Needs **static pressure**; air bypasses the heatsink if you leave a gap. `#general` (Sep 27): public [120 mm → fanless GPU ducts](https://makerworld.com/en/models/3184181-custom-fan-ducts-120mm-fans-to-fanless-gpus). |
 | 80 mm high-static (4-card) | `#other` (Sep 28): four **80 mm ~7k** fans at **50–60%** PWM held ~**60 °C** on **4× 180 W** vLLM (community). Two fans may be enough on that chassis. |
-| 40 mm axial on the card | Works but is a **high-pitched screamer**. Prefer a **blower-style** mount (example: [Thingiverse 7153218](https://www.thingiverse.com/thing:7153218)) for compactness vs noise. |
+| 40 mm axial on the card | Works but is a **high-pitched screamer**. Prefer a **blower-style** mount (example: [Thingiverse 7153218](https://www.thingiverse.com/thing:7153218)) for compactness vs noise. `#general` (28 Dec): another blower path is [Printables 1907717](https://www.printables.com/model/1907717-amd-v620-blower-cooler-mod) (**BFB0712HF**). `#general` (29 Dec): [Thingiverse 7395267](https://www.thingiverse.com/thing:7395267) is an **80 mm** shroud across **two** V620s. **Community.** |
 | Unused on-card fan pads | `#general` (Oct 7): the V620 PCB has an unused **4-pad** fan footprint on the back. Community: **do not** wire it as a PWM header — current firmware would run the fan at **100%** with no curve, and one teardown could not use it as PWM. Prefer an **external** blower / hub (rows above). |
 | 9733 blower (4U last slot) | `#general` (Oct 4–6 2026): [Thingiverse 7296707](https://www.thingiverse.com/thing:7296707) mounts a **9733** blower on V620 with intake toward the CPU so the last 4U slot does not suck the case wall. Fan rating cited **~2.94 A / 12 V**. **Molex-only** power runs the fan at **100%** (no curve). Community: **loud at 100%** when a cheap PWM box **pulses full/off** instead of true PWM. One report that **one Molex** can feed **four** — **Needs verify**. `#motherboard` (30 Nov): an **HP Z4 G4** with that 9733 adapter on the lower V620 hit **high 80s °C**; community advice was a curve that ramps **above 70 °C**. Same thread: **EFH-08E12W-JP01** at **100% / 250 W** ~**86 °C**, **180 W** about **10 °C** cooler. **Community**. |
 | EFH-08E12W + PWM hub | `#general` (Oct 4): quieter idle path than a 9733-at-100% is **EFH-08E12W-JP01** on [Thingiverse 7153218](https://www.thingiverse.com/thing:7153218) plus a real PWM hub (example: Arctic **ACFAN00351A**) and a software curve ([CoolerControl](https://docs.coolercontrol.org/)). |
 | SUNON 9733 + SATA PWM hub | `#general` (Oct 6): community quieter swap from the stock-loud **2.94 A** 9733 is **SUNON PF97331B1-B00U-S99** (12 V, **~19.2 W**, 4-wire 97 mm). Power / PWM through a SATA-fed hub such as [SilverStone CPF04](https://www.silverstonetek.com/en/product/info/accessories/cpf04/) (one header → up to eight fans) plus a **BIOS or software fan curve**. Molex on the old 9733 stays 100%. |
+| Do not seal IO-bracket vents onto a PLX | `#homelab` (30 Dec): taping the **small vent holes on the V620 PCIe IO bracket** (the ones that do **not** feed the GPU heatsink) to force air through the card **starved a PEX88096** until it thermal-cycled. Leave those bracket holes open, or duct the switch on purpose. **Community.** |
 
 PCB photos for cooler compatibility: community link
 [Linus Tech Tips V620 thread](https://linustechtips.com/topic/1588645-radeon-pro-v620-but-tencent-edition-meeting-issues-with-everything/).
