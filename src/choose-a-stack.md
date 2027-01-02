@@ -32,7 +32,7 @@ flowchart TD
 
 | Workload | Prefer | Why |
 |---|---|---|
-| Default gfx1030 serve | **[Radiance](./radiance.md)** | Main engine since 2026-12-24. Tip [`581a9c1c`](https://github.com/opengfx1030/radiance/commit/581a9c1c0f8c48ea599f845569581f79a0c7dbf4). |
+| Default gfx1030 serve | **[Radiance](./radiance.md)** | Main engine since 2026-12-24. Tip [`696e6c85`](https://github.com/opengfx1030/radiance/commit/696e6c85a4fc011a5bcfa985041fa83c6c4f81f8). |
 | Custom engine, no ROCm runtime | **[hix2](./hix2.md)** | README: `/dev/kfd`, Zig 0.17.1, V620 qualified. |
 | GGUF, single stream, or CPU/RAM expert offload | **[llama.cpp](./llama-cpp/overview.md)** | Fork README launch path is `llama-server` plus `HSA_OVERRIDE_GFX_VERSION=10.3.0`. |
 | vLLM recipes (`serve_rdna.sh`) | **[vLLM](./vllm/overview.md)** | Secondary path. Flash-Next file is `flashnext-mtp2` (TP=4). |
@@ -46,15 +46,26 @@ flowchart TD
 
 New to the cards? [Getting started](./setup/getting-started.md), then [Radiance](./radiance.md). Multi-GPU tensor parallel wants [PCIe P2P](./tuning/p2p.md).
 
+## By card count {#by-card-count}
+
+`#general` (1 Jan 2027) asked for the same “start here” matrix as this page, for **2×** and **4×**. Community first answers (not wiki-tested recipes):
+
+| Cards | Start with | Notes |
+|---|---|---|
+| **4×** V620 | **[Radiance](./radiance.md)** | First models named: **Qwen3.8 Flash-Next** or **Mistral-5-Nano**. [QFN `#73`](./radiance.md#qfn-73), [NemoChonk](./radiance.md#nemochonk). vLLM 4× Flash-Next stays `RECIPE=flashnext-mtp2`. |
+| **2×** V620 | **Qwen4** on Radiance or vLLM | `#general`: Qwen4 for TP2. vLLM HI2 files: `qwen4-35b-hi2-tp2`. hix2 Qwen4 HI2 v7 TP=2 is the control pack on [hix2](./hix2.md#inkling-hi2-v7). |
+| **1×** V620 | Smaller MoE / offload | Radiance Nano with RAM offload was the 1-card suggestion in `#radiance` (1 Jan). hix2 README: Muse-Glimmer-1.5 on 1 GPU. Not a 4-card Flash-Next file. |
+| Custom Zig / no ROCm | **[hix2](./hix2.md)** | `#general`: FITQ2 + MoE offload is the adventure path. Linux only for now. |
+
 ## What fits well on V620 {#what-fits-well-on-v620}
 
 | Workload | What the trees support |
 |---|---|
 | **MoE** (Qwen3.6 35B-A3B class, Flash-Next, Inkling) | Radiance `.rad` packs, hix2 README models, or the vLLM recipes above. vLLM dense prefill stays on vector ALUs (`v_dot2_f32_f16` / `v_dot4` sdot4). |
 | **Qwen4-35B-A3B** | Official [`Qwen/Qwen4-35B-A3B`](https://huggingface.co/Qwen/Qwen4-35B-A3B). vLLM recipes after the 4 Dec pin — [Qwen4](./vllm/qwen4.md). Radiance **1×** IQ4R-V4 community path: [Radiance](./radiance.md#qwen4-iq4r-v4). hix2 README lists Qwen4 HI2 v5/v6/v7. |
-| **Inkling-2-Mini** | vLLM `inkling2-mini-tp1` and HI2 siblings. Not a Hub `v0.31.0-extras` image. hix2 README: `HI2 v4.1`. hix2 **HI2 v7** Inkling is **TP=1 only** (`UnsupportedHi2V7TpSharding`) — [hix2](./hix2.md#inkling-hi2-v7). |
+| **Inkling-2-Mini** | vLLM `inkling2-mini-tp1` and HI2 siblings. Not a Hub `v0.31.0-extras` image. hix2 README: `HI2 v4.1`. hix2 **HI2 v7** Inkling boots TP=2 from **v0.6.13**; DSpark/MTP on gfx1030 is **Needs verify** — [hix2](./hix2.md#inkling-hi2-v7). |
 | Dense **27B** | vLLM `27b-awq` (TP=4) and the TP=1 / TP=2 siblings. |
-| **Flash-Next** | vLLM TP=4 recipe. Radiance `#73` / tip `581a9c1c`. Not a 1-card vLLM file. |
+| **Flash-Next** | vLLM TP=4 recipe. Radiance `#73` / tip `696e6c85`. Not a 1-card vLLM file. |
 | **GLM-5.3-Flash** / DeepSeek-class | No 1-card vLLM recipe in `tools/rdna/recipes/`. In-tree `dsv4-flash` is TP=4 and still needs a check on your host. Radiance DeepSeek: [Radiance](./radiance.md#deepseek). hix2 README: DeepSeek-V4.1. |
 | ComfyUI / bf16 image models | Poor fit on **vLLM**: the fork launcher always passes `--dtype float16`. Radiance image/TTS: [Radiance](./radiance.md#image-video-audio). |
 

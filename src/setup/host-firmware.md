@@ -99,7 +99,7 @@ switch** on a **bifurcation** card, guest **Proxmox**.
 | **Modern desktop (Z690-class, etc.)** | Often POSTs 4× V620 + PLX **without** hidden MMIO patches (community contrast to Precision). |
 | **Gigabyte MZ32-AR0 (EPYC)** | `#general` (2 Nov): mixed Samsung **LRDIMM** SKUs on the same board. **`M386A4G40DM0-CPB0Q`** (IDT buffer) **enumerated**; **`M386A4G40DM0-CPB2Q`** (Montage buffer) **did not**. Latest **Rev1 Rome+Naples** and **Rev3 Rome+Milan** BIOS did not fix the Montage SKU. Community: older **quad-bank LRDIMMs** are often **Intel-only**; **EPYC** wants **3DS / TSV** parts from **128 GB** and up. **Needs verify** — not a QVL. See [hardware](hardware.md#epyc-lrdimm). |
 | **Dell PowerEdge R730** | `#general` (3 Nov): a V620 in an existing **R730** never left **Enumerating PCIe devices**. BIOS A/B did not help. This is a **13G rack** path, not the Precision T5820 / T7820 / T7920 MMIO High work above. **Unresolved / Needs verify** — not a V620 recipe. Contrast: **14G R540** below. |
-| **Dell PowerEdge R540** | `#general` (31 Dec 2026): one **R540** POSTed into a live-boot with **two** V620s on a **PEX88096** expander. Menu-level (not hidden Precision `mmiohsize`). **Needs verify** on four cards / other 14G BIOS revs — [R540](#dell-poweredge-r540). |
+| **Dell PowerEdge R540** | `#general` (31 Dec 2026 / **2 Jan 2027**): 2× V620 on a **PEX88096** **did enumerate**, then the reporter **retracted** it as a usable path — [R540](#dell-poweredge-r540). **Not a recipe.** |
 | **SuperMicro SYS-2028GR** | `#general` (3 Nov): same reporter then POSTed a V620 on a **SYS-2028GR** (Haswell-era, Intel GPU tray). Community: **4** dual-slot cards native, **6** with PCIe switches. Stock Intel-style GPU brackets did not fit V620 (mechanical 3D-printed bezels). Bare-metal. Dual-socket: keep inference GPUs on **one** CPU for P2P — [topology](../tuning/p2p.md#host-topology). `#general` (5 Nov): this board **cannot boot the OS from NVMe** — put `/boot` (and `/boot/efi`) on **SATA**. **Needs verify**. |
 
 ### Supermicro H12D {#supermicro-h12d}
@@ -134,8 +134,7 @@ prefill — [ACS after a BIOS reset](../tuning/p2p.md#acs-bits).
 ### Dell PowerEdge R540 {#dell-poweredge-r540}
 
 `#general` (31 Dec 2026): a **14G** Dell **PowerEdge R540** with a **PEX88096** expander
-POSTed two V620s into a live-boot. Community first-success set (all settings were in
-the visible BIOS unless noted):
+POSTed two V620s into a live-boot with this **menu-level** set:
 
 1. **SR-IOV** — **disabled** (default on that host). **Enabling** SR-IOV with two V620s
    **hung POST** (stuck, no reboot loop).
@@ -143,14 +142,20 @@ the visible BIOS unless noted):
 3. **MMIO Base** — **256 GB / 512 GB**. That was **not** the default and was **required**
    to boot.
 
-That is a **menu-level** 14G path, not the 13G **R730** hang above and not the Precision
-hidden-`mmiohsize` dump. The reporter was still adding two more V620s — **Needs verify**
-on **4×** and other R540 BIOS revisions. Do not treat it as a recipe for 13G.
+`#general` (**2 Jan 2027**): the same reporter **retracted** that as a working path.
+Two V620s still **showed up**, but the **root-port MMIO window stayed too small**
+(memory map plus the cards still trying to map **all 12 VFs** even with SR-IOV
+disabled). Edits copied from the public
+[Precision 7920 MMIO GPU Unlock Guide](https://github.com/user-attachments/files/28905671/Precision_7920_MMIO_GPU_Unlock_Guide.pdf)
+(`SocketCommonRcConfig`) did **not** enlarge that window. Treat R540 + PEX88096 as
+**dud / Needs verify**, not a 14G recipe. Contrast the 13G **R730** hang above (never
+left Enumerating PCIe devices). Do not treat either SKU as Precision T5820 / T7820
+hidden-`mmiohsize` work.
 
-Same thread: if a PCIe slot reports **no presence** through an expander, the
-host-to-switch cabling can split the **`PRSNT2`** pin across two cables. Swap which
-cable lands on which expander port before chasing a dead GPU. Product models only —
-do not copy a hostname or PCI BDF.
+Same 31 Dec thread (still useful): if a PCIe slot reports **no presence** through an
+expander, the host-to-switch cabling can split the **`PRSNT2`** pin across two cables.
+Swap which cable lands on which expander port before chasing a dead GPU. Product
+models only — do not copy a hostname or PCI BDF.
 
 BIOS editors and unsigned flashes **void warranty** and can brick the board. Use the vendor
 flashback / recovery path if you have one. This wiki does not publish byte patches.
