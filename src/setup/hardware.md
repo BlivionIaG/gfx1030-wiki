@@ -267,7 +267,10 @@ firmware MMIO High / SR-IOV work — see [Host firmware](./host-firmware.md) —
 `#general` (3 Nov): a **Dell PowerEdge R730** never left **Enumerating PCIe devices** with a
 V620 installed (BIOS A/B did not help). Same thread: a **SuperMicro SYS-2028GR** then POSTed
 — **Needs verify**, not a recipe. `#general` (5 Nov): SYS-2028GR **cannot boot from NVMe**;
-put `/boot` on **SATA**.
+put `/boot` on **SATA**. `#general` (31 Dec / **2 Jan 2027**): a **14G PowerEdge R540** + **PEX88096**
+**enumerated two** V620s after **SR-IOV off** and **MMIO Base 256 GB / 512 GB**, then
+the reporter **retracted** it (root-port MMIO window still too small; VFs still mapped)
+— [R540](./host-firmware.md#dell-poweredge-r540). **Not a recipe.**
 
 ## EPYC LRDIMM SKUs (community) {#epyc-lrdimm}
 
